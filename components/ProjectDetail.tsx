@@ -8,7 +8,7 @@ import { useSingleTakeMode } from "@/lib/eggs/singleTake";
 import { navigateWithTransition } from "@/lib/eggs/navigateWithTransition";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 
-// Six of eighteen project pages carry a glyph — spread across tiers and
+// Six project pages carry a glyph — spread across tiers and
 // lanes rather than clustered on the obvious featured ones. (grade-pipeline,
 // docker-ci-labs, cp-cave used to hold three of these before those projects
 // were removed from the site; relocated to drose, tutoring-manager, and

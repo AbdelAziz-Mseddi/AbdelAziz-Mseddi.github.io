@@ -1,18 +1,31 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getAllProjects, getProject } from "@/lib/content";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { ProjectDetail } from "@/components/ProjectDetail";
 
+type ProjectPageProps = { params: Promise<{ id: string }> };
+
 export function generateStaticParams() {
   return getAllProjects().map((p) => ({ id: p.id }));
 }
 
-export default async function ProjectPage({
+export async function generateMetadata({
   params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+}: ProjectPageProps): Promise<Metadata> {
+  const project = getProject((await params).id);
+  if (!project) notFound();
+
+  const title = `${project.title} | Abdelaziz Mseddi`;
+  const description = project.result
+    ? `${project.result}. ${project.blurb}`
+    : project.blurb;
+
+  return { title, description, openGraph: { title, description } };
+}
+
+export default async function ProjectPage({ params }: ProjectPageProps) {
   const { id } = await params;
   const project = getProject(id);
   if (!project) notFound();

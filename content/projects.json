@@ -70,8 +70,37 @@
   ],
   "projects": [
     {
+      "id": "audito",
+      "title": "Audito",
+      "subtitle": "AI-assisted cybersecurity audit preparation",
+      "tier": "featured",
+      "kind": "hackathon",
+      "year": 2026,
+      "lanes": [
+        "ai-ml",
+        "security"
+      ],
+      "stack": [
+        "Python",
+        "Ollama",
+        "Qwen3.5",
+        "Static analysis"
+      ],
+      "blurb": "A tool that helps Tunisian software teams prepare for cybersecurity audits. Audito maps repository findings to the ANCS audit standard and suggests fixes backed by source citations.",
+      "detail": "I built the held-out benchmark and documented its results for the submission. Audito matched all 31 labeled weaknesses across 14 synthetic repositories, with one false positive.",
+      "context": "Smart Auditing track, TuniHack 12.0 at ENSI, November 2026",
+      "result": "Winner · TuniHack 12.0",
+      "team": [
+        "Swizzy",
+        "Mohamed Amine Kallel",
+        "Louay Slimi"
+      ],
+      "links": {
+        "repo": "https://github.com/KallelMohamedAmine/Audito"
+      }
+    },
+    {
       "id": "qrail",
-      "session": "01",
       "title": "QRail",
       "subtitle": "Neural Rail Conductor",
       "tier": "featured",
@@ -113,7 +142,6 @@
     },
     {
       "id": "logz-fraudec",
-      "session": "02",
       "title": "LOGZ FRAUDEC",
       "subtitle": "Trust scoring for cyber insurance claims",
       "tier": "featured",
@@ -151,7 +179,6 @@
     },
     {
       "id": "cr3m3-brul33",
-      "session": "03",
       "title": "CR3M3 BRUL33",
       "subtitle": "Hardware CTF",
       "tier": "featured",
@@ -178,7 +205,6 @@
     },
     {
       "id": "drose",
-      "session": "04",
       "title": "dRose",
       "subtitle": "CLI, v1.2.0",
       "tier": "featured",
@@ -209,7 +235,6 @@
     },
     {
       "id": "tutoring-manager",
-      "session": "05",
       "title": "Tutoring Manager API",
       "tier": "featured",
       "kind": "project",
@@ -241,7 +266,6 @@
     },
     {
       "id": "lumen",
-      "session": "06",
       "title": "Lumen",
       "subtitle": "Content verification",
       "tier": "featured",
@@ -265,7 +289,6 @@
     },
     {
       "id": "sockets-tp",
-      "session": "07",
       "title": "TCP/UDP Client-Server",
       "tier": "featured",
       "kind": "coursework",
@@ -295,7 +318,6 @@
     },
     {
       "id": "driveguard-ai",
-      "session": "08",
       "title": "DriveGuardAI",
       "subtitle": "Telematics scoring",
       "tier": "standard",
@@ -336,7 +358,6 @@
     },
     {
       "id": "pharmacy-management",
-      "session": "09",
       "title": "Pharmacy Management System",
       "tier": "standard",
       "kind": "coursework",
@@ -364,7 +385,6 @@
     },
     {
       "id": "insativity",
-      "session": "10",
       "title": "INSATivity",
       "tier": "standard",
       "kind": "project",
@@ -395,7 +415,6 @@
     },
     {
       "id": "campus-connect",
-      "session": "11",
       "title": "Campus Connect",
       "tier": "standard",
       "kind": "hackathon",
@@ -412,7 +431,6 @@
     },
     {
       "id": "devify",
-      "session": "12",
       "title": "DEVIFY",
       "tier": "archive",
       "kind": "design",

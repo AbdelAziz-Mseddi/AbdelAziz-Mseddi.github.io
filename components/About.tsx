@@ -15,6 +15,16 @@ export function About() {
             , where I progressed from intern to a part-time AI engineer role in five months.
           </p>
           <p className="text-lg leading-relaxed text-muted">
+            My team won TuniHack 12.0 with{" "}
+            <Link
+              href="/work/audito"
+              className="text-foreground underline decoration-border-strong underline-offset-4 transition-colors hover:decoration-accent hover:text-accent-bright"
+            >
+              Audito
+            </Link>
+            , a tool that helps Tunisian software teams prepare for cybersecurity audits.
+          </p>
+          <p className="text-lg leading-relaxed text-muted">
             I also keep an{" "}
             <Link
               href="/archive"

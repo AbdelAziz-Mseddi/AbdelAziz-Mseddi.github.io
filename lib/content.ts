@@ -37,8 +37,15 @@ export const LANE_COLOR: Record<string, string> = {
   security: "#d1544f",
 };
 
+const projects: Project[] = (data.projects as Omit<Project, "session">[]).map(
+  (project, index) => ({
+    ...project,
+    session: String(index + 1).padStart(2, "0"),
+  }),
+);
+
 export function getAllProjects(): Project[] {
-  return data.projects as Project[];
+  return projects;
 }
 
 export function getProject(id: string): Project | undefined {

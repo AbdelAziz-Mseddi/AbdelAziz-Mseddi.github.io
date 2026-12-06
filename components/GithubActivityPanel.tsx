@@ -20,34 +20,36 @@ export type Segment = {
 /** Static SVG donut. Each slice is an arc of one stroked circle, offset by the
  *  running total so the slices chain around the ring. */
 function Donut({ segments, small }: { segments: Segment[]; small?: boolean }) {
-  const r = 42;
-  const c = 2 * Math.PI * r;
-  let offset = 0;
+  const radius = 42;
+  const circumference = 2 * Math.PI * radius;
+  const slices: { segment: Segment; length: number; offset: number }[] = [];
+  let nextOffset = 0;
+
+  for (const segment of segments) {
+    const length = segment.frac * circumference;
+    slices.push({ segment, length, offset: nextOffset });
+    nextOffset += length;
+  }
+
   return (
     <svg
       viewBox="0 0 120 120"
       className={`${small ? "h-16 w-16" : "h-24 w-24"} shrink-0 -rotate-90`}
     >
-      <circle cx="60" cy="60" r={r} fill="none" stroke="var(--border)" strokeWidth="15" />
-      {segments.map((s) => {
-        const len = s.frac * c;
-        const dash = `${len} ${c - len}`;
-        const el = (
-          <circle
-            key={s.key}
-            cx="60"
-            cy="60"
-            r={r}
-            fill="none"
-            stroke={s.color}
-            strokeWidth="15"
-            strokeDasharray={dash}
-            strokeDashoffset={-offset}
-          />
-        );
-        offset += len;
-        return el;
-      })}
+      <circle cx="60" cy="60" r={radius} fill="none" stroke="var(--border)" strokeWidth="15" />
+      {slices.map(({ segment, length, offset }) => (
+        <circle
+          key={segment.key}
+          cx="60"
+          cy="60"
+          r={radius}
+          fill="none"
+          stroke={segment.color}
+          strokeWidth="15"
+          strokeDasharray={`${length} ${circumference - length}`}
+          strokeDashoffset={-offset}
+        />
+      ))}
     </svg>
   );
 }
