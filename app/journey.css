@@ -25,7 +25,7 @@
 }
 .mast-actions .outline[aria-current] {border-color:var(--gold)}
 .mast.docked:before {opacity:1;box-shadow:0 1px #ffffff12}
-.mast.docked .signature {width:44px}
+.mast.docked .signature {--monogram:44px}
 .sections [aria-current] {color:var(--gold)}
 html {scroll-padding-top:72px}
 #directory,#stack {scroll-margin-top:22px}
@@ -134,7 +134,7 @@ html {scroll-padding-top:72px}
   .film-strip {gap:9px;margin-top:16px}
   .outbound {margin-top:28px}
   .copy p {text-wrap:balance}
-  .mast.docked .signature {width:40px}
+  .mast.docked .signature {--monogram:40px}
   .library {padding-top:124px;background:linear-gradient(#090a0c,#090a0c 82px,#eee7d7 82px)}
   .focus-ring {width:auto;height:90%}
   .mast.docked .sections.expanded {top:68px}

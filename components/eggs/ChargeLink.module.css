@@ -4,7 +4,6 @@
     user-select: none;
   }
 
-  /* Glow follows the painted monogram without changing its masks or dimensions. */
   .glow {
     filter:
       drop-shadow(0 0 3px rgb(255 211 168 / var(--charge)))
@@ -28,6 +27,11 @@
 
 .readout span + span {
   color: var(--accent-bright);
+}
+
+@media (hover: none) {
+  /* Touch browsers can release :active during a long press. */
+  .link.glow { --unfold: 1; }
 }
 
 @media (pointer: coarse) {

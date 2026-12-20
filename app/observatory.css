@@ -29,9 +29,27 @@ button, a {touch-action:manipulation}
   display:flex;align-items:center;
 }
 .mast {position:absolute;inset:0 0 auto;z-index:6;height:104px;justify-content:space-between;font-size:14px;font-weight:500}
-.signature {display:block;background:center left / contain no-repeat url('/mark.svg');height:43px;width:59px}
+.signature {
+  --monogram:59px;--unfold:0;
+  --cut:calc(var(--unfold) * 115% - 1%);
+  position:relative;display:block;height:43px;min-width:0;margin-right:10px;
+  width:calc(var(--monogram) * (1 + var(--unfold)));
+}
+.signature::before,.signature svg {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.signature::before {
+  content:"";background:center left / var(--monogram) auto no-repeat url('/mark.svg');
+  clip-path:polygon(var(--cut) 0,100% 0,100% 100%,calc(var(--cut) - 12%) 100%);
+}
+.signature svg {clip-path:polygon(0 0,var(--cut) 0,calc(var(--cut) - 12%) 100%,0 100%)}
+.signature:is(:focus-visible,:active) {--unfold:1}
+@media (hover:hover) {.signature:hover {--unfold:1}}
+@media (prefers-reduced-motion:no-preference) {
+  /* Keep the full canvas until the slanted cut has passed back over the initials. */
+  .mast a.signature {transition:width 0s calc((1 - var(--unfold)) * .36s)}
+  .signature::before,.signature svg {transition:clip-path .36s cubic-bezier(.4,0,.2,1)}
+}
 .sections {gap:clamp(24px,3.3vw,70px);position:absolute;left:45%;transform:translateX(-50%);color:#d3d2d0;white-space:nowrap}
-.mast-actions {gap:32px}
+.mast-actions {flex:none;gap:32px}
 .outline {border:1px solid #ffffff4d;border-radius:32px;padding:11px 20px;gap:14px;line-height:1.4}
 .outline span,.external span,.solid span {font-size:1.25em;line-height:1}
 .volume {gap:10px;font-size:13px;color:#d1d0cd;min-height:44px}
@@ -280,7 +298,7 @@ main.pt-24 {padding-top:145px}
   .actions {margin-top:23px;gap:25px;font-size:14px}
   .solid {padding:14px 20px;gap:16px}
   .volume span:nth-child(2) {display:none}
-  .signature {width:49px}
+  .signature {--monogram:49px}
   .mast-actions {gap:16px;font-size:13px}
   .outline {padding:9px 13px;gap:9px}
   .console {bottom:14px}

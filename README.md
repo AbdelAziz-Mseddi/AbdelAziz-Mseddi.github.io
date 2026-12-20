@@ -53,7 +53,9 @@ and commits do not publish anything.
   coursework. The links go to the two existing shared year folders.
   The index does not guarantee that any particular document is shared.
 - Use **Copy email** to copy the address. When the browser blocks clipboard access, the site selects the address for manual copying.
-- Hold the AM mark for 1.3 seconds. Try Ctrl+K or ⌘K and type `help` for
+- Hover over AM or focus it with Tab to reveal ZIZOU. Holding the mark
+  also reveals it on touchscreens. Keep holding for 1.3 seconds to reach
+  full charge. Try Ctrl+K or ⌘K and type `help` for
   the terminal commands. Use `fly` for a replay hint or `kenz` to see
   your progress through the six hidden glyphs.
 

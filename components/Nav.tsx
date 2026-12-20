@@ -69,8 +69,18 @@ export function Nav() {
   }, [open]);
   return (
     <header className={"mast shell"+(scrolled?" docked":"")}>
-      <ChargeLink as={SectionLink} className="signature" href="/#top" aria-label="AbdelAziz Mseddi — home" onClick={() => setOpen(false)}>
-        <span aria-hidden="true" />
+      <ChargeLink as={SectionLink} className="signature" href="/#top" aria-label="AbdelAziz Mseddi (Zizou) — home" onClick={() => setOpen(false)}>
+        <svg aria-hidden="true" viewBox="0 0 128 44" fill="none">
+          <path d="M69 22.6Q54 30.3 66.45 26.94M92.82 18.24Q109 11.6 93.9 14.8" stroke="#f3b783" strokeWidth="1.3"/>
+          <g transform="translate(10 6) skewX(-15)" fill="#faf6ec" fillRule="evenodd">
+            <path d="M1.5 0H24V4.8L8 26.5H25L22.5 32H0V27.2L16 5.5H-1Z"/>
+            <path d="M27 0H33V32H27Z"/>
+            <path transform="translate(36 0)" d="M1.5 0H24V4.8L8 26.5H25L22.5 32H0V27.2L16 5.5H-1Z"/>
+            <path d="M91 16a15 16.6 0 1 1-30 0 15 16.6 0 1 1 30 0Zm-6 0a9 11 0 1 0-18 0 9 11 0 1 0 18 0Z"/>
+            <path d="M93 0H99V20C99 29.5 111 29.5 111 20V0H117V20C117 37 93 37 93 20Z"/>
+          </g>
+          <path d="M45 32C67 28 97 18 116 8M45 32h14" stroke="#f3b783" strokeWidth="1.5"/>
+        </svg>
       </ChargeLink>
       <nav className={open ? "sections expanded" : "sections"} id="contents" aria-label="Sections">
         {sections.map(([anchor, label], index) => (
