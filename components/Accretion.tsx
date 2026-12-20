@@ -116,9 +116,9 @@ export function Accretion({angle, roll, playing, active, captures, flare = false
   </>);
 }
 
-export function Playback({playing, toggle}: {playing: boolean; toggle: () => void}) {
+export function Playback({playing, toggle, subject = "disk motion"}: {playing: boolean; toggle: () => void; subject?: string}) {
   return (
-    <button className="flow-switch" type="button" onClick={toggle} aria-label={playing ? "Pause disk motion" : "Play disk motion"}>
+    <button className="flow-switch" type="button" onClick={toggle} aria-label={`${playing ? "Pause" : "Play"} ${subject}`}>
       <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
         <path d={playing ? "M4 3h2.5v10H4ZM9.5 3H12v10H9.5Z" : "M4 2L14 8 4 14Z"} />
       </svg>

@@ -38,7 +38,12 @@ export function Terminal() {
 
   function close() {
     setOpen(false);
-    restoreFocusRef.current?.focus({ preventScroll: true });
+    // Focusing the terminal dismisses the mobile menu and hides its links.
+    const previous = restoreFocusRef.current;
+    const target = previous?.closest("#contents") && !previous.getClientRects().length
+      ? document.querySelector<HTMLButtonElement>('[aria-controls="contents"]')
+      : previous;
+    target?.focus({ preventScroll: true });
   }
 
   useEffect(() => {

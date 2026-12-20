@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { SectionLink } from "./SectionLink";
 import { ProjectPrint } from "./Figures";
 import { getProject } from "@/lib/content";
 import { useProjectTake } from "@/lib/eggs/navigateWithTransition";
 import { ProjectIndex } from "./ProjectIndex";
+import { useProjectFilter } from "./ProjectFilter";
 
 const selection = [
   {
@@ -25,11 +27,12 @@ const selection = [
 export function Projects() {
   const [current,choose] = useState(0);
   const take = useProjectTake("work");
+  const { setStudyFromIndex } = useProjectFilter();
   return (
     <section id="work" className="shell chapter exhibition" aria-labelledby="work-title">
       <div className="work-line">
         <p className="eyeline">01 / Projects</p>
-        <a href="#directory">Project index <span aria-hidden="true">↓</span></a>
+        <SectionLink href="#directory">Project index <span aria-hidden="true">↓</span></SectionLink>
       </div>
       <h2 id="work-title">Selected work<span>.</span></h2>
       <div className="exhibits">
@@ -37,6 +40,10 @@ export function Projects() {
           const shot = take(id);
           return (
             <Link key={id} {...shot.link} className={"case-link "+id}
+              onNavigate={event => {
+                setStudyFromIndex(false);
+                shot.link.onNavigate?.(event);
+              }}
               data-current={current===i} onMouseEnter={()=>choose(i)} onFocus={()=>choose(i)}>
               <div className="case-lead">
                 <div className="case-tag" style={shot.label}>{label}</div>

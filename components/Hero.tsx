@@ -1,5 +1,6 @@
 "use client";
 
+import { SectionLink } from "./SectionLink";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CourierPass } from "./CourierPass";
 import { Moon } from "./eggs/Moon";
@@ -84,7 +85,7 @@ export function Hero() {
     setMotion(null);
   }
   const stop = useCallback(() => {setFailed(true); setTracking(false);}, []);
-  const playback = <Playback playing={playing} toggle={() => setMotion(!playing)} />;
+  const playback = <Playback playing={playing} toggle={() => setMotion(!playing)} subject={failed ? "courier" : "disk motion"} />;
   function begin() {
     setTrace(false);
     setExploring(true);
@@ -146,14 +147,14 @@ export function Hero() {
             <span>to the models running on a server.</span>
           </p>
           <div className="actions">
-            <a className="solid" href="#work">Selected work <span aria-hidden="true">↓</span></a>
+            <SectionLink className="solid" href="#work">Selected work <span aria-hidden="true">↓</span></SectionLink>
             <a className="external" href="https://github.com/AbdelAziz-Mseddi" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
           </div>
         </div>
       </div>
       <div className="shell console">
         <TunisTime />
-        <div className="flow-tools">{playback}</div>
+        <div className="flow-tools">{(!failed || flying) && playback}</div>
       </div>
       <dialog ref={lens} className="lens" onClose={() => setExploring(false)} aria-labelledby="lens-title">
         <div className="study-mode">
@@ -164,7 +165,7 @@ export function Hero() {
         <div className="instruments">
           {trace ? <LightPath /> : <>
           <div className="preview-disk">
-            {exploring && <Accretion angle={angle} roll={roll} playing={playing} active speed={speed} flare={tracking} pause={() => setMotion(false)} failed={stop} />}
+            {exploring && <Accretion angle={angle} roll={roll} playing={!failed && playing} active speed={speed} flare={tracking} pause={() => setMotion(false)} failed={stop} />}
             <div className="lens-playback">
               {!failed && playback}
               {!failed && [.25,1,2].map(rate => <button key={rate} aria-pressed={rate === speed} onClick={() => setSpeed(rate)}>{rate}×</button>)}

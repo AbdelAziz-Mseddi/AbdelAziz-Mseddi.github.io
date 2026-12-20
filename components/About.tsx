@@ -1,5 +1,6 @@
 "use client";
 
+import { SectionLink } from "./SectionLink";
 import { useState, type KeyboardEvent } from "react";
 import { Portrait } from "./Portrait";
 
@@ -64,7 +65,7 @@ export function About() {
           a third-year software engineering student at <strong>INSAT</strong> in Tunis.
         </p>
         <p>
-          Exam tomorrow? My <a href="#notes">first two years of notes and practice exams</a> are yours. Pass them on.
+          Exam tomorrow? My <SectionLink href="#notes">first two years of notes and practice exams</SectionLink> are yours. Pass them on.
         </p>
         <div className="notebook" id="stack">
           <div role="tablist" aria-label="Engineering notes" className="subjects" onKeyDown={navigate}>

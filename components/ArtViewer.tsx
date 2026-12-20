@@ -141,25 +141,25 @@ function Viewer({id, title, src, alt, close}: Artwork & {close: () => void}) {
         </div>
         <div role="group" aria-label="Artwork controls">
           {!print && <>
-            <button type="button" aria-label="Rotate left" title="Rotate left" onClick={() => camera.current?.turn(-Math.PI/6, 0)}>
+            <button type="button" aria-label="Rotate left" title="Rotate left" disabled={!ready} onClick={() => camera.current?.turn(-Math.PI/6, 0)}>
               {ico("M7 6 3 10l4 4M3 10h12a5 5 0 0 1 0 10h-4")}
             </button>
             <button type="button" className="plate-spin" aria-label={spinLabel} title={spinLabel}
               disabled={!ready} onClick={() => { setAbout(false); setRotationChoice(!spinning); }}>
               {ico(spinning ? "M7 5h3v14H7zM14 5h3v14h-3z" : "M7 4l13 8-13 8z")}
             </button>
-            <button type="button" aria-label="Rotate right" title="Rotate right" onClick={() => camera.current?.turn(Math.PI/6, 0)}>
+            <button type="button" aria-label="Rotate right" title="Rotate right" disabled={!ready} onClick={() => camera.current?.turn(Math.PI/6, 0)}>
               {ico("m17 6 4 4-4 4m4-4H9a5 5 0 0 0 0 10h4")}
             </button>
           </>}
-          <button type="button" aria-label="Zoom out" disabled={zoom <= (print ? 1 : .6)} onClick={() => camera.current?.magnify(.8)}>
+          <button type="button" aria-label="Zoom out" disabled={!ready || zoom <= (print ? 1 : .6)} onClick={() => camera.current?.magnify(.8)}>
             {ico("M5 12h14")}
           </button>
           <output aria-label="Magnification">{Math.round(100*zoom)}%</output>
-          <button type="button" aria-label="Zoom in" disabled={zoom >= 4} onClick={() => camera.current?.magnify(1.25)}>
+          <button type="button" aria-label="Zoom in" disabled={!ready || zoom >= 4} onClick={() => camera.current?.magnify(1.25)}>
             {ico("M5 12h14M12 5v14")}
           </button>
-          <button type="button" aria-label="Reset view" title="Reset view" onClick={() => camera.current?.reset()}>
+          <button type="button" aria-label="Reset view" title="Reset view" disabled={!ready} onClick={() => camera.current?.reset()}>
             {ico("M3 4v6h6M3.4 10a9 9 0 1 1 1 7")}
           </button>
         </div>

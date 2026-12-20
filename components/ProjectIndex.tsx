@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { useEffect } from "react";
 import { fields, matchesField, useProjectFilter } from "./ProjectFilter";
 import { getAllProjects } from "@/lib/content";
 import { useProjectTake } from "@/lib/eggs/navigateWithTransition";
@@ -14,9 +13,6 @@ export function ProjectIndex({ featured }: { featured: string[] }) {
   const entries = filtered.filter(p => !featured.includes(p.id));
   const studies = filtered.filter(p => featured.includes(p.id))
     .map(({ id, title }) => ({ id, title, shot: take(id) }));
-
-  // A fresh visit can start another study from Selected work or from this index.
-  useEffect(() => { setStudyFromIndex(false); }, [setStudyFromIndex]);
 
   return (
     <section className="directory" id="directory" aria-labelledby="index-title">

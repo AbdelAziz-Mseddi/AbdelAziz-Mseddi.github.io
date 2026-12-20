@@ -258,7 +258,6 @@ export function GalleryPlayer({ track, playOnReadyRef, onEnded }: PlayerProps) {
   function toggle() {
     if (busy) return;
     if (failed) {
-      playOnReadyRef.current = true;
       setCursor({ position: 0, duration: 0 });
       setStatus("loading");
       setAttempt(n => n + 1);

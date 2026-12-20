@@ -81,6 +81,11 @@ async function checkGallery(page) {
   await page.keyboard.press("ArrowRight");
   await status("paused");
   assert.notEqual(await track(), initial);
+  await page.context().setOffline(true);
+  await status("offline");
+  await page.context().setOffline(false);
+  await toggle();
+  await status("paused");
   await toggle();
   await status("playing");
 
@@ -151,20 +156,54 @@ async function check(page) {
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name);
   };
 
-  await page.goto(site + "/");
+  await page.goto(site + "/?source=smoke");
   const intro = await result(".horizon .copy p");
   assert.match(intro, /signals on a wire/);
   assert.doesNotMatch(intro, /INSAT|I study/);
   assert.match(await result("#about"), /INSAT/);
+  await button("Menu").click();
+  await page.locator("#contents a:focus").waitFor();
+  await page.keyboard.press("Control+k");
+  await page.getByRole("dialog", { name: "Command terminal" }).waitFor();
+  await page.keyboard.press("Escape");
+  await page.locator(".menu:focus").waitFor();
+
   await page.locator(".solid").click();
+  await page.waitForURL(site + "/?source=smoke#work");
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await button("Menu").click();
+  await page.locator("#contents a").first().click();
+  await page.waitForFunction(() => document.getElementById("work").getBoundingClientRect().top < 120);
   await page.locator(".work-line a").click();
+  await page.waitForURL(site + "/?source=smoke#directory");
   await button("Systems").click();
   const filtered = await page.locator(".index-project").evaluateAll(links => links.map(a => a.pathname));
   await page.locator(".index-project").first().click();
   assert.equal(await page.locator(".turn-page").getAttribute("href"), filtered[1]);
+  await page.goBack();
+  await page.locator("#directory").waitFor();
+  assert.equal(await result(".filters [aria-pressed=true]"), "Systems");
+  await page.goForward();
   await page.locator(".breadcrumb a").click();
   await page.locator(".filters [aria-pressed=true]").waitFor();
   assert.equal(await result(".filters [aria-pressed=true]"), "Systems");
+
+  await button("Security").click();
+  await page.locator(".index-studies .audito").click();
+  await page.locator(".breadcrumb a").click();
+  await page.locator("#directory").waitFor();
+  await page.goBack();
+  assert.match(await result(".breadcrumb"), /Security/);
+  assert.equal(await page.locator(".turn-page").count(), 0);
+  await page.goForward();
+  await page.locator(".case-link.audito").click();
+  await page.locator(".jump-example").click();
+  await page.waitForURL(site + "/work/audito/#example");
+  await page.locator(".turn-page").click();
+  await page.locator("article.qrail").waitFor();
+  await page.goBack();
+  await page.locator("article.audito #example").waitFor();
+  assert.equal(new URL(page.url()).hash, "#example");
 
   await project("audito");
   assert.match(await result(".audit-verdict"), /57%.*8 of 14.*19 findings open/);

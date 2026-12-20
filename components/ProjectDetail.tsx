@@ -7,6 +7,7 @@ import { matchesField, useProjectFilter } from "./ProjectFilter";
 import { getFolio } from "./folios";
 import { Plate } from "./folios/Plate";
 import Link from "next/link";
+import { SectionLink } from "./SectionLink";
 import { getAllProjects, type Project } from "@/lib/content";
 import { Glyph } from "@/components/eggs/Glyph";
 import { glyphProjects } from "@/lib/eggs/kenz";
@@ -62,7 +63,7 @@ export function ProjectDetail({ project }: { project: Project }) {
           {(story || project.subtitle) && <p className="question">{story?.prompt ?? project.subtitle}</p>}
           {story && <p className="intro-text">{story.intro}</p>}
           <div className="project-links">
-            {story && <a className="jump-example" href="#example">{story.action} <span aria-hidden="true">↓</span></a>}
+            {story && <SectionLink className="jump-example" href="#example">{story.action} <span aria-hidden="true">↓</span></SectionLink>}
             {project.links.repo && <a className="external" href={project.links.repo} target="_blank" rel="noreferrer">View repository <span aria-hidden="true">↗</span></a>}
           </div>
         </div>

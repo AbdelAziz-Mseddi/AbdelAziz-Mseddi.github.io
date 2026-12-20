@@ -1,6 +1,6 @@
 "use client";
 
-import type Link from "next/link";
+import { SectionLink } from "../SectionLink";
 import {
   useEffect,
   useRef,
@@ -30,13 +30,11 @@ function modified(event: KeyboardEvent | PointerEvent) {
 }
 
 export function ChargeLink({
-  as: SectionLink,
   onClick,
   className,
   children,
   ...props
 }: {
-  as: "a" | typeof Link;
   href: string;
   "aria-label": string;
   onClick: (event: MouseEvent<HTMLAnchorElement>) => void;
@@ -151,7 +149,7 @@ export function ChargeLink({
       listeners.abort();
       reset();
     };
-  }, [SectionLink]);
+  }, []);
 
   function activate(event: MouseEvent<HTMLAnchorElement>) {
     // A cancelled pointer might never click. Leave keyboard and assistive

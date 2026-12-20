@@ -1,5 +1,6 @@
 "use client";
 
+import { SectionLink } from "./SectionLink";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@/lib/useReducedMotion";
@@ -36,8 +37,8 @@ function ContactLinks() {
         <span ref={address}>{email}</span><span aria-hidden="true">↗</span>
       </a>
       <div className="outbound">
-        <a href="https://github.com/AbdelAziz-Mseddi">GitHub <span aria-hidden="true">↗</span></a>
-        <a href="https://www.linkedin.com/in/abdelaziz-mseddi/">LinkedIn <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/AbdelAziz-Mseddi" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+        <a href="https://www.linkedin.com/in/abdelaziz-mseddi/" target="_blank" rel="noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
         <button type="button" onClick={copyEmail} aria-label="Copy email">
           {status || "Copy email"}
         </button>
@@ -173,7 +174,7 @@ export function Contact() {
           <ContactLinks />
         </div>
         <div className="endline">
-          <a href="#top" aria-label="Back to top"><span>Back to </span>top ↑</a>
+          <SectionLink href="#top" aria-label="Back to top"><span>Back to </span>top ↑</SectionLink>
           <div className="rosette-controls">
             {!failed && <button className="sky-play" type="button" onClick={()=>setPlay(!moving)}
               aria-label={moving ? "Pause nebula motion" : "Play nebula motion"}>

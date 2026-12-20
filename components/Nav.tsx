@@ -1,7 +1,7 @@
 "use client";
 
 import { score } from "@/lib/audio/score";
-import Link from "next/link";
+import { SectionLink } from "./SectionLink";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useMainPlaying, pauseMain, playMain } from "@/lib/audio/mainTrack";
@@ -15,8 +15,7 @@ const sections = [
 
 export function Nav() {
   const path = usePathname();
-  // Let the browser revisit an anchor even after the reader scrolls away from it.
-  const SectionLink = path === "/" ? "a" : Link;
+  const home = path === "/" ? "" : "/";
   const playing = useMainPlaying();
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -70,12 +69,12 @@ export function Nav() {
   }, [open]);
   return (
     <header className={"mast shell"+(scrolled?" docked":"")}>
-      <ChargeLink as={SectionLink} className="signature" href="/#top" aria-label="AbdelAziz Mseddi (Zizou) — home" onClick={() => setOpen(false)}>
+      <ChargeLink className="signature" href={home + "#top"} aria-label="AbdelAziz Mseddi (Zizou) — home" onClick={() => setOpen(false)}>
         {(expanded) => <Signature expanded={expanded} />}
       </ChargeLink>
       <nav className={open ? "sections expanded" : "sections"} id="contents" aria-label="Sections">
         {sections.map(([anchor, label], index) => (
-          <SectionLink key={anchor} href={"/#" + anchor} aria-current={current===anchor?"location":undefined}
+          <SectionLink key={anchor} href={home + "#" + anchor} aria-current={current===anchor?"location":undefined}
             onClick={() => setOpen(false)}>
             <span className="section-number" aria-hidden="true">0{index+1}</span>
             {label}
@@ -88,7 +87,7 @@ export function Nav() {
           <span className="wave" aria-hidden="true">{[5, 11, 17, 8, 13, 6].map(height => <i key={height} style={{height, animationDelay: -height * .13 + "s"}} />)}</span>
           <span className="sound-state"><span>Sound </span>{playing ? "on" : "off"}</span>
         </button>
-        <SectionLink href="/#contact" className="outline" aria-current={current==="contact"?"location":undefined} onClick={() => setOpen(false)}>Get in touch <span aria-hidden="true">↗</span></SectionLink>
+        <SectionLink href={home + "#contact"} className="outline" aria-current={current==="contact"?"location":undefined} onClick={() => setOpen(false)}>Get in touch <span aria-hidden="true">↗</span></SectionLink>
         <button className="menu" type="button" ref={toggle} aria-expanded={open} aria-controls="contents" onClick={() => setOpen(!open)}>{open ? "Close" : "Menu"}</button>
       </div>
     </header>
