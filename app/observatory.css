@@ -51,7 +51,10 @@ button, a {touch-action:manipulation}
 .sky,.haze {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .haze {background:radial-gradient(ellipse at 76% 51%,#6330152e,transparent 46%),linear-gradient(transparent 80%,#08090b)}
 .gravity {display:grid;place-items:center;position:absolute;left:73%;top:50%;transform:translate(-50%,-50%);width:min(53vw,91svh);aspect-ratio:1;z-index:1}
-.gravity .accretion {transform:rotate(var(--shift,0deg));animation:arrival 3.4s cubic-bezier(.15,.7,.25,1)}
+.gravity .approach {
+  position:absolute;display:grid;place-items:center;width:205%;aspect-ratio:4/3;
+  pointer-events:none;transition:scale 1.6s cubic-bezier(.2,.65,.3,1),transform 1s ease-out;
+  transform:rotate(var(--shift,0deg));animation:arrival 3.4s cubic-bezier(.15,.7,.25,1)}
 @keyframes arrival {from{transform:scale(1.07) rotate(2.5deg)}}
 @media(min-width:741px) {
   .horizon::after {content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(90deg,transparent 18%,#050608ac 35%,transparent 52%),linear-gradient(#050608a1,transparent 19%,transparent 80%,#08090bc4)}
@@ -62,8 +65,9 @@ button, a {touch-action:manipulation}
 .accretion[data-ready] canvas {opacity:.86}
 .tracking-flare[data-ready] canvas {opacity:1}
 .tracking-flare img {filter:brightness(.34) saturate(.6)}
-.gravity .accretion {width:192%;mask-image:radial-gradient(ellipse at center, black 43%,transparent 70%);transition:scale 1.6s cubic-bezier(.2,.65,.3,1),rotate .55s,transform 1s ease-out}
-.gravity:hover .accretion {scale:1.018}
+.gravity .accretion {width:100%;mask-image:radial-gradient(ellipse at center,black 43%,transparent 69%);transition:rotate .55s}
+.gravity .courier-pass {position:absolute;display:block;width:70%;height:70%;pointer-events:none}
+.gravity:hover .approach {scale:1.018}
 .flow-tools,.flow-switch,.lens-playback {display:flex;gap:12px;align-items:center}
 .flow-switch {font:11px var(--font-jetbrains-mono);color:#c2bfba;letter-spacing:.1em;text-transform:uppercase;height:44px;gap:7px}
 .flow-switch:hover {color:var(--gold)}
@@ -87,7 +91,14 @@ button, a {touch-action:manipulation}
   font-family:var(--font-jetbrains-mono);font-weight:400;font-size:11px;letter-spacing:.105em;text-transform:uppercase;line-height:1.5;
 }
 .technical {gap:13px;color:#dfdcd7}
-.spark {font-family:Arial,sans-serif;font-size:23px;color:var(--gold);line-height:1}
+.courier-mark {position:relative;display:grid;place-items:center;color:var(--gold);height:23px;margin-left:-2px}
+.courier-mark::after {content:"";position:absolute;width:42px;height:42px}
+.courier-mark:disabled {cursor:default}
+.courier-mark:enabled:is(:hover,:focus-visible) {color:#ffe5c4}
+@media(prefers-reduced-motion:no-preference) {
+  .courier-mark svg {transition:transform .35s ease}
+  .courier-mark:is(:hover,:focus-visible) svg {transform:translate(2px,-2px)}
+}
 .slash {color:#817f7f}
 .copy h1 {font-weight:500;letter-spacing:-.063em;font-size:clamp(80px,min(8.7vw,16svh),166px);margin:29px 0 30px -.055em;line-height:.92}
 .copy h1 span,.postscript h2 span {color:var(--gold)}
@@ -102,7 +113,7 @@ button, a {touch-action:manipulation}
 .console {position:absolute;inset:auto 0 34px;justify-content:space-between;z-index:3}
 .clock,.tool {gap:12px;color:#c2bfba;letter-spacing:.11em}
 .clock span {opacity:.5}
-.clock b {display:block;width:6px;height:6px;background:#ffb57d;border-radius:100%;box-shadow:0 0 11px #ff8a4288}
+.clock svg {overflow:visible}
 .tool {height:44px}
 .tool svg,.tool span {color:var(--gold)}
 .tool span {font-size:16px}
@@ -254,7 +265,8 @@ main.pt-24 {padding-top:145px}
   .horizon {display:flex;flex-direction:column;align-items:stretch;justify-content:center;min-height:100svh;padding:80px 0 75px}
   .introduction {padding:0}
   .gravity {position:relative;top:auto;left:50%;transform:translateX(-50%);width:min(98vw,63svh);height:min(76vw,46svh);margin:0 0 6vw;order:-1}
-  .gravity .accretion {width:177%;mask-image:radial-gradient(ellipse,black 38%,transparent 67%)}
+  .gravity .approach {width:189%}
+  .gravity .accretion {mask-image:radial-gradient(ellipse,black 38%,transparent 67%)}
   .flow-tools .flow-switch span {display:none}
   .flow-tools,.flow-tools .tool {gap:5px}
   .flow-tools .flow-switch {width:32px;justify-content:center}
@@ -264,7 +276,7 @@ main.pt-24 {padding-top:145px}
   .copy h1 {font-size:clamp(59px,15.8vw,96px);margin:17px 0 21px;line-height:.93}
   .copy p {font-size:17px;max-width:23em}
   .technical {font-size:clamp(8px,2.23vw,11px)}
-  .spark {font-size:18px}
+  .courier-mark svg {width:21px;height:21px}
   .actions {margin-top:23px;gap:25px;font-size:14px}
   .solid {padding:14px 20px;gap:16px}
   .volume span:nth-child(2) {display:none}
@@ -310,6 +322,6 @@ main.pt-24 {padding-top:145px}
 }
 @media (prefers-reduced-motion:reduce) {
   html {scroll-behavior:auto}
-  .gravity .accretion {animation:none;transform:none}
-  .gravity:hover .accretion,.exhibit:hover svg,.exhibit:hover .record,.contact-sheet button:hover img {scale:1;transform:none}
+  .gravity .approach {animation:none;transform:none}
+  .gravity:hover .approach,.exhibit:hover svg,.exhibit:hover .record,.contact-sheet button:hover img {scale:1;transform:none}
 }

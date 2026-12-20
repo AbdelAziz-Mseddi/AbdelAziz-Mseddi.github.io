@@ -130,8 +130,12 @@ export function Terminal() {
 
     switch (cmd) {
       case "fly":
-        fireEgg("fly");
-        print("// scrambling.");
+        if (reducedMotion) {
+          print("// grounded. reduced motion is on.");
+        } else {
+          close();
+          fireEgg("fly");
+        }
         break;
       case "kenz":
         print(

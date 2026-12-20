@@ -1,132 +1,58 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { onEgg } from "@/lib/eggs/eggBus";
 
-const MAX_CONCURRENT = 3;
-
-type Flight = {
-  id: number;
-  top: string;
-  duration: number;
-};
-
-function randomFlight(id: number): Flight {
-  return {
-    id,
-    top: `${8 + Math.random() * 70}%`,
-    duration: 1.8 + Math.random() * 0.8,
-  };
-}
-
-/**
- * An original single-seat craft: long nose, bubble canopy, swept forward
- * wings, twin engine bells with a hot exhaust bloom. Built in the spirit of
- * the site's jazz-noir/space-western mood, but drawn from scratch — the eggs
- * spec forbids copying any show's actual ship design, so this is a silhouette
- * of the same genre rather than a reproduction of a specific one.
- */
-function Craft({ uid }: { uid: number }) {
-  // SVG ids are document-global, so every concurrent flight needs its own or
-  // the first one to finish takes the shared gradient down with it.
-  const trail = `craft-trail-${uid}`;
-  const body = `craft-body-${uid}`;
-
-  return (
-    <svg width="78" height="30" viewBox="0 0 78 30" style={{ overflow: "visible" }}>
-      <defs>
-        <linearGradient id={trail} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#ffb066" stopOpacity="0" />
-          <stop offset="100%" stopColor="#ffb066" stopOpacity="0.75" />
-        </linearGradient>
-        <linearGradient id={body} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#f2f4fa" />
-          <stop offset="55%" stopColor="#cfd6e4" />
-          <stop offset="100%" stopColor="#8b93a5" />
-        </linearGradient>
-      </defs>
-
-      {/* exhaust plume */}
-      <rect x="0" y="14.2" width="30" height="2" fill={`url(#${trail})`} />
-      <ellipse cx="31" cy="15.2" rx="5" ry="2.1" fill="#ffb066" opacity="0.75" />
-
-      {/* swept wings */}
-      <polygon points="40,15 50,4 57,5 48,15" fill="#b04a34" />
-      <polygon points="40,15 50,26 57,25 48,15" fill="#8e3a28" />
-
-      {/* engine housings */}
-      <rect x="31" y="11.6" width="12" height="3" rx="1.4" fill="#9aa2b4" />
-      <rect x="31" y="15.6" width="12" height="3" rx="1.4" fill="#7c8496" />
-
-      {/* fuselage + long nose */}
-      <path d="M 36 12 L 66 13.4 L 76 15.2 L 66 17 L 36 18 Z" fill={`url(#${body})`} />
-
-      {/* canopy */}
-      <path d="M 52 12.4 L 61 13.2 L 61 15 L 52 15.2 Z" fill="#3d566e" opacity="0.95" />
-
-      {/* tail fin */}
-      <polygon points="37,12 34,6.5 40,11.4" fill="#b04a34" />
-    </svg>
-  );
-}
-
 export function Flyby() {
-  const reducedMotion = useReducedMotion();
-  const [flights, setFlights] = useState<Flight[]>([]);
-  const idRef = useRef(0);
-
-  function spawn() {
-    setFlights((prev) => {
-      if (prev.length >= MAX_CONCURRENT) return prev;
-      idRef.current += 1;
-      return [...prev, randomFlight(idRef.current)];
-    });
-  }
-
-  function remove(id: number) {
-    setFlights((prev) => prev.filter((f) => f.id !== id));
-  }
+  const reduced = useReducedMotion();
 
   useEffect(() => {
-    return onEgg("fly", spawn);
-  }, []);
-
-  if (reducedMotion || flights.length === 0) return null;
-
-  return (
-    <div
-      className="pointer-events-none fixed inset-0 z-40 overflow-hidden"
-      aria-hidden="true"
-    >
-      {flights.map((f) => (
-        <div
-          key={f.id}
-          className="craft-flyby absolute"
-          style={{
-            top: f.top,
-            left: "-90px",
-            ["--flyby-duration" as string]: `${f.duration}s`,
-          }}
-          onAnimationEnd={() => remove(f.id)}
-        >
-          <Craft uid={f.id} />
-        </div>
-      ))}
-      <style>{`
-        @keyframes craft-flyby-move {
-          from { transform: translateX(0); opacity: 0; }
-          8% { opacity: 1; }
-          92% { opacity: 1; }
-          to { transform: translateX(${
-            typeof window !== "undefined" ? window.innerWidth + 160 : 1600
-          }px); opacity: 0; }
+    if (reduced) return;
+    const planes = new Set<HTMLCanvasElement>();
+    let disposed = false;
+    const unsubscribe = onEgg("fly", async event => {
+      // Give the hero first choice of route, independent of listener order.
+      await Promise.resolve();
+      if (event.defaultPrevented || disposed) return;
+      const {drawTransit} = await import("../courier");
+      if (disposed || planes.size >= 3) return;
+      const layer = document.createElement("canvas");
+      const ctx = layer.getContext("2d");
+      if (!ctx) return;
+      layer.className = "craft-flyby fixed left-0 z-40 w-full pointer-events-none";
+      layer.setAttribute("aria-hidden","true");
+      layer.style.top = (15 + 50*Math.random())+"%";
+      layer.width = Math.min(3200,innerWidth*2);
+      // Keep the wings under 68 CSS pixels even on ultrawide monitors.
+      const unit = Math.min(150 * layer.width / innerWidth,layer.width/6);
+      layer.height = Math.ceil(unit*1.76);
+      layer.style.height = layer.height*innerWidth/layer.width+"px";
+      document.body.appendChild(layer);
+      planes.add(layer);
+      const start = performance.now();
+      const duration = Math.min(5200, 1800+innerWidth*1.8);
+      const length = layer.width/unit+3;
+      const draw = (now: number) => {
+        if (now-start > duration || disposed) {
+          layer.remove();
+          planes.delete(layer);
+          return;
         }
-        .craft-flyby {
-          animation: craft-flyby-move var(--flyby-duration, 2.1s) ease-in-out forwards;
-          will-change: transform;
-        }
-      `}</style>
-    </div>
-  );
+        ctx.resetTransform();
+        ctx.clearRect(0,0,layer.width,layer.height);
+        ctx.translate(layer.width/2,layer.height/2);
+        ctx.scale(unit,unit);
+        drawTransit(ctx,2.1+((now-start)/duration-.5)*length/1.54);
+        requestAnimationFrame(draw);
+      };
+      requestAnimationFrame(draw);
+    });
+    return () => {
+      disposed = true;
+      unsubscribe();
+      for (const layer of planes) layer.remove();
+    };
+  },[reduced]);
+  return null;
 }

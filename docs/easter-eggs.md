@@ -1,9 +1,28 @@
-# Easter eggs — build spec
+# Observatory Easter eggs
 
-Branch: `feat/easter-eggs`. Each egg lands as its own commit so any one can be
-dropped without unpicking the others.
+## Current preview
 
-## Hard rules
+- The courier approaches the black hole for 11 seconds, then rests for 22.
+  The gold ship beside **AI Engineer** replays the approach. The terminal
+  command `fly` closes the terminal and launches the ship. Away from the hero
+  it sends the courier across the viewport once. Reduced motion grounds it.
+- Hold the AM mark for 1.3 seconds with a pointer, Enter or Space to charge it.
+  A short press still takes you home.
+- The moon beside the Tunis clock and the `moon` command use the same phase.
+- Open the terminal with Ctrl+K, ⌘K, the tilde key, the footer control or
+  the terminal symbol in the wide header. Type `help` for the command list.
+- Collect six glyphs on project pages. The progress indicator then links to
+  Kenz. If storage is blocked, progress lasts until the page reloads.
+- After collecting all six, type `plan-sequence` to start or cut a take.
+  The timecode continues from featured projects or the index into a project
+  and back. The title and caption move together on supporting browsers.
+
+## Original build spec
+
+The following notes record the original `feat/easter-eggs` design.
+For the current triggers and placement, use the preview notes above.
+
+### Original rules
 
 1. **Original assets only.** No stills, sprites, logos, wordmarks, character
    art, or theme music from any show, film, or artist. Reference technique,
@@ -19,7 +38,7 @@ dropped without unpicking the others.
 6. Tone: intense and driven, delivered understated. Restraint is the brief. No
    confetti, no scroll-jacking, no custom cursor, no typewriter hero.
 
-## Decisions made 2026-08-15 (source of truth for conflicts with this doc)
+### Decisions made 2026-08-15
 
 - Kenz (#4) needs somewhere to put six glyphs. Two variants were built side
   by side to decide, each in its own worktree — `feat/easter-eggs-pages`
@@ -50,7 +69,7 @@ dropped without unpicking the others.
   from the original spec: the print/résumé view (rule 5), explicitly
   deferred by request.
 
-## Build order
+### Build order
 
 Ship 1 and 2 first — they are self-contained and cheap. 3 is the substantial
 one. 4+ only after the site is live.

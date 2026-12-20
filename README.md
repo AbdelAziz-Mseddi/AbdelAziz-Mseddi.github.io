@@ -22,6 +22,9 @@ and commits do not publish anything.
 
 ## Walkthrough
 
+- Press the gold courier beside **AI Engineer** to replay its approach.
+  **Pause** holds both the ship and the disk. The small moon next to
+  the Tunis clock shows the current lunar phase.
 - Press the black hole to open **Lens study**, select **Follow one flare** and drag the orbit to 180°.
   With the flare paused, change elevation from 6° to 82°. Compare 5.196
   and 5.197 in **Trace a ray**, or drag the incoming ray.
@@ -49,7 +52,9 @@ and commits do not publish anything.
   coursework. The links go to the two existing shared year folders.
   The index does not guarantee that any particular document is shared.
 - Use **Copy email** to copy the address. When the browser blocks clipboard access, the site selects the address for manual copying.
-- Try Ctrl+K and type `help` to see the terminal commands.
+- Hold the AM mark for 1.3 seconds. Try Ctrl+K or ⌘K and type `help` for
+  the terminal commands. Use `fly` for another pass or `kenz` to see
+  your progress through the six hidden glyphs.
 
 ## Sound
 
@@ -118,6 +123,12 @@ rendering in a hidden tab. A missing or lost WebGL 2 context leaves the
 original zoomable print available.
 
 ## Lens study
+
+The courier follows an illustrative 11-second approach. It banks, recedes,
+and leaves a brief reflection across the ring. Its mesh, lighting and path
+are independent of the numerical light study. The flight waits 22 seconds
+between passes and stops while the study is open or the scene is out of view.
+Reduced motion disables the flight, including both replay controls.
 
 The five WebPs were generated locally. Light bending and
 asymmetric illumination were studied against [NASA Goddard’s visualization](https://science.nasa.gov/svs/black-hole-accretion-disk-visualization/).

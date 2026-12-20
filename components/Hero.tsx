@@ -1,6 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { CourierPass } from "./CourierPass";
+import { Moon } from "./eggs/Moon";
+import { onEgg } from "@/lib/eggs/eggBus";
 import { LightPath } from "./LightPath";
 import { Accretion, Playback } from "./Accretion";
 import { useReducedMotion } from "@/lib/useReducedMotion";
@@ -16,7 +19,7 @@ function TunisTime() {
     const interval = setInterval(tick, 1000);
     return () => clearInterval(interval);
   }, []);
-  return <span className="clock"><b /> Tunis, TN <span>/</span> {current || "––:––:––"}</span>;
+  return <span className="clock"><Moon /> Tunis, TN <span>/</span> {current || "––:––:––"}</span>;
 }
 
 function Sky() {
@@ -59,6 +62,8 @@ function Sky() {
 
 export function Hero() {
   const lens = useRef<HTMLDialogElement>(null);
+  const gravity = useRef<HTMLButtonElement>(null);
+  const [launch,setLaunch] = useState(0);
   const [angle, setAngle] = useState(6);
   const [roll, setRoll] = useState(-14);
   const [exploring, setExploring] = useState(false);
@@ -68,9 +73,19 @@ export function Hero() {
   const [failed, setFailed] = useState(false);
   const [tracking, setTracking] = useState(false);
   const [speed, setSpeed] = useState(1);
-  const playing = !failed && (motion ?? !reduced);
+  const playing = motion ?? !reduced;
+  const launchCourier = useCallback(() => {
+    setLaunch(count => count+1);
+    setMotion(null);
+  }, []);
+  useEffect(() => onEgg("fly",event => {
+    const rect = gravity.current!.getBoundingClientRect();
+    if (rect.top + rect.height*.5 < 0 || reduced || exploring) return;
+    event.preventDefault();
+    launchCourier();
+  }),[exploring,launchCourier,reduced]);
   const stop = useCallback(() => {setFailed(true); setTracking(false);}, []);
-  const playback = !failed && <Playback playing={playing} toggle={() => setMotion(!playing)} />;
+  const playback = <Playback playing={playing} toggle={() => setMotion(!playing)} />;
   function begin() {
     setTrace(false);
     setExploring(true);
@@ -80,14 +95,17 @@ export function Hero() {
     <section className="horizon" id="top" aria-labelledby="name">
       <Sky />
       <div className="haze" />
-      <button className="gravity" onClick={begin} aria-haspopup="dialog" aria-label="Open lens study — explore the black hole visualization"
+      <button ref={gravity} className="gravity" onClick={begin} aria-haspopup="dialog" aria-label="Open lens study — explore the black hole visualization"
         onPointerMove={event => {
           if (event.pointerType !== "mouse") return;
           const area = event.currentTarget.getBoundingClientRect();
           event.currentTarget.style.setProperty("--shift", ((event.clientY - area.top) / area.height - .5) * 3 + "deg");
         }}
         onPointerLeave={event => event.currentTarget.style.removeProperty("--shift")}>
-        <Accretion angle={angle} roll={roll} playing={playing} active={!exploring} failed={stop} />
+        <span className="approach">
+          <Accretion angle={angle} roll={roll} playing={!failed && playing} active={!exploring} failed={stop} />
+          {!reduced && <CourierPass playing={playing && !exploring} launch={launch}/>}
+        </span>
         <svg className="focus-ring" viewBox="0 0 600 600" fill="none" aria-hidden="true">
           <g className="graduations">
             <circle cx="300" cy="300" r="274" stroke="currentColor" strokeWidth="5" pathLength="720" strokeDasharray=".44 3.56"/>
@@ -109,7 +127,19 @@ export function Hero() {
       </button>
       <div className="shell introduction">
         <div className="copy">
-          <div className="technical"><span className="spark" aria-hidden="true">✳</span> AI Engineer <span className="slash">/</span> Software Engineering Student</div>
+          <div className="technical">
+            <button type="button" className="courier-mark" disabled={reduced} aria-label="Launch the courier"
+              title={reduced ? "Courier grounded · reduced motion" : "Launch the courier"} onClick={launchCourier}>
+              <svg viewBox="0 0 32 32" width="26" height="26" fill="currentColor" aria-hidden="true">
+                <g transform="rotate(-36 16 16)">
+                  <path d="M31 16c-4-2-10-3-16-3l-9 2v2l9 2c6 0 12-1 16-3Z"/>
+                  <path d="M25 1C15 3 10 6 6 11l6 1.5L18 11l-4-2Q16 5 25 1Zm0 30C15 29 10 26 6 21l6-1.5L18 21l-4 2q2 4 11 8Z"/>
+                  <path d="M3 10h10v2H3zm0 10h10v2H3Z"/>
+                </g>
+              </svg>
+            </button>
+            AI Engineer <span className="slash">/</span> Software Engineering Student
+          </div>
           <h1 id="name">Abdel<span className="cap">A</span>ziz<br />Mseddi<span>.</span></h1>
           <p>I’m a part-time AI engineer at <strong>Rém Data &amp; AI</strong>.<br className="role-break"/> I study software engineering at <strong>INSAT</strong> in Tunis.</p>
           <div className="actions">
@@ -133,7 +163,7 @@ export function Hero() {
           <div className="preview-disk">
             {exploring && <Accretion angle={angle} roll={roll} playing={playing} active speed={speed} flare={tracking} pause={() => setMotion(false)} failed={stop} />}
             <div className="lens-playback">
-              {playback}
+              {!failed && playback}
               {!failed && [.25,1,2].map(rate => <button key={rate} aria-pressed={rate === speed} onClick={() => setSpeed(rate)}>{rate}×</button>)}
             </div>
           </div>

@@ -6,7 +6,9 @@ const steps = 480;
 const period = 1024;
 const radialBins = 512;
 const rays = new Float32Array(columns * steps);
-const field = new Uint8Array(period * radialBins);
+// Leave room for cooler edges and hotter cores in the same one-byte field.
+const fieldZero = 64;
+const field = new Uint8ClampedArray(period * radialBins);
 const colors = new Uint32Array(65536);
 let surface, frame, pixels, coords, offsets, weights, bands;
 let visible = true, timer, size, count, phase = 0, last = 0, speed = 1;
@@ -25,6 +27,27 @@ function buildRays() {
       slope += step * inverse * (3 * inverse - 1);
       inverse += step * slope;
       if (inverse <= 0 || inverse > .5) break;
+    }
+  }
+}
+
+function gaussian(x) {
+  return Math.exp(-x * x);
+}
+
+// Shape the strands once in disk coordinates. Both images then sample the
+// same knots as differential rotation stretches them and the layers crossfade.
+function addStrand(band, head, width, pitch, length) {
+  for (let delta = -3 * width; delta <= 3 * width; delta++) {
+    const strength = gaussian(delta / width);
+    const center = head - pitch * delta;
+    const base = (band + delta) * period;
+    for (let col = Math.floor(center - 14 * length); col < center + 7 * length; col++) {
+      const arc = (col - center) / length;
+      // A compact head, a longer trailing wisp and cooler lanes for contrast on white.
+      const knot = 56 * gaussian(arc) + 29 * gaussian((arc + 1.5) / 3.6);
+      const edge = 58 * gaussian((arc - 1.9) / 1.55) + 47 * gaussian((arc + 2.5) / 1.2);
+      field[base + (col & (period - 1))] += strength * (knot - edge);
     }
   }
 }
@@ -58,13 +81,22 @@ function fillPlasma() {
       const wisps = noise(radius * .32, turn * 32, 32);
       const knots = noise(radius * .85, turn * 64, 64);
       const light = wave * 1.4 + drift * .9 + wisps * .95 + knots * .6;
-      field[row * period + col] = Math.min(255, 42 * Math.exp(light));
+      field[row * period + col] = fieldZero + .5 * Math.min(255, 42 * Math.exp(light));
     }
   }
+
+  addStrand(84, 357, 26, 4.8, 18);
+  addStrand(96, 804, 24, 4.3, 16);
+  addStrand(121, 531, 25, 4.3, 20);
+  addStrand(138, 48, 29, 3.7, 17);
+  addStrand(166, 242, 30, 3.6, 18);
+  addStrand(193, 603, 36, 3.1, 20);
+
   for (let gain = 0; gain < 256; gain++) {
     hot[gain] = (255 << 24) | (Math.min(255,128 + gain) << 16) | (Math.min(255,128 + gain) << 8) | Math.min(255,128 + (gain >> 1));
     for (let light = 0; light < 256; light++) {
-      const pulse = Math.tanh((light - 50) / 91) * gain / 255;
+      const density = (light - fieldZero) * 2;
+      const pulse = Math.tanh((density - 50) / 91) * gain / 255;
       const red = Math.round(128 + pulse * (pulse < 0 ? 58 : 109));
       const green = Math.round(128 + pulse * (pulse < 0 ? 99 : 76));
       const blue = Math.round(128 + pulse * (pulse < 0 ? 127 : 46));
