@@ -1,0 +1,53 @@
+/* The crosshair resolves into a tiny engraving when the book lifts. */
+#notes .volume-book:is(:hover, :focus-visible) .book-planet { opacity: 1 }
+#notes .volume-book:is(:hover, :focus-visible) .reticle { opacity: 0 }
+@media (prefers-reduced-motion: no-preference) {
+  #notes .book-planet {
+    transform-origin: center;
+    transform: scale(.25) rotate(-45deg);
+    transition: transform .6s cubic-bezier(.2,.75,.23,1), opacity .25s;
+  }
+  #notes .volume-book:is(:hover, :focus-visible) .book-planet { transform: none }
+}
+@media (prefers-reduced-motion: reduce) {
+  #notes .volume-book.mpi { transform: rotate(-9deg) translate(4%,-4%) }
+  #notes .volume-book.gl { transform: rotate(7deg) translate(-4%,6%) }
+}
+
+.library .course-index {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 6%;
+  margin-top: 32px;
+}
+.library .find-course { flex: 1 1 24rem; min-width: 0; margin: 0 }
+.library .find-course:focus-within { border-color: #973318 }
+.library .course-index fieldset {
+  display: flex;
+  justify-content: space-between;
+  gap: 0 clamp(6px, 2vw, 32px);
+  flex-wrap: wrap;
+  font: clamp(12px, 1.15vw, 15px)/1.4 var(--font-jetbrains-mono);
+}
+.library .course-index label {
+  display: grid;
+  align-items: center;
+  min-height: 44px;
+  white-space: nowrap;
+  cursor: pointer;
+  color: #62584e;
+}
+.library .course-index label:is(:hover, :has(:checked)) { color: #973318 }
+.library .course-index label:has(:checked) {
+  text-decoration: underline 2px;
+  text-underline-offset: 7px;
+}
+.library .course-index label:has(:focus-visible) { outline: 2px solid #8a351b; outline-offset: 2px }
+.library .course-list[data-year="mpi"] .study-curve { color: #9c4423 }
+.library .course-list[data-year="gl"] :is(small,h3) { color: #173c45 }
+@media (max-width: 800px) {
+  .library .course-index fieldset { width: 100% }
+  .library .find-course { max-width: none }
+  .library > .shell > .finder-result { margin: 8px 0 20px }
+}

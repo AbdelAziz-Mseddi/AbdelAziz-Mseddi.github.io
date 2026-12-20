@@ -2,8 +2,28 @@
 .mast::before {content:"";position:absolute;z-index:-1;inset:0;background:#07080aeb;opacity:0;transition:opacity .28s;backdrop-filter:blur(16px)}
 .mast.docked {height:68px}
 @media(max-width:860px) {
-  .mast .sections.expanded {left:var(--gutter);right:var(--gutter)}
+  .mast .sections.expanded {
+    left:var(--gutter);right:var(--gutter);padding:6px clamp(18px,5vw,28px);
+    max-height:calc(100dvh - 90px);overflow:auto;overscroll-behavior:contain;
+    background:#0c0d0ff7;box-shadow:0 24px 40px #0005
+  }
+  .mast .sections a {display:flex;gap:20px;align-items:baseline;font-size:clamp(19px,5.3vw,25px);letter-spacing:-.04em;line-height:1.25}
+  .mast .sections a+a {border-top:1px solid var(--border)}
+  .mast .section-number {font:11px var(--font-jetbrains-mono);letter-spacing:.08em;color:var(--gold)}
+  .mast .sections [aria-current]::after {content:"";align-self:center;margin-left:auto;width:7px;height:7px;border-radius:50%;background:currentColor}
+  .mast .volume {min-width:36px;justify-content:center}
 }
+@media(min-width:861px){
+  .section-number {display:none}
+  .sections a {position:relative;display:grid;align-items:center;min-height:44px}
+  .sections a::after {content:"";position:absolute;bottom:4px;left:0;right:0;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left}
+  .sections [aria-current]::after {transform:scaleX(1)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .sections a::after {transition:transform .24s ease-out}
+  .sections.expanded {animation:read-in .2s ease-out}
+}
+.mast-actions .outline[aria-current] {border-color:var(--gold)}
 .mast.docked:before {opacity:1;box-shadow:0 1px #ffffff12}
 .mast.docked .signature {width:44px}
 .sections [aria-current] {color:var(--gold)}
@@ -17,9 +37,6 @@ html {scroll-padding-top:72px}
 .orbit-portrait figcaption button:hover {color:var(--gold)}
 .profile .orbit-portrait:has(.portrait-disc.is-photo) .astrolabe {opacity:.56}
 .directory {grid-column:1/-1}
-.directory summary {border-top:1px solid var(--border);border-bottom:0}
-.directory summary:hover {color:var(--gold)}
-.directory summary>span {color:var(--muted)}
 .paper {color:#211f1b;background:#eee7d7}
 .college {display:grid;align-items:center;grid-template-columns:43fr 51fr;gap:6%;padding-block:clamp(68px,8vw,150px)}
 .college .eyeline,.college .external span {color:#983716}

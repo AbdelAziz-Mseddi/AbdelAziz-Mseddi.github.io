@@ -1,0 +1,57 @@
+/* Keep the fine linework registered to the 5:4 prints, including letterboxing. */
+.work-plate {position:relative;color:var(--case)}
+.work-plate.case-art {aspect-ratio:5/4}
+.work-plate.case-art img {position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.work-plate svg {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.exhibits .work-plate img {scale:1;transition:none}
+.work-plate .plate-trace,.sheet .link-trace {opacity:0;stroke-dasharray:.13 1;stroke-linecap:round}
+.work-plate .plate-trace {stroke:#fff5cb;stroke-width:3;filter:drop-shadow(0 0 4px #ffaf67)}
+.feature .sheet .legend {margin-bottom:12px}
+.sheet .plate-reading {
+  display:flex;align-items:center;justify-content:space-between;gap:0 10px;flex-wrap:wrap;
+  border-top:1px solid var(--border);font:clamp(11px,.85vw,14px)/1.5 var(--font-jetbrains-mono);
+}
+.sheet .plate-reading select {
+  color:var(--ink);background:var(--background);min-height:44px;max-width:100%;
+  padding-right:6px;cursor:pointer;text-decoration:underline;text-underline-offset:5px;
+  text-decoration-color:var(--border-strong);
+}
+.sheet .plate-reading select:hover {text-decoration-color:currentColor}
+.sheet .plate-reading output {color:var(--foreground);padding-block:6px}
+.sheet .arcade {font-size:21px;margin-bottom:18px}
+.sheet:has(.arcade) tbody th {padding:0}
+.sheet th label {display:flex;align-items:center;gap:9px;min-height:46px;cursor:pointer}
+.sheet th input {accent-color:var(--ink);cursor:pointer}
+.sheet tr:has(input:checked),.sheet th label:hover {color:var(--ink)}
+@media(max-width:540px){
+  .sheet .arcade {font-size:23px}
+  .audito .sheet .plate-reading output {width:100%;padding:0 0 12px}
+}
+@media(max-width:375px){
+  .sheet figcaption {gap:6px}
+  .sheet figcaption i {font-size:19px;flex-shrink:0}
+  .sheet .audit-print {font-size:clamp(20px,54px - 9vw,25px)}
+  .sheet .rail-print {font-size:26px}
+  .sheet .arcade {font-size:24px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .sheet .repo-strip {transition:transform .26s ease-out}
+  .sheet .gate-sun {animation:gate-rise .42s ease-out}
+  .sheet .link-trace,.case-art .plate-trace,.case-link:is(:hover,:focus-visible) .plate-trace {
+    animation:work-glint 1.45s .15s ease-in-out;
+  }
+  .sheet .link-trace {animation-duration:.75s;animation-delay:0s}
+  @media(max-width:860px){
+    @supports (animation-timeline:view()){
+      .exhibits .case-link .work-plate .plate-trace {
+        animation:work-glint linear both;animation-timeline:view();animation-range:entry 0% cover 65%;
+      }
+    }
+  }
+}
+@keyframes work-glint {
+  from {stroke-dashoffset:.13;opacity:0}
+  18%,80% {opacity:1}
+  to {stroke-dashoffset:-1;opacity:0}
+}
+@keyframes gate-rise {from {transform:translateY(15px);opacity:0}}

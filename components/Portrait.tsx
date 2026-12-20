@@ -79,15 +79,21 @@ export function Portrait() {
 
   return (
     <figure className="orbit-portrait">
-      <button type="button" className={"portrait-disc" + (original ? " is-photo" : "")}
-        aria-label={original ? "Show engraved portrait" : "Show original photograph"}
-        aria-pressed={original} disabled={!printed}
-        onClick={() => setOriginal(!original)}
+      <button type="button" id="portrait-view" disabled={!printed}
+        aria-labelledby={printed ? "portrait-action" : undefined}
+        className={"portrait-disc" + (original ? " is-photo" : "")}
+        onClick={event => {
+          delete event.currentTarget.dataset.peek;
+          setOriginal(value => !value);
+        }}
+        onPointerLeave={event => { delete event.currentTarget.dataset.peek; }}
         onPointerMove={event => {
-          if (event.pointerType !== "mouse") return;
-          const rect = event.currentTarget.getBoundingClientRect();
-          event.currentTarget.style.setProperty("--dx",event.clientX - rect.left + "px");
-          event.currentTarget.style.setProperty("--dy",event.clientY - rect.top + "px");
+          if (!printed || original || event.pointerType !== "mouse") return;
+          const disc = event.currentTarget;
+          const rect = disc.getBoundingClientRect();
+          disc.style.setProperty("--dx", event.clientX - rect.left + "px");
+          disc.style.setProperty("--dy", event.clientY - rect.top + "px");
+          disc.toggleAttribute("data-peek", true);
         }}>
         <Image unoptimized src={photo} style={photographStyle}
           alt="AbdelAziz Mseddi in a black jacket, looking to the side"
@@ -122,7 +128,13 @@ export function Portrait() {
         <path d="M300 2v25 M300 573v25 M2 300h25 M573 300h25" stroke="#fdc98c"/>
         <path d="M506 51l3 14 14 3-14 3-3 14-3-14-14-3 14-3Z" fill="#ffcca3" />
       </svg>
-      {printed && <figcaption><button type="button" onClick={()=>setOriginal(!original)}>{original ? "Show engraving" : "See photograph"} <span aria-hidden="true">↔</span></button></figcaption>}
+      {printed && (
+        <figcaption>
+          <label id="portrait-action" htmlFor="portrait-view">
+            {original ? "Show engraving" : "See photograph"} <span aria-hidden="true">↔</span>
+          </label>
+        </figcaption>
+      )}
     </figure>
   );
 }

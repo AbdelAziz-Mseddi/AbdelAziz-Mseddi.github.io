@@ -10,9 +10,9 @@ function separate(source, w, h) {
   source.close();
   const raw = ctx.getImageData(0,0,w,h);
   const p = raw.data;
-  const cloud = ctx.createImageData(w,h), dust = ctx.createImageData(w,h);
+  const dust = ctx.createImageData(w,h);
   const ridges = ctx.createImageData(w,h), stars = ctx.createImageData(w,h);
-  const bright = stars.data, lanes = dust.data, light = ridges.data, back = cloud.data;
+  const bright = stars.data, lanes = dust.data, light = ridges.data;
 
   // Use opposite pairs to distinguish a small bright star from a long bright ridge.
   const step = Math.max(2,Math.round(.0022*w)), dy=step*w*4, dx=step*4;
@@ -40,6 +40,7 @@ function separate(source, w, h) {
   brush.drawImage(photo,0,0,mini.width,mini.height);
   ctx.drawImage(mini,0,0,w,h);
   const average=ctx.getImageData(0,0,w,h).data;
+  // Once contrast is measured, reuse each source pixel for the diffuse layer.
   for(let i=0;i<p.length;i+=4){
     const intensity=.48*p[i]+.39*p[i+1]+.13*p[i+2];
     const diffuse=.48*average[i]+.39*average[i+1]+.13*average[i+2];
@@ -49,9 +50,9 @@ function separate(source, w, h) {
     for(let k=i;k<i+3;k++) {
       const total=p[k]/(1-opacity);
       light[k]=total*emission;
-      back[k]=total*(1-emission);
+      p[k]=total*(1-emission);
     }
-    back[i+3]=light[i+3]=bright[i+3]=255;
+    p[i+3]=light[i+3]=bright[i+3]=255;
     lanes[i+3]=255*opacity;
   }
   function sheet(data){
@@ -86,7 +87,7 @@ function separate(source, w, h) {
     pen.fill(new Path2D("M0 -1.4L.075 -.09L1.12 0L.075 .09L0 1.4L-.075 .09L-1.12 0L-.075 -.09Z"));
     pen.restore();
   }
-  return [sheet(cloud),sheet(ridges),sheet(dust),starLayer];
+  return [sheet(raw),sheet(ridges),sheet(dust),starLayer];
 }
 
 // Each plane has a different optical depth. Project a tessellated surface through

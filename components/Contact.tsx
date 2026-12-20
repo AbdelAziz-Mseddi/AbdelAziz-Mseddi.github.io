@@ -4,13 +4,58 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 
+const email = "abdelazizmseddi@gmail.com";
+
+function ContactLinks() {
+  const address = useRef<HTMLSpanElement>(null);
+  const [status, setStatus] = useState("");
+  const reset = useRef<number>(undefined);
+
+  useEffect(() => () => window.clearTimeout(reset.current), []);
+
+  async function copyEmail() {
+    if (status === "Copying…") return;
+    window.clearTimeout(reset.current);
+    setStatus("Copying…");
+    try {
+      await navigator.clipboard.writeText(email);
+      if (!address.current) return;
+      setStatus("Copied ✓");
+    } catch {
+      const selection = window.getSelection();
+      if (!address.current) return;
+      selection?.selectAllChildren(address.current);
+      setStatus(selection?.toString() === email ? "Copy manually" : "Copy failed");
+    }
+    reset.current = window.setTimeout(() => setStatus(""), 2800);
+  }
+
+  return (
+    <div className="contact-links">
+      <a className="email" href={`mailto:${email}`}>
+        <span ref={address}>{email}</span><span aria-hidden="true">↗</span>
+      </a>
+      <div className="outbound">
+        <a href="https://github.com/AbdelAziz-Mseddi">GitHub ↗</a>
+        <a href="https://www.linkedin.com/in/abdelaziz-mseddi/">LinkedIn ↗</a>
+        <button type="button" onClick={copyEmail} aria-label="Copy email">
+          {status || "Copy email"}
+        </button>
+      </div>
+      <span className="sr-only" role="status">
+        {status === "Copy manually" ? "Email selected. Copy it manually." : status}
+      </span>
+    </div>
+  );
+}
+
 export function Contact() {
   const section = useRef<HTMLElement>(null);
   const image = useRef<HTMLImageElement>(null);
   const [play, setPlay] = useState<boolean | null>(null);
   const [failed, setFailed] = useState(false);
   const reduced = useReducedMotion();
-  const moving = play ?? !reduced;
+  const moving = !failed && (play ?? !reduced);
 
   useEffect(() => {
     const host = section.current!;
@@ -21,6 +66,7 @@ export function Contact() {
     const prefersStill = matchMedia("(prefers-reduced-motion: reduce)");
     const stop = () => {
       worker?.terminate();
+      worker = undefined;
       sky.replaceChildren();
       host.removeAttribute("data-live");
     };
@@ -35,20 +81,28 @@ export function Contact() {
     };
     async function start() {
       started = true;
+      if (typeof Worker === "undefined") return fail();
       try {
         await photo.decode();
-        if (!active) return;
+        if (!active || !visible()) {
+          started = false;
+          return;
+        }
         const layer = document.createElement("canvas");
         const width = Math.round(Math.min(innerWidth <= 740 ? 1220 : 1920, Math.max(photo.clientWidth * Math.min(1.35, devicePixelRatio), 1000)));
         layer.width = width;
         layer.height = Math.round(width * photo.naturalHeight / photo.naturalWidth);
         const canvas = layer.transferControlToOffscreen();
         const source = await createImageBitmap(photo);
-        if (!active) return source.close();
+        if (!active || !visible()) {
+          started = false;
+          return source.close();
+        }
         worker = new Worker("/rosette.js");
         worker.onerror = fail;
+        worker.onmessageerror = fail;
         worker.onmessage = ({ data }) => {
-          if (data.failed) fail();
+          if (data.failed) return fail();
           if (data.ready && active) {
             host.dataset.live = data.ready;
             sky.appendChild(layer);
@@ -72,7 +126,7 @@ export function Contact() {
       });
     };
     const onPreference = () => setPlay(null);
-    observer.observe(host);
+    observer.observe(sky);
     host.addEventListener("motionchange", update);
     host.addEventListener("pointermove", aim, {passive:true});
     host.addEventListener("pointerleave", reset);
@@ -97,7 +151,7 @@ export function Contact() {
   return (
     <section ref={section} data-motion={moving ? "on" : "off"} id="contact" className="closing" aria-labelledby="contact-title">
       <figure className="rosette-field">
-        <Image ref={image} src="/rosette.webp" width={3591} height={2127} alt="The Rosette Nebula around the young stars of NGC 2244" unoptimized />
+        <Image ref={image} src="/rosette.webp" width={3591} height={2127} alt="The Rosette Nebula around the young stars of NGC 2244" decoding="sync" unoptimized />
         <span className="rosette-sky" aria-hidden="true" />
         <svg viewBox="0 0 820 486" aria-hidden="true" fill="none" stroke="#ffe1bd">
           <g transform="translate(411 234)" strokeWidth=".52">
@@ -112,11 +166,7 @@ export function Contact() {
         <div>
           <p className="eyeline">05 / Contact</p>
           <h2 id="contact-title">Get in <br/>touch<span>.</span></h2>
-          <a className="email" href="mailto:abdelazizmseddi@gmail.com">abdelazizmseddi@gmail.com <span aria-hidden="true">↗</span></a>
-          <div className="outbound">
-            <a href="https://github.com/AbdelAziz-Mseddi">GitHub ↗</a>
-            <a href="https://www.linkedin.com/in/abdelaziz-mseddi/">LinkedIn ↗</a>
-          </div>
+          <ContactLinks />
         </div>
         <div className="endline">
           <a href="#top" aria-label="Back to top"><span>Back to </span>top ↑</a>

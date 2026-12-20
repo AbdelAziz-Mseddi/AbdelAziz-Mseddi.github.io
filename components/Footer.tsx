@@ -8,30 +8,25 @@ export function Footer() {
   const { allFound } = useKenzProgress();
   const singleTake = useSingleTakeMode();
 
-  function onMarkClick() {
-    if (!allFound) return;
-    setSingleTake(!singleTake);
-  }
-
   return (
-    <footer className="border-t border-border py-8">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-6 text-xs text-muted-dim sm:flex-row sm:px-10">
+    <footer className="border-t border-border py-5">
+      <div className="shell grid grid-cols-[1fr_auto] items-center text-xs text-muted-dim sm:grid-cols-[1fr_auto_1fr]">
         <p>
           © {new Date().getFullYear()} AbdelAziz Mseddi.
           <button
             type="button"
-            onClick={onMarkClick}
-            aria-hidden="true"
-            tabIndex={-1}
-            className="ml-2 inline-block h-[3px] w-[3px] rounded-full bg-current opacity-30 hover:opacity-30"
+            disabled={!allFound}
+            onClick={() => setSingleTake(!singleTake)}
+            aria-hidden={!allFound}
+            aria-label="Single-take mode"
+            aria-pressed={singleTake}
+            className="relative ml-2 inline-block h-[3px] w-[3px] rounded-full bg-current opacity-30 after:absolute after:-inset-3 enabled:hover:opacity-100 focus-visible:opacity-100 disabled:pointer-events-none aria-pressed:text-accent aria-pressed:opacity-100"
           />
         </p>
-        <button onClick={() => fireEgg("terminal-open")} className="font-mono hover:text-accent" aria-label="Open command terminal">
+        <button type="button" onClick={() => fireEgg("terminal-open")} className="min-h-11 font-mono hover:text-accent" aria-label="Open command terminal" aria-keyshortcuts="Control+k Meta+k">
           &gt;_ Ctrl K
         </button>
-        <p
-          className="font-mono opacity-80 transition-opacity hover:opacity-100"
-        >
+        <p className="col-span-2 font-mono sm:col-span-1 sm:justify-self-end">
           {"// see you, space cowboy."}
         </p>
       </div>

@@ -17,7 +17,7 @@ export default function ArchivePage() {
         <div className="shell">
           <Link href="/#notes">← Back to education</Link>
           <h1>Course archive<span>.</span></h1>
-          <p>I put these folders together during my first two years at INSAT. Use the subject index to find your semester, then open that year’s shared folder. Materials vary by course and most are in French.</p>
+          <p>Search my first two years at INSAT by subject or semester, then open the shared folder for that year. Materials vary by course and most are in French.</p>
           <Semesters />
         </div>
       </main>

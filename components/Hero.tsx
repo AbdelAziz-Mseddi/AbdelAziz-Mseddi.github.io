@@ -80,7 +80,7 @@ export function Hero() {
     <section className="horizon" id="top" aria-labelledby="name">
       <Sky />
       <div className="haze" />
-      <button className="gravity" onClick={begin} aria-label="Explore the black hole visualization"
+      <button className="gravity" onClick={begin} aria-haspopup="dialog" aria-label="Open lens study — explore the black hole visualization"
         onPointerMove={event => {
           if (event.pointerType !== "mouse") return;
           const area = event.currentTarget.getBoundingClientRect();
@@ -89,16 +89,22 @@ export function Hero() {
         onPointerLeave={event => event.currentTarget.style.removeProperty("--shift")}>
         <Accretion angle={angle} roll={roll} playing={playing} active={!exploring} failed={stop} />
         <svg className="focus-ring" viewBox="0 0 600 600" fill="none" aria-hidden="true">
-          <circle cx="300" cy="300" r="274" stroke="currentColor" strokeWidth="5" pathLength="720" strokeDasharray=".44 3.56"/>
-          <circle cx="300" cy="300" r="274" stroke="currentColor" strokeWidth="13" pathLength="720" strokeDasharray=".65 29.35"/>
-          <g stroke="currentColor" strokeWidth=".85">
-            <path d="M300 6v45 M300 549v45 M6 300h45 M549 300h45"/>
-            <circle cx="300" cy="300" r="252" opacity=".4"/>
+          <g className="graduations">
+            <circle cx="300" cy="300" r="274" stroke="currentColor" strokeWidth="5" pathLength="720" strokeDasharray=".44 3.56"/>
+            <circle cx="300" cy="300" r="274" stroke="currentColor" strokeWidth="13" pathLength="720" strokeDasharray=".65 29.35"/>
+            <g stroke="currentColor" strokeWidth=".85">
+              <path d="M300 6v45 M300 549v45 M6 300h45 M549 300h45"/>
+              <circle cx="300" cy="300" r="252" opacity=".4"/>
+            </g>
+            <g transform={"rotate(" + roll + " 300 300)"}>
+              <path d="M12 300h56M532 300h56" stroke="#ffc78f" strokeWidth="2"/>
+              <circle cx="574" cy="300" r="5.5" fill="#ffc78f"/>
+            </g>
           </g>
-          <g transform={"rotate(" + roll + " 300 300)"}>
-            <path d="M12 300h56M532 300h56" stroke="#ffc78f" strokeWidth="2"/>
-            <circle cx="574" cy="300" r="5.5" fill="#ffc78f"/>
-          </g>
+          <path id="lens-arc" d="M300 594 A294 294 0 0 0 594 300" />
+          <text className="lens-invitation" textAnchor="middle">
+            <textPath href="#lens-arc" startOffset="42%">Open lens study ↗</textPath>
+          </text>
         </svg>
       </button>
       <div className="shell introduction">
@@ -114,15 +120,7 @@ export function Hero() {
       </div>
       <div className="shell console">
         <TunisTime />
-        <div className="flow-tools">
-        {playback}
-        <button type="button" onClick={begin} className="tool">
-          <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3">
-            <circle cx="12" cy="12" r="7"/><ellipse cx="12" cy="12" rx="11.5" ry="3" transform="rotate(-30 12 12)" />
-          </svg>
-          Lens study <span>+</span>
-        </button>
-        </div>
+        <div className="flow-tools">{playback}</div>
       </div>
       <dialog ref={lens} className="lens" onClose={() => setExploring(false)} aria-labelledby="lens-title">
         <div className="study-mode">
@@ -142,10 +140,10 @@ export function Hero() {
           <div className="optics">
             <span className="technical">Light study / 01</span>
             <h2 id="lens-title">{tracking ? "One orbit." : "One disk, two sides."}</h2>
-            <p>{tracking ? "Drag the orbit slider to freeze the flare. Look for a second image of the same light below the shadow. Try 82° for a nearly face-on view." : "The arch above the shadow is the far side of the same disk. Gravity bends that light back into view."}</p>
+            <p>{tracking ? "Pause the flare with the orbit slider. Look for a second image across the shadow. Try 82° for a nearly face-on view." : "The bright arch is the far side of the same disk. Gravity bends its light back into view."}</p>
             {!failed && <button type="button" className="track" aria-pressed={tracking} onClick={() => setTracking(!tracking)}>{tracking ? "Return to full disk" : "Follow one flare"} →</button>}
             <label>View above disk <output>{angle}°</output>
-              <input type="range" aria-label="View above disk" aria-valuetext={angle + " degrees"} min="0" max="4" value={views.indexOf(angle)} onChange={event => setAngle(views[Number(event.target.value)])} />
+              <input type="range" aria-label="View above disk" aria-valuetext={angle + " degrees"} min="0" max={views.length - 1} value={views.indexOf(angle)} onChange={event => setAngle(views[Number(event.target.value)])} />
             </label>
             <label>Camera roll <output>{roll}°</output>
               <input type="range" aria-label="Camera roll" aria-valuetext={roll + " degrees"} min="-90" max="90" value={roll} onChange={event => setRoll(Number(event.target.value))} />

@@ -1,0 +1,49 @@
+.stellar-contact .contact-links {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.contact-links .email span:first-child {
+  color: inherit;
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+
+.contact-links .outbound {
+  margin-top: 10px;
+  gap: clamp(12px, 1.65vw, 28px);
+  flex-wrap: wrap;
+}
+
+.contact-links .outbound > * {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.contact-links button {
+  margin-left: auto;
+  min-width: 10ch;
+  text-align: right;
+  justify-content: flex-end;
+  font: 500 11px/1.4 var(--font-jetbrains-mono);
+  text-transform: uppercase;
+  letter-spacing: .075em;
+  color: var(--gold);
+}
+
+.contact-links button:is(:hover, :focus-visible) {
+  color: var(--accent-bright);
+  text-decoration: underline;
+  text-underline-offset: .35em;
+}
+
+@media (max-width: 740px) {
+  .stellar-contact .object-credit small {
+    font-size: clamp(10px, 2.7vw, 11px);
+  }
+
+  .stellar-contact .endline :focus-visible {
+    outline-offset: 3px;
+  }
+}

@@ -21,7 +21,7 @@ export default function Home() {
             <div>
               <p className="eyeline">03 / Education</p>
               <h2>For the next<br/>class at INSAT.</h2>
-              <p>These are the folders I wish I’d had on day one. I organized notes, exercises and exam prep from my first two years by module. Most are in French.</p>
+              <p>Open the MPI book for first year or the GL book for second year. I’ve grouped my notes, exercises and exam prep by module. Most are in French.</p>
               <p lang="fr">Servez-vous, et faites passer.</p>
               <Link className="external" href="/archive/">Find a course <span aria-hidden="true">→</span></Link>
             </div>

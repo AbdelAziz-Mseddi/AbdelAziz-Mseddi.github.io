@@ -1,0 +1,87 @@
+.work-line, .index-heading, .index-studies {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.work-line { margin-block: -12px 10px }
+.exhibition .work-line .eyeline { margin: 0 }
+.work-line a, .index-studies a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 8px;
+  font-size: 15px;
+  letter-spacing: -.015em;
+}
+.work-line a { position: relative; z-index: 1 }
+.work-line a span, .index-studies a span { color: var(--case,var(--gold)); font-size: 1.2em }
+.work-line a:hover, .index-studies a:hover { color: var(--case,var(--gold)) }
+
+.directory { margin-top: clamp(40px, 5.6vw, 98px) }
+.index-heading { margin-bottom: 24px; flex-wrap: wrap }
+.index-heading h3 {
+  font-size: clamp(36px, 3.7vw, 68px);
+  letter-spacing: -.06em;
+  line-height: 1.1;
+  font-weight: 480;
+}
+.index-heading h3 span { color: var(--gold) }
+.index-count { margin-top: 10px; color: var(--muted); font: 12px/1.4 var(--font-jetbrains-mono) }
+.directory .filters { padding: 0; gap: 0 clamp(18px,2.1vw,40px) }
+.directory .filters button { min-height: 44px; font-size: 15px }
+.directory .filters button:hover { color: var(--gold) }
+.index-rows {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  column-gap: 5%;
+}
+.index-project {
+  display: grid;
+  grid-template-columns: clamp(66px,6.4vw,108px) 1fr auto auto;
+  gap: clamp(10px,1.3vw,26px);
+  align-items: center;
+  border-top: 1px solid var(--border);
+  padding: clamp(12px,1vw,24px) 0;
+  height: 100%;
+}
+.index-project strong { font-size: clamp(20px,1.68vw,32px); letter-spacing: -.04em; font-weight: 500; line-height: 1.14 }
+.index-project p { font-size: clamp(14px,1.03vw,18px); color: var(--muted); line-height: 1.4; margin-top: 6px; text-wrap: pretty }
+.index-year, .index-studies > span { font: 12px/1.5 var(--font-jetbrains-mono); color: var(--muted-dim) }
+.index-arrow { font-size: 22px; color: var(--gold) }
+.index-project:is(:hover,:focus-visible) { border-color: var(--gold); color: var(--gold) }
+.index-print { width: 100%; overflow: visible }
+.index-engraving { filter: drop-shadow(0 0 4px currentColor) }
+.feature-title .eyeline:has(.index-print) { display: flex; align-items: center; gap: 17px; margin-bottom: 18px }
+.feature-title .index-print { width: clamp(78px, 8vw, 134px); flex-shrink: 0; margin-left: -.55em }
+.feature-title .index-engraving { filter: drop-shadow(0 0 2.5px currentColor) }
+.index-dial { transform-origin: center }
+.index-project:is(:hover,:focus-visible) .index-dial { transform: rotate(45deg); opacity: 1 }
+.index-project:is(:hover,:focus-visible) .index-arrow { transform: translate(2px,-3px) }
+.index-studies { border-top: 1px solid var(--border); padding-top: 16px; justify-content: flex-start; gap: 0 36px; flex-wrap: wrap }
+.index-studies > span { text-transform: uppercase; letter-spacing: .08em }
+@media (prefers-reduced-motion:no-preference) {
+  .index-project, .index-arrow { transition: color .24s, border-color .24s, transform .28s }
+  .index-dial { transition: transform .74s cubic-bezier(.2,.6,.25,1), opacity .5s }
+}
+@media (max-width:1140px) {
+  .index-project { grid-template-columns: 64px 1fr auto }
+  .index-year { display: none }
+}
+@media (max-width:860px) {
+  .index-rows { grid-template-columns: 1fr }
+  .index-project { grid-template-columns: 70px 1fr auto auto; gap: 18px }
+  .index-year { display: block }
+  .index-heading { gap: 12px; margin-bottom: 18px }
+  .index-studies { gap: 0 24px }
+}
+@media (max-width:580px) {
+  .index-project { grid-template-columns: clamp(48px,15vw,72px) 1fr 18px; gap: 12px; padding: 16px 0 }
+  .index-year { display: none }
+  .index-project p { font-size: 13px; margin-top: 4px }
+  .directory .filters { width: 100%; justify-content: space-between; gap: 0 4px }
+  .directory .filters button { font-size: clamp(12px,3.55vw,15px); letter-spacing: -.025em }
+  .index-studies { gap: 4px 5% }
+  .index-studies > span { width: 100% }
+  .index-studies a, .work-line a { font-size: 14px; gap: 4px }
+}

@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { getAllProjects, getLanes, getProject } from "@/lib/content";
+import { ProjectPrint } from "./Figures";
+import { getProject } from "@/lib/content";
+import { ProjectIndex } from "./ProjectIndex";
 
 const selection = [
   {
@@ -21,12 +22,13 @@ const selection = [
 ];
 
 export function Projects() {
-  const [filter, setFilter] = useState("all");
   const [current,choose] = useState(0);
-  const filtered = getAllProjects().filter(project => filter === "all" || project.lanes.includes(filter));
   return (
     <section id="work" className="shell chapter exhibition" aria-labelledby="work-title">
-      <p className="eyeline">01 / Projects</p>
+      <div className="work-line">
+        <p className="eyeline">01 / Projects</p>
+        <a href="#directory">Project index <span aria-hidden="true">↓</span></a>
+      </div>
       <h2 id="work-title">Selected work<span>.</span></h2>
       <div className="exhibits">
         {selection.map(({id,label,text,caption},i)=>(
@@ -38,28 +40,13 @@ export function Projects() {
               <p>{text}</p>
             </div>
             <div className="print" aria-hidden="true">
-              <Image src={"/"+id+".webp"} width={1600} height={1280} unoptimized alt=""/>
+              <ProjectPrint id={id}/>
               <div className="print-key"><b>Fig. 0{i+1}</b> <span/>{caption}</div>
             </div>
           </Link>
         ))}
       </div>
-      <details className="directory" id="directory">
-        <summary>Project index <span>{getAllProjects().length} projects</span></summary>
-        <div className="filters" role="group" aria-label="Filter projects">
-          {[{id:"all",label:"All"}, ...getLanes()].map(lane => (
-            <button type="button" key={lane.id} onClick={() => setFilter(lane.id)} aria-pressed={filter === lane.id}>{lane.label}</button>
-          ))}
-        </div>
-        <div aria-live="polite">
-          {filtered.map(project => (
-            <Link key={project.id} className="entry" href={"/work/" + project.id + "/"}>
-              <span>{project.year}</span><strong>{project.title}</strong>
-              <span>{project.stack.slice(0, 3).join("  ·  ")}</span><span aria-hidden="true">↗</span>
-            </Link>
-          ))}
-        </div>
-      </details>
+      <ProjectIndex featured={selection.map(item => item.id)} />
     </section>
   );
 }

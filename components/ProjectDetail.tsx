@@ -1,6 +1,7 @@
 "use client";
 
-import Image from "next/image";
+import { ProjectPrint } from "./Figures";
+import { IndexPrint } from "./IndexPrint";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getAllProjects, type Project } from "@/lib/content";
@@ -17,6 +18,7 @@ export function ProjectDetail({project}: {project: Project}) {
   const singleTake = useSingleTakeMode();
   const reduced = useReducedMotion();
   const study = getStudy(project.id);
+  const back = study ? "/#work" : "/#directory";
   const order = study ? Object.keys(studies) : getAllProjects().filter(item=>!getStudy(item.id)).map(item => item.id);
   const position = order.indexOf(project.id);
   const nextId = order[(position + 1) % order.length];
@@ -25,18 +27,21 @@ export function ProjectDetail({project}: {project: Project}) {
   function onBackClick(event: React.MouseEvent) {
     if (!singleTake) return;
     event.preventDefault();
-    navigateWithTransition(router, "/#work", reduced);
+    navigateWithTransition(router, back, reduced);
   }
 
   return (
     <article className={"shell feature " + project.id}>
       <div className="breadcrumb">
-        <Link href="/#work" onClick={onBackClick}>← Back to work</Link>
+        <Link href={back} onClick={onBackClick}>← {study ? "Back to work" : "Project index"}</Link>
         <span>{study ? "Case study" : "Project"} · {String(position + 1).padStart(2, "0")} / {String(order.length).padStart(2,"0")}</span>
       </div>
       <div className="spread">
         <div className="feature-title">
-          <p className="eyeline">{study?.label ?? project.result ?? project.kind + " / " + project.year}</p>
+          <p className="eyeline">
+            {!study && <IndexPrint id={project.id} />}
+            {study?.label ?? project.result ?? project.kind + " / " + project.year}
+          </p>
           <h1 style={singleTake ? {viewTransitionName:"take-title-" + project.id} : undefined}>
             {project.title}
             {glyphs.has(project.id) && <Glyph id={project.id} className="ml-3 align-middle" />}
@@ -45,7 +50,7 @@ export function ProjectDetail({project}: {project: Project}) {
           {study && <p className="intro-text">{study.intro}</p>}
           {project.links.repo && <a className="external" href={project.links.repo} target="_blank" rel="noreferrer">View repository <span aria-hidden="true">↗</span></a>}
         </div>
-        {study ? <Image className="case-art" src={"/"+project.id+".webp"} width={1600} height={1280} alt="" unoptimized loading="eager"/> :
+        {study ? <ProjectPrint id={project.id} detail/> :
           <div className="case-description">
             <p>{project.blurb}</p>
             {project.detail && <p>{project.detail}</p>}

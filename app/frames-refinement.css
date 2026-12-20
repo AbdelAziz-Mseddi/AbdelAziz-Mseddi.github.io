@@ -1,0 +1,111 @@
+/* Align the print to a fixed aperture, including while changing negatives. */
+.reel .reel-head p:last-child {text-wrap:balance}
+.reel :is(.still,.viewer-print) {
+  position:relative;
+  aspect-ratio:3/4;
+  touch-action:pan-y pinch-zoom;
+}
+.reel :is(.still,.viewer-print) img {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  max-width:none;
+  max-height:none;
+  object-fit:contain;
+  animation:none;
+  user-select:none;
+}
+.reel img[aria-hidden=true] {opacity:0;pointer-events:none}
+.reel .still::before {
+  content:"";
+  position:absolute;
+  inset:-9px;
+  --mark:linear-gradient(#ffca99ab 0 0);
+  background:var(--mark) left top,var(--mark) right top,var(--mark) left bottom,var(--mark) right bottom,
+             var(--mark) left top,var(--mark) right top,var(--mark) left bottom,var(--mark) right bottom;
+  background-size:12px 1px,12px 1px,12px 1px,12px 1px,1px 12px,1px 12px,1px 12px,1px 12px;
+  background-repeat:no-repeat;
+}
+.reel .still svg {position:absolute;right:14px;top:14px;width:24px;color:white;filter:drop-shadow(0 1px 3px #000)}
+.reel .film-nav {gap:6px;margin:0 0 10px -9px}
+.reel :is(.film-nav,.viewer-controls) button {
+  width:44px;height:44px;border:none;font:26px/1 var(--font-space-grotesk);
+}
+.reel .frame-count {font:12px var(--font-jetbrains-mono);letter-spacing:.08em;color:var(--accent-bright)}
+.reel .needle-link {
+  font-size:clamp(14px,1.06vw,16px);line-height:1.4;color:#f3c29f;text-wrap:balance;
+  min-height:44px;padding-block:12px;margin-block:-6px;vertical-align:top;
+}
+.reel .needle-link:focus-visible {outline-offset:1px}
+.reel .needle-link:hover {text-decoration:underline;text-underline-offset:4px}
+
+/* The copper line and notch stay with the selected exposure. */
+.reel .film-strip {gap:clamp(5px,.65vw,10px);margin-top:18px}
+.reel .film-strip button {
+  opacity:1;
+  position:relative;
+  color:#b9b1a6;
+  font:11px var(--font-jetbrains-mono);
+}
+.reel .film-strip img {opacity:.72}
+.reel .film-strip button:is(:hover,:focus-visible,[aria-pressed=true]) img {opacity:1}
+.reel .film-strip span {
+  display:flex;align-items:center;gap:6px;
+  margin-top:5px;padding-top:5px;border-top:1px solid var(--border-strong);
+}
+.reel .film-strip span::after {
+  content:"";flex:1;height:4px;
+  background:repeating-linear-gradient(90deg,currentColor 0 3px,transparent 3px 8px);
+  opacity:.38;
+}
+.reel .film-strip button[aria-pressed=true] {outline:none;color:var(--gold)}
+.reel .film-strip [aria-pressed=true] span {border-color:currentColor}
+.reel .film-strip [aria-pressed=true]::before {
+  content:"";position:absolute;top:-9px;left:calc(50% - 5px);
+  border:5px solid transparent;border-top-color:currentColor;
+}
+.reel .film-strip button:focus-visible {outline:2px solid var(--foreground);outline-offset:2px}
+
+/* Keep both control rows outside the photograph. */
+.reel .viewer[open] {
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  width:min(94vw,max(360px,75dvh - 120px));
+  height:min(100dvh - 20px,125vw + 144px);
+  max-width:none;max-height:none;
+  padding:0;
+  background:transparent;
+}
+.reel .viewer::backdrop {background:#050608f5}
+.reel .viewer-head {display:flex;align-items:center;justify-content:space-between;padding:0 0 6px 10px}
+.reel .viewer .close-study {position:static;background:none;border:none;width:44px;height:44px}
+.reel .viewer .close-study:hover {color:var(--gold)}
+.reel .viewer-print {aspect-ratio:auto}
+.reel .viewer-controls {max-width:none;padding:12px 0 0;gap:2px;min-height:88px}
+.reel .viewer-controls p {font-size:clamp(17px,2vw,22px);letter-spacing:-.03em;line-height:1.2;text-wrap:balance}
+.reel .viewer button:focus-visible {outline-offset:-3px}
+
+@media(max-width:740px) {
+  .reel .reel-inner {gap:22px;padding-block:38px}
+  .reel .still {width:min(92%,max(190px,32svh))}
+  .reel .reel-info {display:grid;grid-template-columns:1fr auto;align-items:center}
+  .reel .reel-info h3 {font-size:clamp(17px,5.3vw,24px);line-height:1.16;text-wrap:balance}
+  .reel .film-nav {grid-column:2;grid-row:1;gap:0;margin:0}
+  .reel .film-strip {grid-column:1/-1;margin-top:12px}
+}
+@media(max-width:350px) {
+  .reel .reel-info .needle-link {min-height:calc(2lh + 24px)}
+}
+@media(max-height:520px) and (min-width:520px) {
+  .reel .viewer[open] {width:min(94vw,75dvh + 310px);grid-template: auto 1fr / 1fr 300px;gap:0 16px}
+  .reel .viewer-print {grid-area:1/1/3/2}
+  .reel .viewer-controls {align-self:center;padding:0}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .reel :is(.still,.viewer-print,.film-strip) img {transition:opacity .26s ease-out}
+  .reel .still svg {transition:transform .24s ease-out}
+  .reel .still:is(:hover,:focus-visible) svg {transform:scale(1.15)}
+  .reel .viewer[open] {animation:frame-in .22s ease-out}
+  @keyframes frame-in {from {opacity:0}}
+}

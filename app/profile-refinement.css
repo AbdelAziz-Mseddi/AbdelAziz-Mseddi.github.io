@@ -1,0 +1,39 @@
+.profile .person > p { text-wrap: pretty }
+.profile .subjects [aria-selected="true"] {
+  color: var(--gold);
+  box-shadow: 0 2px var(--gold);
+}
+
+/* All notes size the same grid cell, so switching tabs never shifts the portrait. */
+.profile .passage { display: grid; min-height: 0 }
+.profile [role="tabpanel"] { grid-area: 1 / 1; align-self: start; transition-property: none }
+.profile [role="tabpanel"][aria-hidden="true"] { visibility: hidden }
+.profile .material { text-wrap: balance }
+
+.profile figcaption label {
+  display: inline-block;
+  padding: 12px;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+.profile figcaption label:hover,
+.profile .portrait-disc:focus-visible ~ figcaption { color: var(--gold) }
+.profile .portrait-disc:disabled { cursor: default }
+
+/* Follow the pointer directly. Fade only the exposure, never the coordinates. */
+.profile .portrait-disc .contact-print {
+  clip-path: circle(23% at var(--dx, 50%) var(--dy, 50%));
+  opacity: 0;
+  transition: none;
+}
+.profile .portrait-disc[data-peek] .contact-print { opacity: 1 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .profile .portrait-disc .contact-print { transition: opacity .16s ease-out }
+  /* Keep the photograph under the pointer until the engraving has faded out. */
+  .profile .portrait-disc.is-photo .contact-print { transition-delay: .6s }
+  .profile .astrolabe { transition: opacity .6s }
+  .profile [role="tabpanel"][aria-hidden="false"] { animation: story-fade .18s ease-out }
+  .profile .subjects button { transition: color .18s, box-shadow .18s }
+}

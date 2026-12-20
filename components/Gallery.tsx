@@ -48,72 +48,116 @@ const frames = [
   },
 ];
 
+function frameNumber(value: number) {
+  return String(value).padStart(2, "0");
+}
+
 export function Gallery() {
   const dialog = useRef<HTMLDialogElement>(null);
-  const start = useRef<number | null>(null);
+  const strip = useRef<HTMLDivElement>(null);
+  const start = useRef<{ x: number; y: number } | null>(null);
   const [index, setIndex] = useState(3);
   const frame = frames[index];
-  function move(amount: number) {
-    setIndex(previous => (previous + amount + frames.length) % frames.length);
-  }
-  const swipe={
-    onTouchStart:(e: React.TouchEvent)=> {start.current=e.touches[0].clientX;},
-    onTouchEnd:(e: React.TouchEvent)=> {
-      if(start.current===null)return;
-      const dx=e.changedTouches[0].clientX-start.current;
-      if(Math.abs(dx)>50)move(dx<0?1:-1);
-      start.current=null;
+
+  function select(position: number) {
+    const next = (position + frames.length) % frames.length;
+    setIndex(next);
+    if (strip.current?.contains(document.activeElement)) {
+      strip.current.querySelectorAll("button")[next].focus({ preventScroll: true });
     }
+  }
+
+  function navigate(event: React.KeyboardEvent) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key === "ArrowLeft") select(index - 1);
+    else if (event.key === "ArrowRight") select(index + 1);
+    else if (!dialog.current?.open && !strip.current?.contains(event.target as Node)) return;
+    else if (event.key === "Home") select(0);
+    else if (event.key === "End") select(frames.length - 1);
+    else return;
+    event.preventDefault();
+  }
+
+  const swipe = {
+    onTouchStart(event: React.TouchEvent) {
+      const touch = event.touches[0];
+      start.current = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
+    },
+    onTouchCancel() { start.current = null; },
+    onTouchEnd(event: React.TouchEvent) {
+      if (!start.current) return;
+      const { clientX, clientY } = event.changedTouches[0];
+      const dx = clientX - start.current.x;
+      const dy = clientY - start.current.y;
+      start.current = null;
+      if (Math.abs(dx) <= Math.max(40, Math.abs(dy) * 1.6)) return;
+      // Suppress the tap synthesized after a horizontal swipe.
+      if (event.cancelable) event.preventDefault();
+      select(index + (dx < 0 ? 1 : -1));
+    },
   };
-  const song = <a className="needle-link" href={"https://open.spotify.com/track/"+frame.trackId} target="_blank" rel="noreferrer">
-    <span aria-hidden="true">♫</span> {frame.title} · {frame.artist} ↗
-  </a>;
+
+  const print = frames.map((photo, position) => (
+    <Image key={photo.src} src={photo.src} width={1536} height={2048} unoptimized
+      alt={photo.caption} aria-hidden={position !== index} draggable={false} />
+  ));
+  const count = <span className="frame-count">{frameNumber(index + 1)} / {frameNumber(frames.length)}</span>;
+  const song = (
+    <a className="needle-link" href={`https://open.spotify.com/track/${frame.trackId}`}
+      target="_blank" rel="noreferrer">
+      <span aria-hidden="true">♫</span> {frame.title} · {frame.artist}
+      <span className="sr-only"> on Spotify, opens in a new tab</span> <span aria-hidden="true">↗</span>
+    </a>
+  );
+  const previous = <button type="button" aria-label="Previous frame" onClick={() => select(index - 1)}>←</button>;
+  const next = <button type="button" aria-label="Next frame" onClick={() => select(index + 1)}>→</button>;
+
   return (
-    <section id="gallery" className="reel" aria-labelledby="reel-heading" aria-roledescription="carousel" onKeyDown={event=>{
-      if(event.key==="ArrowLeft"||event.key==="ArrowRight"){
-        event.preventDefault();
-        move(event.key==="ArrowLeft"?-1:1);
-      }
-    }}>
-      <div key={frame.src} className="wash" style={{backgroundImage:"url("+frame.src+")"}} aria-hidden="true"/>
+    <section id="gallery" className="reel" aria-labelledby="reel-heading"
+      aria-roledescription="carousel" onKeyDown={navigate}>
+      <div className="wash" style={{ backgroundImage: `url(${frame.src})` }} aria-hidden="true" />
       <div className="shell chapter reel-inner">
         <div className="reel-head">
           <p className="eyeline">04 / Photographs</p>
           <h2 id="reel-heading">After hours.</h2>
           <p>Six photographs I took and the songs I’d play with them.</p>
         </div>
-        <button type="button" className="still" aria-label={"Enlarge "+frame.caption}
-          onClick={()=>dialog.current?.showModal()} {...swipe}>
-          <Image key={frame.src} src={frame.src} width={768} height={1024} unoptimized alt={frame.caption}/>
-          <span aria-hidden="true">↗</span>
+        <button type="button" className="still" aria-label={`Enlarge ${frame.caption}`} aria-haspopup="dialog"
+          onClick={() => dialog.current?.showModal()} {...swipe}>
+          {print}
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+            <path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7" />
+          </svg>
         </button>
         <div className="reel-info">
-          <div className="film-nav">
-            <button aria-label="Previous frame" onClick={()=>move(-1)}>←</button>
-            <span>0{index+1} / 06</span>
-            <button aria-label="Next frame" onClick={()=>move(1)}>→</button>
-          </div>
+          <div className="film-nav">{previous}{count}{next}</div>
           <div aria-live="polite" aria-atomic="true">
-            <span className="sr-only">Photograph {index+1} of {frames.length}</span>
+            <span className="sr-only">Photograph {index + 1} of {frames.length}</span>
             <h3>{frame.caption}</h3>
             {song}
           </div>
-          <div className="film-strip" role="group" aria-label="Photographs">
+          <div className="film-strip" role="group" aria-label="Photographs" ref={strip}>
             {frames.map((photo, position) => (
-              <button type="button" key={photo.src} aria-pressed={position===index} onClick={() => setIndex(position)}>
-                <Image src={photo.src} width={90} height={120} unoptimized alt={photo.caption}/>
+              <button type="button" key={photo.src} aria-pressed={position === index}
+                tabIndex={position === index ? 0 : -1} onClick={() => select(position)}>
+                <Image src={photo.src} width={90} height={120} unoptimized alt={photo.caption} />
+                <span aria-hidden="true">{frameNumber(position + 1)}</span>
               </button>
             ))}
           </div>
         </div>
       </div>
-      <dialog ref={dialog} aria-label="Photo viewer" className="viewer" {...swipe}>
-        <button className="close-study" aria-label="Close photograph" onClick={() => dialog.current?.close()}>×</button>
-        <Image key={frame.src} src={frame.src} width={1536} height={2048} unoptimized alt={frame.caption} />
+      <dialog ref={dialog} aria-label="Photo viewer" className="viewer" closedby="any">
+        <div className="viewer-head">
+          {count}
+          <button type="button" className="close-study" aria-label="Close photograph"
+            onClick={() => dialog.current?.close()}>×</button>
+        </div>
+        <div className="viewer-print" {...swipe}>{print}</div>
         <div className="viewer-controls">
-          <button aria-label="Previous photograph" onClick={() => move(-1)}>←</button>
-          <div aria-live="polite"><p>{frame.caption}</p>{song}</div>
-          <button aria-label="Next photograph" onClick={() => move(1)}>→</button>
+          {previous}
+          <div aria-live="polite" aria-atomic="true"><p>{frame.caption}</p>{song}</div>
+          {next}
         </div>
       </dialog>
     </section>

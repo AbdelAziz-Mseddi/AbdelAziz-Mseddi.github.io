@@ -22,10 +22,11 @@ and commits do not publish anything.
 
 ## Walkthrough
 
-- Open **Lens study**, select **Follow one flare** and drag the orbit to 180°.
+- Press the black hole to open **Lens study**, select **Follow one flare** and drag the orbit to 180°.
   With the flare paused, change elevation from 6° to 82°. Compare 5.196
-  and 5.197 in **Trace a ray**.
-- Hover or focus a selected project to see its illustration. Open it for a case study. On phones the three illustrations are shown alongside their titles.
+  and 5.197 in **Trace a ray**, or drag the incoming ray.
+- Hover or focus a selected project to see its illustration. On phones the three illustrations appear alongside their titles. Open Audito to inspect each repository, QRail to highlight a station’s direct links or INSATivity to compare permissions by role.
+- Use the [project index](http://127.0.0.1:4178/#directory) to browse ten other projects and the three case studies. The current filter stays selected when you return from a project in the same tab.
 - The portrait uses curved hatching and a hand-traced silhouette. The Zizou lettering is an original illustration. Hover
   to reveal a small area, or press it to switch to the photograph.
   Each of the four engineering notes gives a different example.
@@ -36,7 +37,7 @@ and commits do not publish anything.
   or **operating systems**. The 43 semester entries come from local
   coursework. The links go to the two existing shared year folders.
   The index does not guarantee that any particular document is shared.
-- The project index still includes all 13 projects. The C clients and dRose are in the index.
+- Use **Copy email** to copy the address. When the browser blocks clipboard access, the site selects the address for manual copying.
 - Try Ctrl+K and type `help` to see the terminal commands.
 
 ## Evidence and limits

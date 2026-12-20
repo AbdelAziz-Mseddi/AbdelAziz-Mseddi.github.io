@@ -5,10 +5,18 @@ import "./studies.css";
 import "./edition.css";
 import "./journey.css";
 import "./transit.css";
+import "./hero-refinement.css";
+import "./work-refinement.css";
+import "./project-index.css";
+import "./profile-refinement.css";
+import "./courses-refinement.css";
+import "./frames-refinement.css";
+import "./contact-refinement.css";
 import { KenzIndicator } from "@/components/eggs/KenzIndicator";
 import { TakeHUD } from "@/components/eggs/TakeHUD";
 import { Terminal } from "@/components/eggs/Terminal";
 import { MainSoundtrack } from "@/components/MainSoundtrack";
+import { ProjectFilter } from "@/components/ProjectFilter";
 import { Flyby } from "@/components/eggs/Flyby";
 
 export const metadata: Metadata = {
@@ -26,7 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <TakeHUD />
         <Terminal />
         <MainSoundtrack />
-        {children}
+        <ProjectFilter>{children}</ProjectFilter>
       </body>
     </html>
   );
