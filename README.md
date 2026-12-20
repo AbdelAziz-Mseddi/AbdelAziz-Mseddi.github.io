@@ -33,13 +33,27 @@ and commits do not publish anything.
   Each of the four engineering notes gives a different example.
 - The book covers link to the two original year folders. The filmstrip
   changes the photograph and song. Use the arrows, swipe the picture or
-  choose a thumbnail. Press the photograph to enlarge it.
+  choose a thumbnail. Open a photograph or press its song title to hear the
+  associated track. In the viewer, switching photographs changes the player.
+  Closing it resumes the main score if it was playing.
 - Search the course archive for a subject such as **réseaux**, **Python**
   or **operating systems**. The 43 semester entries come from local
   coursework. The links go to the two existing shared year folders.
   The index does not guarantee that any particular document is shared.
 - Use **Copy email** to copy the address. When the browser blocks clipboard access, the site selects the address for manual copying.
 - Try Ctrl+K and type `help` to see the terminal commands.
+
+## Sound
+
+The header sound button starts **Afterglow**, a two-minute stereo loop
+synthesized from an original score. It is off by default. The browser remembers
+the listener’s choice when storage is available. The finished MP3 is included.
+To render it again, follow the C++17 and FFmpeg instructions in `tools/score.cpp`.
+
+The photograph viewer loads the [Spotify iFrame API](https://developer.spotify.com/documentation/embeds/references/iframe-api)
+only after a photograph or song is opened. If the browser blocks automatic
+playback, use the embedded play button. Spotify controls preview availability.
+A failed connection leaves a retry button and a direct track link.
 
 ## Evidence and limits
 
@@ -58,8 +72,9 @@ account, transport or music services run in the examples.
 - The [Rosette Nebula photograph by Alexpz23](https://commons.wikimedia.org/wiki/File:Rosette-nebula-true-colour.png) is [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The motion is an artistic interpretation. A worker estimates four optical layers from the photograph, then draws the layers on moving meshes in WebGL 2 or uses a 2D fallback. Move the pointer over the nebula to shift the viewing angle. The button beside the credit pauses and resumes motion. Reduced motion starts with the static photograph. Both the Rosette and portrait fall back to the original photographs if the required canvas features are unavailable.
 
 The first-person descriptions are proposed copy. Review employer examples
-and sharing permissions before public use. Check that the local piano
-recording, fonts and public course links are still cleared for distribution.
+and sharing permissions before public use. Check that the fonts and public course links
+are still cleared for distribution. The previous piano recording remains in
+the local assets but the site no longer requests it.
 The private biography stays outside this folder. The website includes the complete, unmodified indoor photograph. The crop in `components/Portrait.tsx` controls how it appears in the circular frame, hover window and engraving.
 
 ## Rebuild

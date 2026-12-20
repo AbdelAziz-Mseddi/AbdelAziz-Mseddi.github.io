@@ -1,5 +1,6 @@
 "use client";
 
+import { score } from "@/lib/audio/score";
 import { useMainPlaying, playMain, pauseMain } from "@/lib/audio/mainTrack";
 
 export function SoundtrackToggle() {
@@ -14,11 +15,11 @@ export function SoundtrackToggle() {
     <button
       onClick={toggle}
       aria-label={playing ? "Pause soundtrack" : "Play soundtrack"}
-      aria-pressed={playing}
+      data-score-toggle aria-pressed={playing}
       title={
         playing
           ? "Pause soundtrack"
-          : "Play soundtrack: Nostalgic Old Piano Song"
+          : "Play " + score.title
       }
       className="flex h-9 w-9 items-center justify-center rounded-full border border-border-strong text-foreground transition-colors hover:border-accent hover:text-accent-bright"
     >

@@ -1,5 +1,6 @@
 "use client";
 
+import { score } from "@/lib/audio/score";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -79,7 +80,7 @@ export function Nav() {
         ))}
       </nav>
       <div className="mast-actions">
-        <button type="button" aria-pressed={playing} aria-label={playing ? "Pause soundtrack" : "Play soundtrack"} className="volume" onClick={() => playing ? pauseMain() : playMain()}>
+        <button type="button" data-score-toggle aria-pressed={playing} aria-label={playing ? "Pause soundtrack" : "Play soundtrack"} title={score.title + " · Observatory soundtrack"} className="volume" onClick={() => playing ? pauseMain() : playMain()}>
           <span className="wave" aria-hidden="true">{[5, 11, 17, 8, 13, 6].map(height => <i key={height} style={{height, animationDelay: -height * .13 + "s"}} />)}</span>
           <span>Sound {playing ? "on" : "off"}</span>
         </button>

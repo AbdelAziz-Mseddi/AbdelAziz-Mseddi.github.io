@@ -1,7 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { suspendMain } from "@/lib/audio/mainTrack";
+import { GalleryPlayer } from "./GalleryPlayer";
 
 const frames = [
   {
@@ -57,7 +59,28 @@ export function Gallery() {
   const strip = useRef<HTMLDivElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
   const [index, setIndex] = useState(3);
+  const [viewing, setViewing] = useState(false);
   const frame = frames[index];
+
+  function openViewer() {
+    dialog.current?.showModal();
+    setViewing(true);
+  }
+
+  // Keep a single pause across all the photographs, including while Spotify loads.
+  useLayoutEffect(() => {
+    if (!viewing) return;
+    const viewer = dialog.current;
+    const restore = suspendMain();
+    return () => {
+      if (viewer?.open) {
+        viewer.close();
+        setViewing(false);
+      }
+      // On route exit React can clean up the parent before the iframe.
+      queueMicrotask(restore);
+    };
+  }, [viewing]);
 
   function select(position: number) {
     const next = (position + frames.length) % frames.length;
@@ -102,13 +125,6 @@ export function Gallery() {
       alt={photo.caption} aria-hidden={position !== index} draggable={false} />
   ));
   const count = <span className="frame-count">{frameNumber(index + 1)} / {frameNumber(frames.length)}</span>;
-  const song = (
-    <a className="needle-link" href={`https://open.spotify.com/track/${frame.trackId}`}
-      target="_blank" rel="noreferrer">
-      <span aria-hidden="true">♫</span> {frame.title} · {frame.artist}
-      <span className="sr-only"> on Spotify, opens in a new tab</span> <span aria-hidden="true">↗</span>
-    </a>
-  );
   const previous = <button type="button" aria-label="Previous frame" onClick={() => select(index - 1)}>←</button>;
   const next = <button type="button" aria-label="Next frame" onClick={() => select(index + 1)}>→</button>;
 
@@ -122,8 +138,8 @@ export function Gallery() {
           <h2 id="reel-heading">After hours.</h2>
           <p>Six photographs I took and the songs I’d play with them.</p>
         </div>
-        <button type="button" className="still" aria-label={`Enlarge ${frame.caption}`} aria-haspopup="dialog"
-          onClick={() => dialog.current?.showModal()} {...swipe}>
+        <button type="button" className="still" aria-label={`Enlarge ${frame.caption} and play ${frame.title} by ${frame.artist}`}
+          aria-haspopup="dialog" onClick={openViewer} {...swipe}>
           {print}
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
             <path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7" />
@@ -134,7 +150,13 @@ export function Gallery() {
           <div aria-live="polite" aria-atomic="true">
             <span className="sr-only">Photograph {index + 1} of {frames.length}</span>
             <h3>{frame.caption}</h3>
-            {song}
+            <button type="button" className="needle-link" aria-haspopup="dialog" onClick={openViewer}>
+              <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="currentColor">
+                <circle cx="10" cy="10" r="9" fill="none" stroke="currentColor" />
+                <path d="M8 6.5v7l5.5-3.5z" />
+              </svg>
+              <span><span className="sr-only">Listen to </span>{frame.title} · {frame.artist}</span>
+            </button>
           </div>
           <div className="film-strip" role="group" aria-label="Photographs" ref={strip}>
             {frames.map((photo, position) => (
@@ -147,7 +169,8 @@ export function Gallery() {
           </div>
         </div>
       </div>
-      <dialog ref={dialog} aria-label="Photo viewer" className="viewer" closedby="any">
+      <dialog ref={dialog} aria-label="Photo viewer" className="viewer" closedby="any"
+        onClose={event => { if (!event.currentTarget.open) setViewing(false); }}>
         <div className="viewer-head">
           {count}
           <button type="button" className="close-study" aria-label="Close photograph"
@@ -156,9 +179,10 @@ export function Gallery() {
         <div className="viewer-print" {...swipe}>{print}</div>
         <div className="viewer-controls">
           {previous}
-          <div aria-live="polite" aria-atomic="true"><p>{frame.caption}</p>{song}</div>
+          <p aria-live="polite" aria-atomic="true">{frame.caption}</p>
           {next}
         </div>
+        {viewing && <GalleryPlayer key={frame.trackId} track={frame} />}
       </dialog>
     </section>
   );

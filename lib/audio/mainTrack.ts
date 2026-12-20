@@ -6,7 +6,8 @@ const STORAGE_KEY = "soundtrack-enabled";
 
 let audioEl: HTMLAudioElement | null = null;
 let playing = false;
-let fadeFrame = 0;
+let suspension: { resume: boolean } | null = null;
+let sessionEnabled = false;
 const listeners = new Set<() => void>();
 
 function notify() {
@@ -20,12 +21,21 @@ function notify() {
  */
 export function isEnabled() {
   if (typeof window === "undefined") return false;
-  return window.localStorage.getItem(STORAGE_KEY) === "1";
+  try {
+    return window.localStorage.getItem(STORAGE_KEY) === "1";
+  } catch {
+    return sessionEnabled;
+  }
 }
 
 function setEnabled(next: boolean) {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(STORAGE_KEY, next ? "1" : "0");
+  sessionEnabled = next;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, next ? "1" : "0");
+  } catch {
+    // Music should still play if this browser blocks persistence.
+  }
 }
 
 export function registerAudioElement(el: HTMLAudioElement) {
@@ -39,6 +49,11 @@ export function registerAudioElement(el: HTMLAudioElement) {
  */
 export function playMain(remember = true) {
   if (remember) setEnabled(true);
+  if (suspension) {
+    // A first-interaction retry can arrive while the viewer owns the audio.
+    suspension.resume = true;
+    return;
+  }
   audioEl?.play().catch(() => {
     // Autoplay blocked until a real user gesture. Only relevant when
     // restoring a stored preference — a click on the toggle is itself the
@@ -48,15 +63,28 @@ export function playMain(remember = true) {
 
 export function pauseMain() {
   setEnabled(false);
+  if (suspension) suspension.resume = false;
   audioEl?.pause();
 }
 
-/** True when the soundtrack is off — whether never started or turned off. */
-export function isUserPaused() {
-  return !isEnabled();
+/** Temporarily yield to the photo viewer without changing the listener's preference. */
+export function suspendMain() {
+  const session = { resume: suspension?.resume ?? (audioEl?.paused === false) };
+  suspension = session;
+  audioEl?.pause();
+  return () => {
+    if (suspension !== session) return;
+    suspension = null;
+    if (session.resume && isEnabled()) playMain(false);
+  };
 }
 
 export function setMainPlaying(next: boolean) {
+  // A native media control can start the audio without going through playMain.
+  if (next && suspension) {
+    audioEl?.pause();
+    return;
+  }
   if (playing === next) return;
   playing = next;
   notify();
@@ -77,21 +105,4 @@ function getServerSnapshot() {
 
 export function useMainPlaying() {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-}
-
-/** Ramps the main track's volume over `ms`, for ducking under the Off Duty theme. */
-export function fadeMainTo(targetVolume: number, ms: number) {
-  if (!audioEl) return;
-  cancelAnimationFrame(fadeFrame);
-  const el = audioEl;
-  const start = el.volume;
-  const startTime = performance.now();
-
-  function step(now: number) {
-    const t = Math.min(1, (now - startTime) / ms);
-    const next = start + (targetVolume - start) * t;
-    el.volume = Math.min(1, Math.max(0, next));
-    if (t < 1) fadeFrame = requestAnimationFrame(step);
-  }
-  fadeFrame = requestAnimationFrame(step);
 }

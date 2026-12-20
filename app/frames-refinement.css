@@ -34,11 +34,13 @@
 }
 .reel .frame-count {font:12px var(--font-jetbrains-mono);letter-spacing:.08em;color:var(--accent-bright)}
 .reel .needle-link {
+  display:inline-flex;align-items:center;gap:7px;text-align:left;
   font-size:clamp(14px,1.06vw,16px);line-height:1.4;color:#f3c29f;text-wrap:balance;
   min-height:44px;padding-block:12px;margin-block:-6px;vertical-align:top;
 }
+.reel .needle-link svg {flex:none}
 .reel .needle-link:focus-visible {outline-offset:1px}
-.reel .needle-link:hover {text-decoration:underline;text-underline-offset:4px}
+.reel .needle-link:hover span {text-decoration:underline;text-underline-offset:4px}
 
 /* The copper line and notch stay with the selected exposure. */
 .reel .film-strip {gap:clamp(5px,.65vw,10px);margin-top:18px}
@@ -67,24 +69,52 @@
 }
 .reel .film-strip button:focus-visible {outline:2px solid var(--foreground);outline-offset:2px}
 
-/* Keep both control rows outside the photograph. */
+/* Reserve the same space for the player, loading state and offline fallback. */
 .reel .viewer[open] {
+  --player-height:152px;
+  --controls-height:calc(50px + 60px + var(--player-height) + 44px);
   display:grid;
-  grid-template-rows:auto minmax(0,1fr) auto;
-  width:min(94vw,max(360px,75dvh - 120px));
-  height:min(100dvh - 20px,125vw + 144px);
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto minmax(96px,1fr) auto auto;
+  width:min(100vw,max(280px,94vw),max(360px,(100dvh - 20px - var(--controls-height)) * .75));
+  height:min(100dvh - 20px,125vw + var(--controls-height));
   max-width:none;max-height:none;
   padding:0;
   background:transparent;
 }
 .reel .viewer::backdrop {background:#050608f5}
-.reel .viewer-head {display:flex;align-items:center;justify-content:space-between;padding:0 0 6px 10px}
-.reel .viewer .close-study {position:static;background:none;border:none;width:44px;height:44px}
+.reel .viewer-head {display:flex;align-items:center;gap:14px;padding:0 0 6px 6px}
+.reel .viewer-head::after {content:"";height:1px;flex:1;background:var(--border)}
+.reel .viewer .close-study {position:static;order:1;background:none;border:none;width:44px;height:44px}
 .reel .viewer .close-study:hover {color:var(--gold)}
 .reel .viewer-print {aspect-ratio:auto}
-.reel .viewer-controls {max-width:none;padding:12px 0 0;gap:2px;min-height:88px}
+.reel .viewer-controls {max-width:none;padding:0;gap:2px;min-height:60px}
 .reel .viewer-controls p {font-size:clamp(17px,2vw,22px);letter-spacing:-.03em;line-height:1.2;text-wrap:balance}
-.reel .viewer button:focus-visible {outline-offset:-3px}
+.reel .viewer :is(button,a):focus-visible {outline-offset:-3px}
+.reel .viewer-audio {width:min(100%,480px);justify-self:center;text-align:center}
+.reel .spotify-slot {
+  position:relative;height:var(--player-height);
+  background:#141518;border-radius:12px;
+}
+.reel .spotify-embed,.reel .spotify-embed iframe {display:block;width:100%;height:100%;border:0}
+.reel .spotify-embed[inert] {opacity:0}
+.reel .spotify-placeholder {
+  position:absolute;inset:0;
+  display:grid;align-content:center;justify-items:center;padding:0 8px;
+  border:1px solid var(--border);border-radius:inherit;
+  font-size:15px;line-height:1.35;
+}
+.reel .spotify-placeholder [role=status] {
+  display:flex;align-items:center;gap:12px;min-height:44px;
+  color:var(--muted);font-size:14px;
+}
+.reel .viewer-audio :is(button,a) {
+  display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 6px;
+  font-size:14px;color:var(--accent-bright);
+}
+.reel .viewer-audio button {color:var(--gold);text-decoration:underline;text-underline-offset:4px}
+.reel .viewer-audio a span[aria-hidden] {color:var(--gold);font-size:17px}
+.reel .viewer-audio a:hover {color:var(--gold);text-decoration:underline;text-underline-offset:4px}
 
 @media(max-width:740px) {
   .reel .reel-inner {gap:22px;padding-block:38px}
@@ -97,10 +127,23 @@
 @media(max-width:350px) {
   .reel .reel-info .needle-link {min-height:calc(2lh + 24px)}
 }
-@media(max-height:520px) and (min-width:520px) {
-  .reel .viewer[open] {width:min(94vw,75dvh + 310px);grid-template: auto 1fr / 1fr 300px;gap:0 16px}
-  .reel .viewer-print {grid-area:1/1/3/2}
-  .reel .viewer-controls {align-self:center;padding:0}
+/* Give the print the full height of landscape screens. */
+@media(min-width:480px) and (min-aspect-ratio:1/1) {
+  .reel .viewer[open] {
+    --panel:clamp(280px,38vw,408px);
+    --gap:clamp(16px,4vw,64px);
+    --print:min(70.5dvh,94vw - var(--panel) - var(--gap));
+    width:calc(var(--print) + var(--gap) + var(--panel));
+    height:min(94dvh,max(340px,var(--print) * 4 / 3));
+    grid-template:minmax(50px,1fr) auto auto minmax(0,1fr) / minmax(0,1fr) var(--panel);
+    column-gap:var(--gap);
+  }
+  .reel .viewer-print {grid-area:1/1/-1/2}
+  .reel .viewer-head {align-self:start;padding-left:0}
+  .reel .viewer-controls {padding-bottom:12px;min-height:72px}
+}
+@media(max-width:720px) and (max-height:720px), (max-height:360px) {
+  .reel .viewer[open] {--player-height:80px}
 }
 @media(prefers-reduced-motion:no-preference) {
   .reel :is(.still,.viewer-print,.film-strip) img {transition:opacity .26s ease-out}
