@@ -27,7 +27,13 @@ and commits do not publish anything.
   and 5.197 in **Trace a ray**, or drag the incoming ray.
 - Hover or focus a selected project to see its illustration. On phones the three illustrations appear alongside their titles. Open Audito to inspect each repository, QRail to highlight a station’s direct links or INSATivity to compare permissions by role.
 - Use the [project index](http://127.0.0.1:4178/#directory) to browse ten other projects and the three case studies. The current filter stays selected when you return from a project in the same tab.
-- All 13 project pages open their artwork in 3D. Drag or use the arrow keys to rotate, scroll or pinch to zoom, and Shift-drag to pan. The plus and minus keys also zoom. Home resets the camera. Choose **Print** to see the original illustration and Escape to return to the project.
+- All 13 project pages open their artwork in 3D. The centre button between the
+  arrows pauses or starts the slow turn. Drag and release to let the model
+  coast, or hold it still before lifting your finger to keep the angle.
+  Scroll or pinch to zoom and Shift-drag to pan. Zooming above 100% pauses
+  automatic rotation until you restart it. The arrow keys rotate, plus and
+  minus zoom, and Home resets the camera. Choose **Print** for the original
+  illustration and Escape to return to the project.
 - The portrait uses curved hatching and a hand-traced silhouette. The Zizou lettering is an original illustration. Hover
   to reveal a small area, or press it to switch to the photograph.
   Each of the four engineering notes gives a different example.
@@ -94,9 +100,11 @@ seed per project, independent of the drawing order. Keep the tracing paths in
 
 The 3D models in `components/models` are built from geometry at runtime.
 Opening a project’s illustration loads the WebGL renderer and builds only the
-selected scene. The viewer draws a short entrance, then redraws when the view
-changes. Reduced motion skips the entrance. A missing or lost WebGL 2 context
-leaves the original zoomable print available.
+selected scene. A full turn takes 56 seconds. Automatic rotation resumes
+three seconds after a drag, easing in along the last horizontal flick.
+Reduced motion starts the viewer still and disables inertia. The viewer stops
+rendering in a hidden tab. A missing or lost WebGL 2 context leaves the
+original zoomable print available.
 
 ## Lens study
 

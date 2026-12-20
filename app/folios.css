@@ -112,6 +112,8 @@
 .plate-foot p > span:first-child { color:var(--ink); margin-inline:.55em }
 .plate-foot output { width:5ch; text-align:center; color:var(--ink) }
 .plate-foot button { color:var(--foreground); border-radius:50% }
+.plate-foot .plate-spin { color:var(--ink) }
+.plate-foot .plate-spin svg { fill:currentColor; stroke-width:.75; width:19px; height:19px }
 .plate-foot button:disabled { opacity:.35; cursor:default }
 .plate-foot button:not(:disabled):hover { background:var(--border); color:var(--ink) }
 .plate-foot button:nth-last-child(4),.plate-foot button:last-child { margin-left:14px }
@@ -125,6 +127,10 @@
   .plate-foot p { font-size:clamp(10px,2.8vw,13px); text-align:center }
   .plate-foot button:nth-last-child(4),.plate-foot button:last-child { margin-left:6px }
   .plate-dial { width:min(84%,62dvh) }
+}
+@media(max-width:360px) {
+  .plate-foot button { min-width:39px }
+  .plate-foot button:nth-last-child(4),.plate-foot button:last-child { margin-left:2px }
 }
 @media(max-height:540px) {
   .plate-head,.plate-foot { min-height:50px; padding-block:3px }

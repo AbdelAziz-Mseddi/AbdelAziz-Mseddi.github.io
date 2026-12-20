@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { bindControls, type View } from "./models/controls";
 import type { ModelId } from "./models/scene";
 
@@ -29,6 +30,10 @@ function Viewer({id, title, src, alt, close}: Artwork & {close: () => void}) {
   const [unavailable, setUnavailable] = useState(false);
   const [ready, setReady] = useState(false);
   const [zoom, setZoom] = useState(1);
+  const reduced = useReducedMotion();
+  const [rotationChoice, setRotationChoice] = useState<boolean>();
+  const spinning = rotationChoice ?? !reduced;
+  const spinLabel = spinning ? "Pause automatic rotation" : "Start automatic rotation";
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const camera = useRef<View | null>(null);
@@ -53,7 +58,10 @@ function Viewer({id, title, src, alt, close}: Artwork & {close: () => void}) {
           if (!scene) return fallback();
           screen.addEventListener("webglcontextlost", fallback);
         }
-        camera.current = bindControls(surface, scene, setZoom, matchMedia("(prefers-reduced-motion: reduce)").matches);
+        camera.current = bindControls(surface, scene, factor => {
+          setZoom(factor);
+          if (scene && factor > 1) setRotationChoice(false);
+        });
       } catch (error) {
         if (print) throw error;
         return fallback();
@@ -71,6 +79,10 @@ function Viewer({id, title, src, alt, close}: Artwork & {close: () => void}) {
       scene?.dispose();
     };
   }, [id, print]);
+
+  useEffect(() => {
+    if (ready && !print) camera.current?.setMotion(spinning, reduced);
+  }, [print, ready, reduced, spinning]);
 
   function switchMode(next: boolean) {
     if (next === print) return;
@@ -109,6 +121,10 @@ function Viewer({id, title, src, alt, close}: Artwork & {close: () => void}) {
           {!print && <>
             <button type="button" aria-label="Rotate left" title="Rotate left" onClick={() => camera.current?.turn(-Math.PI/6, 0)}>
               {ico("M7 6 3 10l4 4M3 10h12a5 5 0 0 1 0 10h-4")}
+            </button>
+            <button type="button" className="plate-spin" aria-label={spinLabel} title={spinLabel}
+              disabled={!ready} onClick={() => setRotationChoice(!spinning)}>
+              {ico(spinning ? "M7 5h3v14H7zM14 5h3v14h-3z" : "M7 4l13 8-13 8z")}
             </button>
             <button type="button" aria-label="Rotate right" title="Rotate right" onClick={() => camera.current?.turn(Math.PI/6, 0)}>
               {ico("m17 6 4 4-4 4m4-4H9a5 5 0 0 0 0 10h4")}

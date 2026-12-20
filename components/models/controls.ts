@@ -1,3 +1,4 @@
+import { Rotation } from "./rotation";
 import type { makeScene } from "./scene";
 
 type Scene = NonNullable<ReturnType<typeof makeScene>>;
@@ -8,14 +9,46 @@ const clamp = (x: number, limit: number) => Math.max(-limit, Math.min(limit, x))
 
 /** All input methods change the same camera. Only paint when the view moves. */
 export function bindControls(
-  surface: HTMLElement, scene: Scene | null, report: (zoom: number) => void, reduced: boolean,
+  surface: HTMLElement, scene: Scene | null, report: (zoom: number) => void,
 ) {
   const fingers = new Map<number, Contact>();
   const print = surface.querySelector("img");
-  let yaw = 0, pitch = 0, zoom = 1, dx = 0, dy = 0;
-  let frame = 0, pan = false, opening = !!scene && !reduced;
-  let entry = 0;
-  const start = performance.now();
+  const rotation = new Rotation();
+  let zoom = 1, dx = 0, dy = 0;
+  let frame = 0, resume = 0, pan = false;
+  let automatic = false, reduced = false;
+
+  function stop() {
+    window.clearTimeout(resume);
+    rotation.catch();
+  }
+  function start() {
+    if (!automatic || fingers.size || document.hidden) return;
+    rotation.start(performance.now());
+    schedule();
+  }
+  function rest() {
+    window.clearTimeout(resume);
+    if (automatic && !fingers.size) resume = window.setTimeout(start, 3000);
+  }
+  function setMotion(enabled: boolean, reduce: boolean) {
+    automatic = Boolean(scene && enabled);
+    reduced = reduce;
+    stop();
+    start();
+  }
+  function visibility() {
+    if (document.hidden) {
+      stop();
+      cancelAnimationFrame(frame);
+      frame = 0;
+      fingers.clear();
+      delete surface.dataset.dragging;
+    } else {
+      start();
+      schedule();
+    }
+  }
 
   function draw(now: number) {
     frame = 0;
@@ -25,23 +58,25 @@ export function bindControls(
     dx = clamp(dx, Math.max(0, width * zoom - w) / 2);
     dy = clamp(dy, Math.max(0, width * .8 * zoom - h) / 2);
     if (scene) {
-      entry = opening ? Math.max(0, 1 - (now - start) / 1150) ** 3 : 0;
-      scene.render(w, h, yaw + entry * .64, pitch - entry * .23, zoom, dx, dy);
-      if (entry) schedule();
+      if (!fingers.size && rotation.step(now)) schedule();
+      scene.render(w, h, rotation.yaw, rotation.pitch, zoom, dx, dy);
     } else if (print) {
       print.style.transform = "translate(" + dx + "px," + dy + "px) scale(" + zoom + ")";
     }
   }
   function schedule() {
-    if (!frame) frame = requestAnimationFrame(draw);
+    if (!frame && !document.hidden) frame = requestAnimationFrame(draw);
   }
   function reset() {
-    opening = false;
-    yaw = pitch = dx = dy = 0;
+    stop();
+    rest();
+    rotation.yaw = rotation.pitch = dx = dy = 0;
     report(zoom = 1);
     schedule();
   }
   function magnify(factor: number, point?: Contact) {
+    stop();
+    rest();
     const next = Math.max(scene ? .6 : 1, Math.min(4, zoom * factor));
     if (point) {
       const rect = surface.getBoundingClientRect();
@@ -53,13 +88,10 @@ export function bindControls(
     schedule();
   }
   function turn(x: number, y: number, move = false) {
-    if (opening && scene) {
-      yaw += entry * .64;
-      pitch -= entry * .23;
-      opening = false;
-    }
+    stop();
+    rest();
     if (scene && !move) {
-      yaw += x; pitch += y;
+      rotation.yaw += x; rotation.pitch += y;
     } else {
       dx += x; dy += y;
     }
@@ -69,7 +101,11 @@ export function bindControls(
     if (e.button !== 0 || fingers.size >= 2) return;
     surface.setPointerCapture(e.pointerId);
     surface.dataset.dragging = "true";
-    pan = e.shiftKey;
+    stop();
+    rotation.grab(e.timeStamp);
+    // A pinch stays a pan until both fingers leave. Lifting one first
+    // should never turn the end of a pinch into a throw.
+    pan = fingers.size > 0 || e.shiftKey;
     fingers.set(e.pointerId, {x:e.clientX, y:e.clientY});
   }
   function move(e: PointerEvent) {
@@ -86,12 +122,19 @@ export function bindControls(
     } else {
       const speed = Math.PI / Math.max(160, Math.min(surface.clientWidth, surface.clientHeight) * .74);
       if (!scene || pan || e.shiftKey) turn(x, y, true);
-      else turn(x*speed, y*speed);
+      else {
+        rotation.drag(x * speed, y * speed, e.timeStamp);
+        schedule();
+      }
     }
   }
   function up(e: PointerEvent) {
-    fingers.delete(e.pointerId);
-    if (!fingers.size) delete surface.dataset.dragging;
+    if (!fingers.delete(e.pointerId) || fingers.size) return;
+    delete surface.dataset.dragging;
+    if (scene && !pan && !reduced && e.type === "pointerup") rotation.release(e.timeStamp);
+    else rotation.catch();
+    rest();
+    schedule();
   }
   function wheel(e: WheelEvent) {
     e.preventDefault();
@@ -121,16 +164,20 @@ export function bindControls(
   const {signal} = controller;
   surface.addEventListener("pointerdown", down, {signal});
   surface.addEventListener("pointermove", move, {signal});
+  surface.addEventListener("pointerup", up, {signal});
+  surface.addEventListener("pointercancel", up, {signal});
   surface.addEventListener("lostpointercapture", up, {signal});
+  document.addEventListener("visibilitychange", visibility, {signal});
   surface.addEventListener("dblclick", double, {signal});
   surface.addEventListener("wheel", wheel, {signal, passive:false});
   surface.closest("dialog")!.addEventListener("keydown", key, {signal});
   const resize = new ResizeObserver(schedule);
   resize.observe(surface);
-  draw(start);
+  draw(performance.now());
   return {
-    magnify, reset, turn,
+    magnify, reset, turn, setMotion,
     dispose() {
+      stop();
       cancelAnimationFrame(frame);
       resize.disconnect();
       controller.abort();
