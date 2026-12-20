@@ -2,7 +2,7 @@ import type { ModelId } from "./scene";
 
 export const modelCaptions = {
   audito:
-    "Each of the 14 panes represents a test repository with six security checks. The seventh glows red because all four audit methods raised the same false alarm.",
+    "Each glass pane is one of the 14 repositories in my blind test. The six vertical tracks on each pane represent the controls we checked. The red pane marks the backup job we examined more closely.",
   qrail:
     "Ten golden lines meet at Forest Station. Each marks a route a delay could take, provided the connecting train hasn’t already left.",
   insativity:

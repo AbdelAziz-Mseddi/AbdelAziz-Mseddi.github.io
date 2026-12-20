@@ -1,14 +1,16 @@
+import { AuditoDemo } from "./AuditoDemo";
 import { Benchmark, Permissions, Railway } from "./Figures";
 
 export const studies = {
   audito: {
     label: "TuniHack 12.0 · Winner",
-    action: "Compare audit runs",
-    prompt: "One false alarm survived every run.",
-    intro: "Our team built Audito to help Tunisian software teams prepare for security audits. I wrote 14 synthetic repositories, hid the labels and tested what language models added to our rules.",
-    question: "What did 96 model calls change?",
-    insight: "The detectors found all 31 labeled issues in a median of 0.134 seconds per repository. With a council of models reviewing the evidence, the median rose to 215.862 seconds. All four modes returned the same findings.",
-    note: "In repository 07, the rules treated a one-shot backup job as a service that should always be running. The council kept that alert. It was the only false alarm, but it put us over our 15% target. With just five hardened repositories, one mistake moves the rate by 20 percentage points. I’d want a larger sample before generalizing.",
+    action: "Compare versions",
+    prompt: "What should we fix before the audit?",
+    intro: "We built Audito to help Tunisian teams prepare for an ANCS cybersecurity audit. It maps services, cites the source code behind each finding and ranks fixes by urgency. I built the demo shop and designed our blind evaluation.",
+    Demo: AuditoDemo,
+    question: "How did Audito perform on unseen projects?",
+    insight: "I built 14 synthetic repositories and kept the answer key separate until we froze the evaluation process. Each of Audito’s four modes found all 31 labeled issues. All 34 citations we checked in the AI council’s report were valid.",
+    note: "The test gave us a concrete fix, too. Audito treated a one-time backup job as a service that should always be running. We corrected that behavior after the test and kept the original result in the report, including the one false alarm.",
     evidence: "Read the benchmark tables",
     href: "https://github.com/KallelMohamedAmine/Audito/blob/HEAD/benchmark/results/2026-11-28T120552137462Z_unseen_all-modes/tables.md",
     Figure: Benchmark,
@@ -37,7 +39,7 @@ export const studies = {
     href: "https://github.com/AbdelAziz-Mseddi/Web-Dev-Project/commit/49c4b27a41b24b4c03f1702e808596abe6ab341b",
     Figure: Permissions,
   },
-};
+} as const;
 
 export function getStudy(id: string) {
   return Object.hasOwn(studies, id) ? studies[id as keyof typeof studies] : undefined;

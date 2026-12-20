@@ -44,8 +44,8 @@
         "Qwen3.5",
         "Static analysis"
       ],
-      "blurb": "Our team built Audito for Tunisian software audits. See what 96 model calls added to a blind test of 14 repositories.",
-      "detail": "I built the held-out benchmark. Before the final run, I froze the evaluation protocol and kept the labeled examples separate. All four modes found the same set of issues, including the same false alarm.",
+      "blurb": "Our team built Audito to help Tunisian developers prepare for ANCS cybersecurity audits. Compare two versions of our demo shop.",
+      "detail": "I built both versions of Souk Express and designed the benchmark. Across 14 unseen test repositories, Audito identified all 31 labeled issues and raised one extra alert.",
       "context": "Smart Auditing track, TuniHack 12.0 at ENSI, November 2026",
       "result": "Winner · TuniHack 12.0",
       "team": [

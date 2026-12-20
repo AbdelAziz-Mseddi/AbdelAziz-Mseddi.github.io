@@ -141,8 +141,9 @@ export function Hero() {
           </div>
           <h1 id="name">Abdel<span className="cap">A</span>ziz<br />Mseddi<span>.</span></h1>
           <p>
-            I like understanding how things work, from the <span>signals on a wire</span> to the models running <span>on a server.</span>{" "}
-            I study software engineering <span>at <strong>INSAT</strong> in Tunis.</span>
+            <span>I like understanding how things work,</span>{" "}
+            <span>from the signals on a wire</span>{" "}
+            <span>to the models running on a server.</span>
           </p>
           <div className="actions">
             <a className="solid" href="#work">Selected work <span aria-hidden="true">↓</span></a>

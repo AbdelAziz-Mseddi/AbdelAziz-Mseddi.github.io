@@ -10,7 +10,8 @@
   .mast .sound-state span {display:none}
 }
 
-.horizon .copy strong,.horizon .copy p span {white-space:nowrap}
+.horizon .copy strong {white-space:nowrap}
+.horizon .copy p span {display:block}
 .horizon .copy p {max-width:21.6em;text-wrap:balance;color:#c7c6c3}
 @media (min-width:741px) and (max-width:1050px) and (min-height:601px) {
   .horizon .copy p {max-width:min(39vw,21.6em);font-size:clamp(16px,1.88vw,18px)}

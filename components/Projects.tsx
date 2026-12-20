@@ -9,8 +9,8 @@ import { ProjectIndex } from "./ProjectIndex";
 
 const selection = [
   {
-    id:"audito", label:"TuniHack 12.0 · Winner", caption:"Blind evaluation",
-    text:"In my blind test, 96 model calls found nothing our audit rules had missed.",
+    id:"audito", label:"TuniHack 12.0 · Winner", caption:"Audit evidence",
+    text:"We built a tool that helps Tunisian developers find and fix issues before a security audit.",
   },
   {
     id:"qrail", label:"Vectors in Orbit · Top 11 of 85", caption:"Station network",

@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   metadataBase: site,
   ...pageMetadata(
     "/", "AbdelAziz Mseddi — AI Engineer",
-    "AbdelAziz Mseddi is a part-time AI engineer at Rém Data & AI and a software engineering student at INSAT in Tunis. Explore his projects, INSAT course notes and photography.",
+    "AbdelAziz Mseddi, part-time AI engineer at Rém Data & AI. Explore projects in machine learning, backend systems and hardware, INSAT notes and photography.",
     "home",
   ),
   icons: { icon: "/mark.svg" },

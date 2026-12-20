@@ -44,7 +44,7 @@ function ModeComparison() {
         <span className="audit-pair">{selected.mode} vs {baseline.mode}</span>
         <span><b>{seconds > 0 && "+"}{seconds.toFixed(3)} s</b>Median / repo</span>
         <span><b>{calls > 0 && "+"}{calls}</b>Model calls</span>
-        <span><b>0</b>New findings</span>
+        <span><b>31 / 31</b>Issues found</span>
         {selected.mode === "single" && <span className="audit-partial">Single model review was partial. 31 of 32 reviews were usable.</span>}
       </output>
     </>
@@ -52,14 +52,14 @@ function ModeComparison() {
 }
 
 export function Benchmark() {
-  const [index, setIndex] = useState(flagged);
+  const [index, setIndex] = useState(0);
   const { cells } = audit.repositories[index];
   const findings = cells.flatMap((cell, i) => cell ? [audit.labels[i]] : []);
-  const result = cells.includes(-1) ? "False alarm" : findings.length ? "Labeled" : "No findings";
+  const result = cells.includes(-1) ? "False alarm" : findings.length ? "Matched" : "No findings";
   return (
     <figure className="sheet">
       <figcaption><i>Blind evaluation</i><span>{audit.repositories.length} synthetic repositories</span></figcaption>
-      <p className="study-guide">Compare the four runs below. The same false alarm appears in column 07 every time.</p>
+      <p className="study-guide">Each column represents one repository. Choose a repository below to see which ANCS controls Audito flagged.</p>
       <svg className="audit-print" viewBox="0 0 636 268" role="img" aria-label="Each column is a test repository. The 31 large dots are matches. One additional finding appears in repository 7 under control 8.14.">
         <g className="repo-strip" transform={`translate(${index*42} 0)`}>
           <rect x="45" y="9" width="38" height="250" fill="#ffc07c" opacity=".14"/>
@@ -83,14 +83,18 @@ export function Benchmark() {
           </g>
         ))}
       </svg>
-      <div className="legend"><span>● &nbsp;31 labeled issues</span><span>× &nbsp;1 false alarm</span></div>
+      <div className="legend"><span>● &nbsp;31 of 31 found</span><span>× &nbsp;1 false alarm</span></div>
       <div className="plate-reading">
         <select aria-label="Inspect repository" value={index} onChange={e => setIndex(Number(e.target.value))}>
           {audit.repositories.map(({name}, i) => <option key={name} value={i}>{repoNumber(i)} · {name}</option>)}
         </select>
         <output>{result} {findings.join(" · ")}</output>
       </div>
-      <ModeComparison/>
+      <details className="audit-runs">
+        <summary>Compare audit modes</summary>
+        <p className="study-guide">All four modes returned the same findings on this test. Choose a mode to compare processing time and model calls.</p>
+        <ModeComparison/>
+      </details>
     </figure>
   );
 }

@@ -38,7 +38,60 @@
 .sheet button:hover {color:var(--foreground)}
 .sheet button[aria-pressed=true] {color:var(--ink);box-shadow:inset 0 -2px var(--ink)}
 
+/* Souk Express. Fourteen segments represent the scope of the demo audit. */
+.audit-demo .sheet .study-options {justify-content:center;border-top:0;gap:clamp(28px,5vw,86px)}
+.audit-snapshot {
+  display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);
+  align-items:center;gap:6%;padding-block:clamp(18px,2vw,36px);
+}
+.readiness-dial {
+  position:relative;color:var(--ink);
+  background:radial-gradient(circle,transparent 29%,#ffad6412 46%,transparent 69%);
+}
+.sheet .readiness-dial svg {margin:0;fill:none;display:block}
+.readiness-dial g path {stroke:#493429}
+.readiness-dial g[data-clear=true] path {stroke:currentColor;filter:drop-shadow(0 0 4px #ff954568)}
+.readiness-dial g[data-clear=true] circle {fill:#fff3d4}
+.readiness-dial div {
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font:clamp(10px,.9vw,14px)/1.5 var(--font-jetbrains-mono);letter-spacing:.07em;text-transform:uppercase;
+}
+.readiness-dial strong {
+  color:var(--foreground);font:480 clamp(36px,4.7vw,78px)/1.1 var(--font-space-grotesk);letter-spacing:-.065em;
+}
+.audit-severity h3,.audit-verdict {font:clamp(11px,.94vw,15px)/1.5 var(--font-jetbrains-mono)}
+.audit-severity h3 {margin-bottom:6px}
+.audit-severity p,.audit-verdict {display:flex;gap:6px;align-items:baseline;justify-content:space-between}
+.audit-severity p {font-size:clamp(14px,1.15vw,20px);color:var(--muted);padding-block:8px}
+.audit-severity p+p {border-top:1px solid var(--border)}
+.audit-severity b,.audit-verdict strong {color:var(--foreground);font-weight:500}
+.audit-verdict {padding-block:15px;border-block:1px solid var(--border);flex-wrap:wrap}
+.audit-scope {margin-top:14px;color:var(--muted);font-size:clamp(13px,1vw,16px);line-height:1.55;text-wrap:pretty}
+.audit-snapshot[data-fixed=true] .readiness-dial {color:#ffdc99}
+@media (prefers-reduced-motion:no-preference) {
+  .readiness-dial g path {transition:stroke .35s,filter .35s;transition-delay:var(--delay)}
+}
+@media (max-width:920px) {
+  .readiness-dial strong {font-size:clamp(32px,10.4vw,72px)}
+  .feature .case-notes.audit-demo {gap:34px}
+}
+@media (max-width:420px) {
+  .audit-snapshot {gap:4%;grid-template-columns:minmax(0,1.44fr) minmax(0,1fr)}
+  .audit-severity p {padding-block:5px}
+  .audit-verdict {font-size:10px}
+  .readiness-dial div {font-size:9px}
+}
+
 /* Audito. All four times use the same linear scale. */
+.audit-runs {border-block:1px solid var(--border)}
+.audit-runs summary {
+  display:flex;align-items:center;justify-content:space-between;min-height:52px;
+  font-size:clamp(15px,1.2vw,20px);cursor:pointer;list-style:none;
+}
+.audit-runs summary::-webkit-details-marker {display:none}
+.audit-runs summary::after {content:"+";font-size:22px}
+.audit-runs[open] summary::after {content:"−"}
+.audit-runs summary:hover {color:var(--foreground)}
 .audit-modes th:last-child {width:46%}
 .audit-time {
   display:grid;grid-template-columns:minmax(0,1fr) 9ch;align-items:center;

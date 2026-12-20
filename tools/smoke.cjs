@@ -34,6 +34,10 @@ async function check(page) {
   };
 
   await page.goto(site + "/");
+  const intro = await result(".horizon .copy p");
+  assert.match(intro, /signals on a wire/);
+  assert.doesNotMatch(intro, /INSAT|I study/);
+  assert.match(await result("#about"), /INSAT/);
   await page.locator(".solid").click();
   await page.locator(".work-line a").click();
   await button("Systems").click();
@@ -45,6 +49,12 @@ async function check(page) {
   assert.equal(await result(".filters [aria-pressed=true]"), "Systems");
 
   await project("audito");
+  assert.match(await result(".audit-verdict"), /57%.*8 of 14.*19 findings open/);
+  await button("After fixes").click();
+  assert.match(await result(".audit-verdict"), /100%.*14 of 14.*19 findings resolved/);
+  await button("Before fixes").click();
+  assert.equal(await page.locator(".audit-runs").getAttribute("open"), null);
+  await page.locator(".audit-runs summary").click();
   assert.match(await result(".audit-difference"), /215\.728/);
   await page.locator(".audit-modes label").first().click();
   assert.match(await result(".audit-difference"), /-96/);

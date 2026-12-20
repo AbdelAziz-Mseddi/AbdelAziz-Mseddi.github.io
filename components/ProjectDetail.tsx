@@ -29,6 +29,7 @@ export function ProjectDetail({ project }: { project: Project }) {
   const folio = getFolio(project.id);
   const featured = study ? project.id as keyof typeof featuredArt : null;
   const story = study ?? folio;
+  const Demo = study && "Demo" in study ? study.Demo : undefined;
   const section = study && !studyFromIndex ? "work" : "directory";
   const take = useProjectTake(section, project.id);
   const back = take(project.id, `/#${section}`);
@@ -76,7 +77,8 @@ export function ProjectDetail({ project }: { project: Project }) {
             {project.evidence && <><h2>My contribution</h2><ul>{project.evidence.highlights.map(item => <li key={item}>{item}</li>)}</ul></>}
           </div>}
       </div>
-      {story && <section className="case-notes" id="example" aria-labelledby="engineering-question">
+      {Demo && <Demo />}
+      {story && <section className="case-notes" id={Demo ? "benchmark" : "example"} aria-labelledby="engineering-question">
         <story.Figure/>
         <div className="case-description">
           <p className="eyeline">Engineering notes</p>

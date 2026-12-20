@@ -158,7 +158,7 @@ export function Terminal() {
         print("// reading power level... sensor fried. try again never.");
         break;
       case "whoami":
-        print("AbdelAziz Mseddi, part-time AI engineer at Rém Data & AI and software engineering student at INSAT.");
+        print("AbdelAziz Mseddi (Zizou), part-time AI engineer at Rém Data & AI.");
         print("Search, backend services, infrastructure and a soft spot for C.");
         break;
       case "help":

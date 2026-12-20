@@ -6,7 +6,7 @@ const { mkdirSync, readFileSync } = require("node:fs");
 const { projects } = require("../content/projects.json");
 
 const subject = {
-  audito: "Testing an AI audit tool",
+  audito: "TuniHack winner · Security audits",
   qrail: "Railway delay prediction",
   insativity: "One calendar, many clubs",
   "logz-fraudec": "Insurance fraud detection",
