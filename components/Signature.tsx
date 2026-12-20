@@ -1,5 +1,5 @@
 import { motion, useReducedMotion, useSpring, useTransform } from "motion/react";
-import { memo, useEffect } from "react";
+import { memo, useEffect, useId } from "react";
 
 // Both drawings share the same italic grid. Matching commands let each corner
 // and control point travel continuously, including when a hover is interrupted.
@@ -36,16 +36,22 @@ const orbit = [
   "M60 23Q60 23 60 23M80 16Q80 16 80 16",
   "M69 22.6Q54 30.3 66.45 26.94M92.82 18.24Q109 11.6 93.9 14.8",
 ];
+// The line and its moving highlight share the same cubic Bézier.
 const sweep = [
-  "M9 30C25 27 44 19 59 9M9 30L23 28",
-  "M45 32C67 28 97 18 116 8M45 32L59 32",
+  [9, 30, 25, 27, 44, 19, 59, 9, 23, 28],
+  [45, 32, 67, 28, 97, 18, 116, 8, 59, 32],
 ];
+function cubic(t: number, a: number, b: number, c: number, d: number) {
+  const s = 1 - t;
+  return s ** 3 * a + 3 * s * s * t * b + 3 * s * t * t * c + t ** 3 * d;
+}
 
 // Space the letters from the right, then let the gold line settle last.
 const lead = (t: number) => t + 0.16 * t * (1 - t);
 const follow = (t: number) => t - 0.24 * t * (1 - t);
 
 export const Signature = memo(function Signature({ expanded }: { expanded: boolean }) {
+  const id = useId();
   const still = useReducedMotion();
   const progress = useSpring(0, { stiffness: 145, damping: 23, restDelta: 0.0005 });
   useEffect(() => {
@@ -60,10 +66,49 @@ export const Signature = memo(function Signature({ expanded }: { expanded: boole
   const o = useTransform(progress, [0, 1], valley, { ease: lead });
   const u = useTransform(progress, [0, 1], stem, { ease: lead });
   const back = useTransform(progress, [0, 0.65, 1], orbit);
-  const front = useTransform(progress, [0, 1], sweep, { ease: follow });
+  const curve = useTransform(progress, t =>
+    sweep[0].map((start, index) => start + follow(t) * (sweep[1][index] - start))
+  );
+  const front = useTransform(curve, ([x, y, a, b, c, d, u, v, h, k]) =>
+    `M${x} ${y}C${a} ${b} ${c} ${d} ${u} ${v}M${x} ${y}L${h} ${k}`
+  );
+
+  // Trail the lettering so the moon crosses the opening as the O closes.
+  const transit = useSpring(progress, { stiffness: 96, damping: 20 });
+  const flareX = useTransform(() => {
+    const [x, , a, , b, , end] = curve.get();
+    return cubic(transit.get(), x, a, b, end);
+  });
+  const flareY = useTransform(() => {
+    const [, y, , a, , b, , end] = curve.get();
+    return cubic(transit.get(), y, a, b, end);
+  });
+  const light = useTransform(transit, [0, 0.18, 0.74, 0.93, 1], [0, 0.85, 1, 0.8, 0]);
+  const offset = useTransform(transit, [0.38, 0.85, 1], [-12, 0, 12]);
+  const moonX = useTransform(() => 47 + 35 * lead(progress.get()) + offset.get());
+  const moonY = useTransform(transit, [0.38, 0.76, 1], [20, 16.8, 18.5]);
+  const phase = useTransform(transit, [0.38, 0.64, 0.93, 1], [0, 1, 1, 0]);
 
   return (
     <svg aria-hidden="true" viewBox="0 0 128 44" fill="none" stroke="#f3b783">
+      <defs>
+        <radialGradient id={id + "-halo"}>
+          <stop stopColor="#fff7ce" />
+          <stop offset=".18" stopColor="#ffbb67" stopOpacity=".9" />
+          <stop offset=".5" stopColor="#ff8639" stopOpacity=".32" />
+          <stop offset="1" stopColor="#f96c39" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id={id + "-moon"} cx=".29" cy=".38" r=".77">
+          <stop stopColor="#111929" />
+          <stop offset=".52" stopColor="#2d3850" />
+          <stop offset=".63" stopColor="#7e99c9" />
+          <stop offset=".77" stopColor="#e3edff" />
+          <stop offset=".97" stopColor="#fff0d4" />
+        </radialGradient>
+      </defs>
+      <motion.g stroke="none" style={{ x: moonX, y: moonY, opacity: still ? 0 : phase }}>
+        <circle r="4" fill={`url(#${id}-moon)`} />
+      </motion.g>
       <motion.path d={back} strokeWidth="1.3" />
       <g transform="translate(10 6) skewX(-15)" fill="#faf6ec" stroke="none">
         <motion.path d={firstZ} />
@@ -73,6 +118,12 @@ export const Signature = memo(function Signature({ expanded }: { expanded: boole
         <motion.path d={u} />
       </g>
       <motion.path d={front} strokeWidth="1.5" />
+      <motion.g stroke="none" style={{ x: flareX, y: flareY, opacity: still ? 0 : light }}>
+        <circle r="13" fill={`url(#${id}-halo)`} />
+        <ellipse rx="18" ry="1.15" fill={`url(#${id}-halo)`} />
+        <ellipse rx=".9" ry="5.5" fill={`url(#${id}-halo)`} />
+        <circle r="1.65" fill="#fffde8" />
+      </motion.g>
     </svg>
   );
 });
