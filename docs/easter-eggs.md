@@ -5,19 +5,23 @@
 - The courier flies once when the black hole first comes into view.
   Session storage remembers the flight across reloads in the same tab.
   With storage blocked, a full reload resets that memory. The gold ship
-  beside **AI Engineer** is the only replay control. It resumes a paused
+  beside the part-time role is the only replay control. It resumes a paused
   flight and ignores presses during motion. The terminal command `fly`
   gives a hint. Reduced motion grounds the courier.
 - Hold the AM mark for 1.3 seconds with a pointer, Enter or Space to charge it.
-  A short press still takes you home.
+  The signature morphs into ZIZOU on hover, focus or hold, accompanied by
+  a passing glint and crescent. A short press still takes you home.
 - The moon beside the Tunis clock and the `moon` command use the same phase.
 - Open the terminal with Ctrl+K, ⌘K, the tilde key, the footer control or
   the terminal symbol in the wide header. Type `help` for the command list.
-- Collect six glyphs on project pages. The progress indicator then links to
-  Kenz. If storage is blocked, progress lasts until the page reloads.
+- Each of six glyphs on project pages lights a star in the AM constellation.
+  The last star reveals the Kenz link. Its page offers a six-note variation
+  on Last Light. Playback is opt-in and temporarily pauses the main score.
+  When storage is blocked, progress lasts until the page reloads.
 - After collecting all six, type `plan-sequence` to start or cut a take.
   The timecode continues from featured projects or the index into a project
   and back. The title and caption move together on supporting browsers.
+  After unlock, keyboard focus reveals the single-take control in the footer.
 
 ## Original build spec
 

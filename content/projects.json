@@ -44,7 +44,7 @@
         "Qwen3.5",
         "Static analysis"
       ],
-      "blurb": "A tool that helps Tunisian software teams prepare for cybersecurity audits. Audito maps repository findings to the ANCS audit standard and suggests fixes backed by source citations.",
+      "blurb": "Our team built Audito for Tunisian software audits. See what 96 model calls added to a blind test of 14 repositories.",
       "detail": "I built the held-out benchmark. Before the final run, I froze the evaluation protocol and kept the labeled examples separate. All four modes found the same set of issues, including the same false alarm.",
       "context": "Smart Auditing track, TuniHack 12.0 at ENSI, November 2026",
       "result": "Winner · TuniHack 12.0",
@@ -75,7 +75,7 @@
         "Python",
         "XGBoost"
       ],
-      "blurb": "A hackathon prototype for railway dispatchers. It uses a network of 50 stations to compare leaving an incident alone with three possible responses.",
+      "blurb": "I trained models to predict how rail delays spread. Follow a late express through a synthetic 50-station network.",
       "detail": "A text match can surface similar incidents from the 800+ examples in the search index. But a disruption at a junction behaves differently from one at the end of a line. We combined the incident description with network structure and the way delays spread over time.",
       "context": "Vectors in Orbit, GDG on Campus Sup'Com Tunisia + GDG on Campus FST",
       "result": "Top 11 of 85 teams",
@@ -113,7 +113,7 @@
         "Supabase",
         "JavaScript"
       ],
-      "blurb": "A calendar for INSAT students to discover club events. Organizers use their own club dashboard to manage submissions, and an administrator reviews them before publication.",
+      "blurb": "One calendar for INSAT clubs. See how the server checks who can edit an event when a moderator belongs to a different club.",
       "links": {
         "repo": "https://github.com/AbdelAziz-Mseddi/INSATivity-Symfony"
       },
@@ -185,9 +185,9 @@
         "signal analysis",
         "protocol debugging"
       ],
-      "blurb": "Won a hardware capture-the-flag at a Securinets workshop on IoT devices. The work was signal analysis and protocol debugging on the wire.",
+      "blurb": "We traced signals from an IoT device at a Securinets workshop. Try measuring a pulse with the logic analyzer.",
       "context": "From Chips to Cyber Threats, Securinets. Instructor: Ichrak Eddor Mnijli",
-      "result": "Won",
+      "result": "Hardware challenge winners",
       "team": [
         "Mayssam Hergli",
         "Senda Derouiche"
