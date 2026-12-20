@@ -78,7 +78,7 @@ export function ProjectDetail({ project }: { project: Project }) {
           </div>}
       </div>
       {Demo && <Demo />}
-      {story && <section className="case-notes" id={Demo ? "benchmark" : "example"} aria-labelledby="engineering-question">
+      {story && <section className="case-notes" id={study && "notesId" in study ? study.notesId : "example"} aria-labelledby="engineering-question">
         <story.Figure/>
         <div className="case-description">
           <p className="eyeline">Engineering notes</p>

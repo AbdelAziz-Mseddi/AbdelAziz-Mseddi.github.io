@@ -236,7 +236,7 @@ const roles = [
 
 export function Permissions() {
   const [role, setRole] = useState(roles[1]);
-  const [ownClub, setOwnClub] = useState(false);
+  const [ownClub, setOwnClub] = useState(true);
   const access = [role.edit !== "None", role.edit === "All clubs", role.approve];
   const allowed = access[ownClub ? 0 : 1];
   return (

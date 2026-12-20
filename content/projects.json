@@ -60,7 +60,7 @@
     {
       "id": "qrail",
       "title": "QRail",
-      "subtitle": "Neural Rail Conductor",
+      "subtitle": "Rail incident simulation and response planning",
       "tier": "featured",
       "kind": "hackathon",
       "year": 2026,
@@ -70,13 +70,13 @@
       ],
       "stack": [
         "Graph Attention Networks",
-        "Bi-LSTM",
+        "LSTM",
         "Qdrant",
         "Python",
         "XGBoost"
       ],
-      "blurb": "I trained models to predict how rail delays spread. Follow a late express through a synthetic 50-station network.",
-      "detail": "A text match can surface similar incidents from the 800+ examples in the search index. But a disruption at a junction behaves differently from one at the end of a line. We combined the incident description with network structure and the way delays spread over time.",
+      "blurb": "QRail finds similar incidents and lets dispatchers compare three responses with waiting on a simulated 50-station railway.",
+      "detail": "I built the first LSTM encoder, training tools for the graph and sequence models, and a classifier for eight types of operational conflict.",
       "context": "Vectors in Orbit, GDG on Campus Sup'Com Tunisia + GDG on Campus FST",
       "result": "Top 11 of 85 teams",
       "team": [
@@ -92,9 +92,9 @@
         "additions": 11104,
         "deletions": 1270,
         "highlights": [
-          "Built the initial LSTM encoder and training code for the graph and time-series models",
-          "Added the conflict classifier used to flag competing resolutions",
-          "Built the golden-run generator for validating predictions against historical incidents"
+          "Built the first LSTM encoder and training tools for the graph and sequence models",
+          "Combined text, graph and sequence features in an eight-output conflict classifier",
+          "Wrote a generator for reference scenarios"
         ]
       }
     },
@@ -110,10 +110,11 @@
       "stack": [
         "PHP",
         "Symfony",
+        "PostgreSQL",
         "Supabase",
         "JavaScript"
       ],
-      "blurb": "One calendar for INSAT clubs. See how the server checks who can edit an event when a moderator belongs to a different club.",
+      "blurb": "I built a dashboard for INSAT clubs to submit events, record attendance and collect student feedback through a shared calendar.",
       "links": {
         "repo": "https://github.com/AbdelAziz-Mseddi/INSATivity-Symfony"
       },
@@ -122,14 +123,14 @@
         "additions": 15764,
         "deletions": 13118,
         "highlights": [
-          "Scoped event editing to a moderator’s own club in the PHP application",
-          "Moved the events module to Supabase",
-          "Connected the pieces of the Symfony rewrite end to end"
+          "Built the club dashboard, event review queue and feedback flow",
+          "Migrated clubs and events from JSON files to PostgreSQL on Supabase",
+          "Added club-specific permissions in PHP and helped integrate the Symfony rewrite"
         ]
       },
-      "subtitle": "Events and permissions for student clubs",
+      "subtitle": "Campus events and club management",
       "context": "INSAT · University web development project, 2026",
-      "detail": "I added the club moderator role in the PHP application, moved event storage to Supabase and worked on the Symfony rewrite."
+      "detail": "I migrated club and event records to Supabase, added club-level permissions in PHP and helped integrate the Symfony rewrite."
     },
     {
       "id": "logz-fraudec",

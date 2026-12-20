@@ -14,11 +14,11 @@ const selection = [
   },
   {
     id:"qrail", label:"Vectors in Orbit · Top 11 of 85", caption:"Station network",
-    text:"I trained models to predict how one late train affects the next departures.",
+    text:"We built a rail simulator where dispatchers can compare three responses to a disruption with waiting it out.",
   },
   {
     id:"insativity", label:"INSAT · Campus events", caption:"Club calendar",
-    text:"I built the server checks that let clubs share a calendar and edit only their own events.",
+    text:"I built a dashboard for INSAT clubs to plan events, record turnout and collect student feedback.",
   },
 ];
 

@@ -69,6 +69,10 @@ async function check(page) {
   assert.match(await result(".dispatch-reading"), /Both connections run on time/);
 
   await project("insativity");
+  for (const [stage, outcome] of [["Submit", "Pending approval"], ["Publish", "On the calendar"], ["Review", "Ready for review"], ["Archive", "In club history"]]) {
+    await button(stage).click();
+    assert.equal(await result(".club-event output strong"), outcome);
+  }
   for (const [role, permissions] of [["Student", [false, false]], ["Moderator", [true, false]], ["Admin", [true, true]]]) {
     await page.locator("table label").filter({ hasText: role }).click();
     for (const [i, club] of ["Own club", "Another club"].entries()) {
