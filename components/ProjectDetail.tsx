@@ -2,6 +2,8 @@
 
 import { ProjectPrint } from "./Figures";
 import { IndexPrint } from "./IndexPrint";
+import { getFolio } from "./folios";
+import { Plate } from "./folios/Plate";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getAllProjects, type Project } from "@/lib/content";
@@ -18,6 +20,8 @@ export function ProjectDetail({project}: {project: Project}) {
   const singleTake = useSingleTakeMode();
   const reduced = useReducedMotion();
   const study = getStudy(project.id);
+  const folio = getFolio(project.id);
+  const story = study ?? folio;
   const back = study ? "/#work" : "/#directory";
   const order = study ? Object.keys(studies) : getAllProjects().filter(item=>!getStudy(item.id)).map(item => item.id);
   const position = order.indexOf(project.id);
@@ -31,7 +35,7 @@ export function ProjectDetail({project}: {project: Project}) {
   }
 
   return (
-    <article className={"shell feature " + project.id}>
+    <article className={"shell feature " + project.id + (folio ? " folio" : "")}>
       <div className="breadcrumb">
         <Link href={back} onClick={onBackClick}>← {study ? "Back to work" : "Project index"}</Link>
         <span>{study ? "Case study" : "Project"} · {String(position + 1).padStart(2, "0")} / {String(order.length).padStart(2,"0")}</span>
@@ -39,32 +43,34 @@ export function ProjectDetail({project}: {project: Project}) {
       <div className="spread">
         <div className="feature-title">
           <p className="eyeline">
-            {!study && <IndexPrint id={project.id} />}
-            {study?.label ?? project.result ?? project.kind + " / " + project.year}
+            {story?.label ?? project.result ?? project.kind + " / " + project.year}
           </p>
           <h1 style={singleTake ? {viewTransitionName:"take-title-" + project.id} : undefined}>
             {project.title}
             {glyphs.has(project.id) && <Glyph id={project.id} className="ml-3 align-middle" />}
           </h1>
-          {(study || project.subtitle) && <p className="question">{study?.prompt ?? project.subtitle}</p>}
-          {study && <p className="intro-text">{study.intro}</p>}
-          {project.links.repo && <a className="external" href={project.links.repo} target="_blank" rel="noreferrer">View repository <span aria-hidden="true">↗</span></a>}
+          {(story || project.subtitle) && <p className="question">{story?.prompt ?? project.subtitle}</p>}
+          {story && <p className="intro-text">{story.intro}</p>}
+          <div className="project-links">
+            {folio && <a className="jump-example" href="#example">{folio.action} <span aria-hidden="true">↓</span></a>}
+            {project.links.repo && <a className="external" href={project.links.repo} target="_blank" rel="noreferrer">View repository <span aria-hidden="true">↗</span></a>}
+          </div>
         </div>
-        {study ? <ProjectPrint id={project.id} detail/> :
+        {study ? <ProjectPrint id={project.id} detail/> : folio ? <Plate id={folio.id} title={project.title} /> :
           <div className="case-description">
             <p>{project.blurb}</p>
             {project.detail && <p>{project.detail}</p>}
             {project.evidence && <><h2>My contribution</h2><ul>{project.evidence.highlights.map(item => <li key={item}>{item}</li>)}</ul></>}
           </div>}
       </div>
-      {study && <section className="case-notes">
-        <study.Figure/>
+      {story && <section className="case-notes" id="example" aria-labelledby="engineering-question">
+        <story.Figure/>
         <div className="case-description">
           <p className="eyeline">Engineering notes</p>
-          <h2>{study.question}</h2>
-          <p>{study.insight}</p>
-          <p>{study.note}</p>
-          <a className="external" href={study.href} target="_blank" rel="noreferrer">{study.evidence} <span aria-hidden="true">↗</span></a>
+          <h2 id="engineering-question">{story.question}</h2>
+          <p>{story.insight}</p>
+          <p>{story.note}</p>
+          {study && <a className="external" href={study.href} target="_blank" rel="noreferrer">{study.evidence} <span aria-hidden="true">↗</span></a>}
         </div>
       </section>}
       <dl className="credits">
@@ -73,6 +79,7 @@ export function ProjectDetail({project}: {project: Project}) {
         <div><dt>Tools</dt><dd>{project.stack.join(" · ")}</dd></div>
       </dl>
       <Link className="turn-page" href={"/work/" + next.id + "/"}>
+        {folio && <IndexPrint id={next.id} />}
         <span>{study ? "Next study" : "Next project"}</span><strong>{next.title} ↗</strong>
       </Link>
     </article>

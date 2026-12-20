@@ -52,9 +52,6 @@
 .index-project:is(:hover,:focus-visible) { border-color: var(--gold); color: var(--gold) }
 .index-print { width: 100%; overflow: visible }
 .index-engraving { filter: drop-shadow(0 0 4px currentColor) }
-.feature-title .eyeline:has(.index-print) { display: flex; align-items: center; gap: 17px; margin-bottom: 18px }
-.feature-title .index-print { width: clamp(78px, 8vw, 134px); flex-shrink: 0; margin-left: -.55em }
-.feature-title .index-engraving { filter: drop-shadow(0 0 2.5px currentColor) }
 .index-dial { transform-origin: center }
 .index-project:is(:hover,:focus-visible) .index-dial { transform: rotate(45deg); opacity: 1 }
 .index-project:is(:hover,:focus-visible) .index-arrow { transform: translate(2px,-3px) }

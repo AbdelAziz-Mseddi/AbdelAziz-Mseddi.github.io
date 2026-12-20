@@ -1,0 +1,133 @@
+/* Match the inks of the ten miniatures on the index. */
+.folio.logz-fraudec { --ink:#ffa37c }
+.folio.cr3m3-brul33 { --ink:#8ae1db }
+.folio.tutoring-manager { --ink:#f7c884 }
+.folio.lumen { --ink:#a4ccff }
+.folio.sockets-tp { --ink:#97d2fc }
+.folio.driveguard-ai { --ink:#ffb47c }
+.folio.pharmacy-management { --ink:#8ce1c2 }
+.folio.devify { --ink:#c4b4ff }
+.folio.drose { --ink:#ff9783 }
+.folio.campus-connect { --ink:#95d8e2 }
+
+.folio .spread { grid-template-columns:minmax(0,42fr) minmax(0,54fr); gap:4% }
+.folio .feature-title { padding-top:0 }
+.feature.folio h1 { font-size:clamp(48px,4.9vw,86px); line-height:1; text-wrap:balance }
+.folio .question { font-size:clamp(23px,2.15vw,40px); line-height:1.16; margin:28px 0 15px }
+.folio .intro-text { text-wrap:pretty; max-width:47ch }
+.folio .project-links { display:flex; align-items:center; flex-wrap:wrap }
+.jump-example, .folio .feature-title .external {
+  display:inline-flex; align-items:center; gap:8px;
+  font-size:clamp(14px,1.07vw,18px); min-height:44px;
+  margin-top:20px;
+}
+.jump-example { color:var(--ink); margin-right:clamp(18px,2vw,32px) }
+.jump-example:hover { color:var(--foreground) }
+.jump-example span { font-size:1.3em }
+.folio .turn-page { justify-content:start; gap:20px }
+.folio .turn-page strong { margin-left:auto }
+.folio .turn-page > span { flex-shrink:0 }
+.folio .turn-page svg { width:clamp(54px,6vw,108px); flex-shrink:0 }
+.folio .turn-page:is(:hover,:focus-visible) .index-dial { transform:rotate(45deg);opacity:1 }
+
+/* Both the plate and the tracing use the full 5:4 drawing coordinates. */
+.plate-open {
+  display:block; position:relative; width:100%; max-width:84svh; margin:auto;
+  cursor:zoom-in; aspect-ratio:5/4; isolation:isolate;
+}
+.plate-open img, .plate-open svg { position:absolute; inset:0; width:100%; height:100% }
+.plate-open svg { fill:none; stroke:#fff6cc; stroke-width:3; stroke-linecap:round; opacity:0; pointer-events:none }
+.plate-open span {
+  position:absolute; bottom:2%; right:1%; width:38px; height:38px;
+  display:grid; place-items:center; font:300 24px/1 var(--font-space-grotesk);
+  color:var(--ink); border:1px solid var(--border-strong); border-radius:50%;
+}
+.plate-open:is(:hover,:focus-visible) span { background:var(--ink); color:var(--background) }
+.plate-view {
+  padding:0; background:var(--background); border:0; width:min(98vw, 125dvh - 84px);
+  max-width:none; max-height:100dvh;
+}
+.plate-view::backdrop { background:#08090bfa }
+.plate-view > div { display:flex; align-items:center; justify-content:space-between; padding:4px 4px 8px 16px }
+.plate-view p { color:var(--ink); font:12px var(--font-jetbrains-mono); text-transform:uppercase; letter-spacing:.08em }
+.plate-view .close-study { position:static; flex-shrink:0; width:44px; height:44px }
+.plate-zoom { display:block; width:100%; aspect-ratio:5/4; overflow:hidden; cursor:zoom-in; touch-action:manipulation }
+.plate-zoom img { width:100%; transform-origin:var(--focus,center) }
+.plate-zoom[aria-pressed=true] { cursor:zoom-out; touch-action:pinch-zoom }
+.plate-zoom[aria-pressed=true] img { scale:2.25 }
+.plate-view button:focus-visible { outline-offset:-3px }
+
+/* Examples share a drawing scale, controls and live text equivalents. */
+.experiment { min-width:0; color:var(--ink); font-variant-numeric:tabular-nums }
+.experiment figcaption {
+  display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:5px 14px;
+  padding-bottom:16px; border-bottom:1px solid var(--border);
+}
+.experiment figcaption span { color:var(--foreground); font-size:clamp(20px,1.85vw,34px); letter-spacing:-.045em; line-height:1.15 }
+.experiment small { font:clamp(11px,.86vw,14px)/1.5 var(--font-jetbrains-mono) }
+.experiment svg { display:block; width:100%; fill:none; margin:22px 0; font:20px var(--font-jetbrains-mono) }
+.experiment svg text { fill:currentColor; stroke:none }
+.experiment label { display:block; color:var(--ink); font:14px/1.6 var(--font-jetbrains-mono) }
+.experiment input { display:block; accent-color:var(--ink); min-height:44px; margin:6px 0; width:100%; cursor:ew-resize }
+.experiment input:focus-visible { outline-offset:1px; outline-color:var(--ink) }
+.experiment .choices { display:flex; flex-wrap:wrap; gap:0 clamp(18px,2.2vw,42px); align-items:baseline }
+.experiment .choices button {
+  font-size:clamp(14px,1.06vw,18px); line-height:1.3; min-height:44px; color:var(--muted);
+}
+.experiment .choices button:hover { color:var(--foreground) }
+.experiment .choices button[aria-pressed=true] { color:var(--ink); box-shadow:inset 0 -2px var(--ink) }
+.experiment output {
+  display:block; margin-top:0; padding:16px 0 0; border-top:1px solid var(--border); color:var(--foreground);
+  font-size:clamp(15px,1.12vw,19px); line-height:1.5; text-wrap:pretty; min-height:calc(2lh + 16px);
+}
+.folio .case-notes { scroll-margin-top:0; align-items:start }
+.folio .case-description { text-wrap:pretty }
+@media(max-width:1150px) {
+  .folio .intro-text { font-size:16px }
+  .folio .question { margin-top:22px }
+  .jump-example,.folio .feature-title .external { margin-top:14px }
+}
+@media(max-width:920px) {
+  .folio .spread { grid-template-columns:minmax(0,1fr); gap:0 }
+  .folio .feature-title { display:contents }
+  .feature.folio h1 { font-size:clamp(42px,8.8vw,76px) }
+  .folio .feature-title .eyeline { margin-bottom:16px }
+  .folio .project-plate { grid-row:3; margin-top:12px }
+  .plate-open { max-width:min(71svh,620px) }
+  .folio .question { font-size:clamp(25px,4vw,36px); margin:15px 0 12px }
+  .folio .intro-text { max-width:64ch }
+  .experiment { width:100%; max-width:620px; margin-inline:auto }
+  .folio .case-notes { gap:40px }
+}
+@media(max-width:600px) {
+  .folio .spread { margin-top:27px; margin-bottom:28px }
+  .feature.folio h1 { font-size:clamp(36px,9.8vw,55px) }
+  .folio .question { font-size:clamp(23px,6vw,32px) }
+  .plate-open span { width:32px; height:32px; font-size:21px }
+  .folio .case-notes { padding-top:32px; gap:30px }
+  .experiment svg { margin:18px 0 14px }
+  .experiment .choices { gap:0 14px; justify-content:space-between }
+  .experiment .choices button { font-size:clamp(13px,3.65vw,16px); letter-spacing:-.02em }
+  .experiment output { min-height:calc(3lh + 16px) }
+  .folio .turn-page { display:grid; grid-template-columns:68px 1fr; gap:6px 14px }
+  .folio .turn-page svg { grid-row:1/3; width:100% }
+  .folio .turn-page strong { font-size:clamp(21px,6vw,32px); text-align:left; margin:0 }
+}
+@media(prefers-reduced-motion:reduce) {
+  /* The global duration rule also transitions SVG attributes. Values, marks
+     and labels must share one frame when a measurement changes. */
+  .experiment *, .plate-zoom img { transition-property:none }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .plate-open svg { opacity:1; filter:drop-shadow(0 0 6px var(--ink)) }
+  .plate-open path { stroke-dasharray:.12 1; opacity:0; animation:work-glint 2.45s .25s ease-in-out }
+  .plate-open:is(:hover,:focus-visible) path { animation-name:retrace }
+  .plate-open span { transition:background .22s, color .22s }
+  .plate-view[open] { animation:story-fade .28s ease-out }
+  .plate-zoom img { transition:scale .28s ease-out }
+  @keyframes retrace {
+    from { stroke-dashoffset:.12; opacity:0 }
+    15%,82% { opacity:1 }
+    to { stroke-dashoffset:-1; opacity:0 }
+  }
+}

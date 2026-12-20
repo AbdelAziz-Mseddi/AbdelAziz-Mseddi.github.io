@@ -8,6 +8,7 @@ import "./transit.css";
 import "./hero-refinement.css";
 import "./work-refinement.css";
 import "./project-index.css";
+import "./folios.css";
 import "./profile-refinement.css";
 import "./courses-refinement.css";
 import "./frames-refinement.css";

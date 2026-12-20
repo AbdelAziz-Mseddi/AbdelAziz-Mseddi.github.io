@@ -27,6 +27,7 @@ and commits do not publish anything.
   and 5.197 in **Trace a ray**, or drag the incoming ray.
 - Hover or focus a selected project to see its illustration. On phones the three illustrations appear alongside their titles. Open Audito to inspect each repository, QRail to highlight a station’s direct links or INSATivity to compare permissions by role.
 - Use the [project index](http://127.0.0.1:4178/#directory) to browse ten other projects and the three case studies. The current filter stays selected when you return from a project in the same tab.
+- Each of the ten additional projects has its own illustration and an interactive example below it. Select the illustration to enlarge it, then select a detail to magnify it. Move the pointer, drag on a touchscreen or use the arrow keys to pan. Escape returns to the page.
 - The portrait uses curved hatching and a hand-traced silhouette. The Zizou lettering is an original illustration. Hover
   to reveal a small area, or press it to switch to the photograph.
   Each of the four engineering notes gives a different example.
@@ -41,6 +42,15 @@ and commits do not publish anything.
 - Try Ctrl+K and type `help` to see the terminal commands.
 
 ## Evidence and limits
+
+The ten project examples run locally. Their captions distinguish sample data
+and design sketches from project results. No live insurance, voice analysis,
+account, transport or music services run in the examples.
+
+- The TCP read counts come from tests 2 and 3 in the networking coursework report. The two-line diagram gives a shorter illustration of stream boundaries.
+- Lumen’s audio example uses the score cap and thresholds in the project’s verification engine. The input score is illustrative.
+- The Campus Connect checkout contains a bike-sharing prototype branded CampusLoop. The page uses the project name for navigation and the prototype name in the text. Confirm that attribution before publication.
+- DEVIFY covers the MVC design and initial scaffolding. Its example walks through a proposed comment flow.
 
 - **Audito** shows the results from [the team's evaluation](https://github.com/KallelMohamedAmine/Audito/blob/HEAD/benchmark/results/2026-11-28T120552137462Z_unseen_all-modes/tables.md) of fourteen synthetic repositories. The illustration uses one glass layer per repository. The red layer is number seven, the hardened example that triggered an extra alert. Only the case study matrix and table present the measured results.
 - **QRail** keeps all 50 stations and 70 connections from the [network fixture](https://github.com/nourchachia/QRail/tree/37ad42a815ce1c7baf0d23a37b6cda1084128914/data/network). The terrain is an illustration. The highlighted edges meet at Forest Station.
@@ -59,6 +69,14 @@ then `npm run build` to regenerate `out`. For local development use
 `npm run dev -- --hostname 127.0.0.1`. There are no new dependencies
 or required service credentials. Start in `app/page.tsx` and
 `app/transit.css`, `components/Projects.tsx` and `components/Contact.tsx`. The cover images are included. To regenerate them run `node tools/exhibits.cjs` after installing dependencies.
+
+### Project illustrations
+
+The ten full-size illustrations are in `public/plates`. Each is loaded on
+its own project page. Rebuild the set with `node tools/folios.cjs` or just
+one with `node tools/folios.cjs lumen`. The generator uses a deterministic
+seed per project, independent of the drawing order. Keep the tracing paths in
+`components/folios/Plate.tsx` aligned to the 800 × 640 drawing coordinates.
 
 ## Lens study
 
