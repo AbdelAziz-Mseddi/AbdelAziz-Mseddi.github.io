@@ -29,11 +29,6 @@
   color: var(--accent-bright);
 }
 
-@media (hover: none) {
-  /* Touch browsers can release :active during a long press. */
-  .link.glow { --unfold: 1; }
-}
-
 @media (pointer: coarse) {
   .readout {
     margin-inline-start: 48px;

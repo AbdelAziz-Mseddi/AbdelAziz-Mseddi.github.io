@@ -41,11 +41,14 @@ export function ChargeLink({
   "aria-label": string;
   onClick: (event: MouseEvent<HTMLAnchorElement>) => void;
   className: string;
-  children: ReactNode;
+  children: (expanded: boolean) => ReactNode;
 }) {
   const anchor = useRef<HTMLAnchorElement>(null);
   const suppressClick = useRef(false);
   const [level, setLevel] = useState(0);
+  const [over, setOver] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const expanded = over || focused;
 
   useEffect(() => {
     const link = anchor.current;
@@ -169,10 +172,16 @@ export function ChargeLink({
         {...props}
         ref={anchor}
         onClick={activate}
+        data-expanded={expanded || undefined}
+        onPointerEnter={() => setOver(true)}
+        onPointerLeave={() => setOver(false)}
+        onPointerCancel={() => setOver(false)}
+        onFocus={event => setFocused(event.currentTarget.matches(":focus-visible"))}
+        onBlur={() => setFocused(false)}
         className={`${className} ${styles.link}${level ? " " + styles.glow : ""}`}
         style={level ? { "--charge": level } as CSSProperties : undefined}
       >
-        {children}
+        {children(expanded)}
       </SectionLink>
       {level > 0 && (
         <samp className={styles.readout} aria-hidden="true">

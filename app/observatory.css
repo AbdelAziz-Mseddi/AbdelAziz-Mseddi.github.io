@@ -31,22 +31,19 @@ button, a {touch-action:manipulation}
 .mast {position:absolute;inset:0 0 auto;z-index:6;height:104px;justify-content:space-between;font-size:14px;font-weight:500}
 .signature {
   --monogram:59px;--unfold:0;
-  --cut:calc(var(--unfold) * 115% - 1%);
   position:relative;display:block;height:43px;min-width:0;margin-right:10px;
   width:calc(var(--monogram) * (1 + var(--unfold)));
 }
-.signature::before,.signature svg {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.signature::before {
-  content:"";background:center left / var(--monogram) auto no-repeat url('/mark.svg');
-  clip-path:polygon(var(--cut) 0,100% 0,100% 100%,calc(var(--cut) - 12%) 100%);
+.signature[data-expanded] {--unfold:1}
+/* Keep the artwork at full scale unless the mobile controls need the space. */
+.signature svg {
+  position:absolute;inset:0;height:100%;width:calc(2 * var(--monogram));
+  max-width:calc(100% * (2 - var(--unfold)));pointer-events:none;
 }
-.signature svg {clip-path:polygon(0 0,var(--cut) 0,calc(var(--cut) - 12%) 100%,0 100%)}
-.signature:is(:focus-visible,:active) {--unfold:1}
-@media (hover:hover) {.signature:hover {--unfold:1}}
 @media (prefers-reduced-motion:no-preference) {
-  /* Keep the full canvas until the slanted cut has passed back over the initials. */
-  .mast a.signature {transition:width 0s calc((1 - var(--unfold)) * .36s)}
-  .signature::before,.signature svg {transition:clip-path .36s cubic-bezier(.4,0,.2,1)}
+  .mast a.signature,.signature svg {
+    transition:width .36s cubic-bezier(.22,0,.22,1),max-width .36s cubic-bezier(.22,0,.22,1);
+  }
 }
 .sections {gap:clamp(24px,3.3vw,70px);position:absolute;left:45%;transform:translateX(-50%);color:#d3d2d0;white-space:nowrap}
 .mast-actions {flex:none;gap:32px}
