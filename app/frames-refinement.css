@@ -86,21 +86,21 @@
   padding:0;
   background:transparent;
 }
-.reel .viewer::backdrop {background:#050608f5}
+.reel .viewer::backdrop {background:#050608fc}
 .reel .viewer-head {display:flex;align-items:center;gap:14px;padding:0 0 6px 6px}
 .reel .viewer-head::after {content:"";height:1px;flex:1;background:var(--border)}
 .reel .viewer .close-study {position:static;order:1;background:none;border:none;width:44px;height:44px}
 .reel .viewer .close-study:hover {color:var(--gold)}
-.reel .viewer-print {aspect-ratio:auto}
+.reel .viewer-print {aspect-ratio:auto;isolation:isolate}
 .reel .viewer-controls {max-width:none;padding:0;gap:2px;min-height:60px}
 .reel .viewer-controls p {font-size:clamp(17px,2vw,22px);letter-spacing:-.03em;line-height:1.2;text-wrap:balance}
 .reel .viewer :is(button,a):focus-visible {outline-offset:-3px}
-/* A photograph supplies the label for its own record. */
+/* The inner ring turns around the square release cover. */
 .reel .photo-vinyl {
   position:relative;display:block;flex:none;aspect-ratio:1;border-radius:50%;
   background:#110e0f;box-shadow:0 0 0 1px #c3986966,0 5px 12px #0008;
 }
-.reel .vinyl-disc,.reel .photo-vinyl::after,.reel .vinyl-label,.reel .vinyl-label::after {
+.reel .vinyl-disc,.reel .photo-vinyl::after,.reel .vinyl-disc::before {
   content:"";position:absolute;border-radius:50%;inset:0;
 }
 .reel .vinyl-disc {
@@ -109,14 +109,20 @@
     repeating-radial-gradient(circle,#131216 0 1.2px,#393337 1.45px 1.92px,#0a0b0e 2.2px 2.8px);
   box-shadow:inset 0 0 0 2px #171619,inset 0 0 0 3px #534640;
 }
-.reel .vinyl-label {
-  inset:31%;background-position:center;background-size:cover;
-  box-shadow:0 0 0 1px #eab78c,0 0 0 3px #0b0809;
+.reel .vinyl-disc::before {
+  inset:26%;
+  background:
+    radial-gradient(circle,#140f12 4%,#cb9b72 5%,#2a1c18 7%,#151112 63%,transparent 64%),
+    conic-gradient(#fac38c 5deg,#412f27 6deg 11deg,#fac38c 12deg 13deg,#412f27 14deg 177deg,#cd9871 178deg 181deg,#412f27 182deg);
+  box-shadow:0 0 0 1px #d8aa80,0 0 0 3px #0b0809;
 }
-.reel .vinyl-label::after {inset:42%;background:#121218;box-shadow:0 0 0 1px #e7ba8b}
+.reel .vinyl-label {
+  position:absolute;inset:33%;z-index:1;border-radius:min(12%,8px);
+  background:center / contain no-repeat;
+}
 .reel .photo-vinyl::after {
   background:conic-gradient(from -34deg,#ebca9d0a 2deg,#ffe6c963 26deg,#fce9d50a 44deg,transparent 86deg,#e4f2ff1f 114deg,transparent 162deg,#ffcc973d 198deg,transparent 230deg 289deg,#ffcca91e 301deg,transparent 340deg);
-  mask-image:radial-gradient(circle,transparent 25%,#000 29%);
+  mask-image:radial-gradient(circle,transparent 34%,#000 36%);
 }
 .reel .viewer-audio {
   position:relative;width:min(100%,480px);justify-self:center;display:grid;
@@ -234,6 +240,10 @@
 }
 @media(prefers-reduced-motion:no-preference) {
   .reel :is(.still,.viewer-print,.film-strip) img {transition:opacity .26s ease-out}
+  /* Add the two exposures inside the isolated print so mid-fade stays bright. */
+  .reel .viewer-print img {mix-blend-mode:plus-lighter}
+  .reel .viewer[data-automatic=true] .viewer-print img {transition:opacity 1.15s ease-in-out}
+  .reel .viewer[data-automatic=true] :is(.frame-caption,.record-sleeve) {animation:frame-in .75s ease-out}
   .reel .still svg {transition:transform .24s ease-out}
   .reel .still:is(:hover,:focus-visible) svg {transform:scale(1.15)}
   .reel .viewer[open] {animation:frame-in .22s ease-out}

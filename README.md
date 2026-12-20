@@ -48,13 +48,14 @@ If the domain changes, update `lib/metadata.ts` and `tools/check-export.mjs` tog
 - The book covers link to the two original year folders. The filmstrip
   changes the photograph and song. Use the arrows, swipe the picture or
   choose a thumbnail. Open a photograph or press its song title to hear the
-  associated track. The label on the record comes from the current photograph.
-  Its rotation follows playback unless reduced motion is enabled. The tonearm
-  and the amber progress strip follow the position Spotify reports. The bar
-  heights are illustrative. Switching photos changes the song.
-  Pause a song to keep subsequent photographs silent. Playing a song again
-  restores automatic playback for that viewing session. Closing the viewer
-  restores the main score if it was playing.
+  associated track. The grooves turn around the release cover while the song
+  plays. The tonearm and amber progress strip follow Spotify’s playback position.
+  The bar heights are illustrative.
+- When a song or preview finishes, the viewer dissolves into the next photograph
+  and requests its song. The last photograph leads back to the first. Pause to
+  hold the current photograph or browse silently. Play resumes the slideshow.
+  Reduced motion skips the dissolve and rotation. Closing the viewer restores
+  the main score if it was playing.
 - Search the course archive for a subject such as **réseaux**, **Python**
   or **operating systems**. The 43 semester entries come from local
   coursework. The two books open the shared year folders. The archive
@@ -84,6 +85,8 @@ from the repository root. The first render downloads and caches individual
 Kawai, Steinway B and pipe organ notes. The renderer writes the master WAV
 to the scratch directory and replaces `public/audio/last-light.mp3`.
 
+Each record uses the public thumbnail URL from Spotify oEmbed for the linked
+track. If a cover is unavailable, the record still has a plain center label.
 The photograph viewer loads the [Spotify iFrame API](https://developer.spotify.com/documentation/embeds/references/iframe-api)
 only after a photograph or song is opened. The hidden embed supplies audio
 and the viewer supplies the controls. Opening requests playback as soon as

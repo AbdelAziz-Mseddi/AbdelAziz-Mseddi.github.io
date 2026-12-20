@@ -11,7 +11,7 @@ const site = "https://portfolio.test";
 const errors = [];
 
 // A deterministic Spotify controller covers blocked loading and autoplay,
-// playback intent across photographs, replay and the main score hand-off.
+// automatic and manual photo changes, pause intent and the main score hand-off.
 async function checkGallery(page) {
   let rejectScript = true;
   await page.route("https://open.spotify.com/embed/iframe-api/v1", route => {
@@ -37,9 +37,9 @@ async function checkGallery(page) {
           events.playback_started();
           update(7500, false);
         }
-        window.finishPreview = () => update(30000, false);
+        window.finishPreview = (paused = false) => update(30000, paused);
         callback({
-          play: start, resume: start, restart: start,
+          play: start, resume: start,
           pause() { update(7500, true) },
           destroy() { frame.remove() },
           addListener(name, fn) { events[name] = fn; if (name === "ready") requestAnimationFrame(fn) }
@@ -51,6 +51,9 @@ async function checkGallery(page) {
   await page.goto(site + "/#gallery");
   const viewer = page.locator(".viewer[open]");
   const status = value => viewer.locator(`[data-status="${value}"]`).waitFor();
+  const player = viewer.locator(".spotify-embed iframe");
+  const track = () => player.getAttribute("data-uri");
+  const cover = scope => scope.locator(".vinyl-label").evaluate(label => label.style.backgroundImage);
   const toggle = () => viewer.locator(".vinyl-toggle").click();
   const mainPlaying = () => page.waitForFunction(() => {
     const audio = document.querySelector("audio");
@@ -62,34 +65,61 @@ async function checkGallery(page) {
   await status("unavailable");
   await toggle();
   await status("blocked");
+  const initial = await track();
+  await page.evaluate(() => window.finishPreview());
+  await status("blocked");
+  assert.equal(await track(), initial);
   await toggle();
   await status("playing");
   await page.waitForFunction(() => document.querySelector("audio").paused);
   assert.equal(await viewer.locator("progress").evaluate(p => p.position), .25);
   await toggle();
   await status("paused");
+  await page.evaluate(() => window.finishPreview(true));
+  await status("paused");
+  assert.equal(await track(), initial);
   await page.keyboard.press("ArrowRight");
   await status("paused");
-  await toggle();
-
-  const tracks = new Set();
-  for (let i = 0; i < 6; i++) {
-    await status("playing");
-    const player = viewer.locator(".spotify-embed iframe");
-    const uri = await player.getAttribute("data-uri");
-    tracks.add(uri);
-    assert((await viewer.locator(".record-link").getAttribute("href")).endsWith(uri.split(":").pop()));
-    assert.equal(await player.evaluate(f => f.parentElement.inert), true);
-    if (i < 5) await viewer.getByRole("button", { name: "Next frame" }).click();
-  }
-  assert.equal(tracks.size, 6);
-  await page.evaluate(() => window.finishPreview());
-  await status("ended");
+  assert.notEqual(await track(), initial);
   await toggle();
   await status("playing");
+
+  // Run the whole reel, including the wrap from photograph six to one.
+  const tracks = new Set();
+  const covers = new Set();
+  const first = await track();
+  for (let i = 0; i < 6; i++) {
+    const uri = await track();
+    tracks.add(uri);
+    const art = await cover(viewer);
+    assert.match(art, /https:\/\/image-cdn-\w+\.spotifycdn\.com\/image\//);
+    assert.equal(await cover(page.locator(".needle-link")), art);
+    covers.add(art);
+    assert((await viewer.locator(".record-link").getAttribute("href")).endsWith(uri.split(":").pop()));
+    assert.equal(await player.evaluate(f => f.parentElement.inert), true);
+    const number = Number((await viewer.locator(".frame-count").textContent()).split("/")[0]);
+    await page.evaluate(paused => {
+      window.previousEnd = window.finishPreview;
+      window.previousEnd(paused);
+      window.previousEnd(paused);
+    }, i % 2 === 0);
+    await viewer.getByText(String(number % 6 + 1).padStart(2, "0") + " / 06", { exact: true }).waitFor();
+    await status("playing");
+    await page.evaluate(() => window.previousEnd());
+    assert(await page.locator("audio").evaluate(audio => audio.paused));
+    assert(await viewer.locator(".vinyl-toggle").evaluate(button => button === document.activeElement));
+  }
+  assert.equal(tracks.size, 6);
+  assert.equal(covers.size, 6);
+  assert.equal(await track(), first);
+  await viewer.getByRole("button", { name: "Next frame" }).click();
+  await status("playing");
+  assert.notEqual(await track(), first);
   await page.keyboard.press("Escape");
   await page.locator(".viewer-audio").waitFor({ state: "detached" });
   await mainPlaying();
+  await page.evaluate(() => window.finishPreview());
+  assert.equal(await viewer.count(), 0);
   await page.locator("[data-score-toggle]").first().click();
   await page.locator(".needle-link").click();
   await status("playing");

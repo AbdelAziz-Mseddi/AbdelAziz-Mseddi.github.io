@@ -1,13 +1,12 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 
-type Track = { src: string; trackId: string; title: string; artist: string };
+type Track = { cover: string; trackId: string; title: string; artist: string };
 type Playback = { isPaused: boolean; isBuffering: boolean; position: number; duration: number };
 type Controller = {
   addListener(event: "ready" | "playback_started", listener: () => void): void;
   addListener(event: "playback_update", listener: (event: { data: Playback }) => void): void;
   play(): void;
   resume(): void;
-  restart(): void;
   pause(): void;
   destroy(): void;
 };
@@ -85,16 +84,14 @@ function destroyPlayer(player: Controller | null) {
   }
 }
 
-type Status = "loading" | "starting" | "playing" | "paused" | "ended" | "blocked" | "offline" | "unavailable";
+type Status = "loading" | "starting" | "playing" | "paused" | "blocked" | "offline" | "unavailable";
 
-// The paper label is a crop of the photograph. Keep the reflection stationary
-// above the rotating grooves, as it would be under a single light.
-export function Vinyl({ photo }: { photo: string }) {
+// Keep the complete release cover upright while the grooves turn around it.
+export function Vinyl({ cover }: { cover: string }) {
   return (
     <span className="photo-vinyl" aria-hidden="true">
-      <span className="vinyl-disc">
-        <span className="vinyl-label" style={{ backgroundImage: `url(${photo})` }}/>
-      </span>
+      <span className="vinyl-disc"/>
+      <span className="vinyl-label" style={{ backgroundImage: `url(${cover})` }}/>
     </span>
   );
 }
@@ -111,13 +108,27 @@ const bars = Array.from({ length: 62 }, (_, i) => {
   return <path key={i} d={`M${i * 4 + 2} ${12 - height / 2}v${height}`} />;
 });
 
-export function GalleryPlayer({ track, playOnReadyRef }: { track: Track; playOnReadyRef: RefObject<boolean> }) {
+type PlayerProps = {
+  track: Track;
+  playOnReadyRef: RefObject<boolean>;
+  onEnded: () => void;
+};
+
+export function GalleryPlayer({ track, playOnReadyRef, onEnded }: PlayerProps) {
   const host = useRef<HTMLDivElement>(null);
   const commands = useRef<{ play: () => void; pause: () => void } | null>(null);
   const [status, setStatus] = useState<Status>("loading");
   const [attempt, setAttempt] = useState(0);
   const [cursor, setCursor] = useState({ position: 0, duration: 0 });
+  const [trackId, setTrackId] = useState(track.trackId);
   const name = `${track.title} by ${track.artist}`;
+
+  // Reset before paint without remounting the focused button or the tonearm.
+  if (trackId !== track.trackId) {
+    setTrackId(track.trackId);
+    setCursor({ position: 0, duration: 0 });
+    setStatus("loading");
+  }
 
   // Each frame owns one controller. A late ready or playback event from
   // another photograph must never start music or move this record.
@@ -127,7 +138,6 @@ export function GalleryPlayer({ track, playOnReadyRef }: { track: Track; playOnR
     let disposed = false;
     let ready = false;
     let playing = false;
-    let ended = false;
     let position = 0;
     let pending: number | undefined;
     const timeout = window.setTimeout(fail, loadTimeout);
@@ -162,8 +172,7 @@ export function GalleryPlayer({ track, playOnReadyRef }: { track: Track; playOnR
       window.clearTimeout(pending);
       pending = window.setTimeout(blocked, 4000);
       try {
-        if (ended) setCursor(previous => ({ ...previous, position: 0 }));
-        const request = ended ? controller.restart() : position ? controller.resume() : controller.play();
+        const request = position ? controller.resume() : controller.play();
         Promise.resolve(request).catch(blocked);
       } catch {
         blocked();
@@ -187,7 +196,6 @@ export function GalleryPlayer({ track, playOnReadyRef }: { track: Track; playOnR
       if (playing) return;
       window.clearTimeout(pending);
       playing = true;
-      ended = false;
       setStatus("playing");
     }
 
@@ -207,16 +215,17 @@ export function GalleryPlayer({ track, playOnReadyRef }: { track: Track; playOnR
         player.addListener("playback_update", ({ data }) => {
           if (disposed || !ready || data.isBuffering) return;
           if (data.duration > 0 && Number.isFinite(data.position)) {
-            position = Math.max(0, Math.min(data.position, data.duration));
-            setCursor({ position, duration: data.duration });
-            // Track previews may finish without an isPaused transition.
-            if (position >= data.duration) {
-              window.clearTimeout(pending);
-              playing = false;
-              ended = true;
-              setStatus("ended");
+            // Spotify can finish a preview with isPaused still false. Only a
+            // playing record can advance, and disposal ignores duplicate ends.
+            if (data.position >= data.duration) {
+              if (playing && playOnReadyRef.current) {
+                dispose();
+                onEnded();
+              }
               return;
             }
+            position = Math.max(0, data.position);
+            setCursor({ position, duration: data.duration });
           }
           if (!data.isPaused) started();
           else if (playing) {
@@ -235,12 +244,12 @@ export function GalleryPlayer({ track, playOnReadyRef }: { track: Track; playOnR
       });
     }).catch(fail);
     return dispose;
-  }, [attempt, playOnReadyRef, track.trackId]);
+  }, [attempt, onEnded, playOnReadyRef, track.trackId]);
 
   const failed = status === "offline" || status === "unavailable";
   const busy = status === "starting" || status === "loading";
   const active = status === "playing";
-  const action = failed ? "Retry" : active ? "Pause" : status === "ended" ? "Replay" : "Play";
+  const action = failed ? "Retry" : active ? "Pause" : "Play";
   const message = status === "offline" ? "Offline" : failed ? "Unavailable"
     : status === "blocked" ? "Press play" : busy ? "Loading" : "";
   const { position, duration } = cursor;
@@ -261,8 +270,8 @@ export function GalleryPlayer({ track, playOnReadyRef }: { track: Track; playOnR
     <div className="viewer-audio" data-status={status}>
       <div ref={host} className="spotify-embed" inert aria-hidden="true"/>
       <div className="turntable" aria-hidden="true">
-        <Vinyl photo={track.src}/>
-        <svg viewBox="0 0 100 100" className="pickup" style={{ "--tonearm": `${8 + progress * 29}deg` } as CSSProperties}>
+        <Vinyl cover={track.cover}/>
+        <svg viewBox="0 0 100 100" className="pickup" style={{ "--tonearm": `${-6 + progress * 22}deg` } as CSSProperties}>
           <circle cx="91" cy="9" r="7" fill="#151417" stroke="#897361"/>
           <path d="M91 9V42L86 48" fill="none" stroke="#110c09" strokeWidth="5"/>
           <path d="M91 9V42L86 48" fill="none" stroke="#d6c5b6" strokeWidth="2.3"/>
@@ -270,7 +279,7 @@ export function GalleryPlayer({ track, playOnReadyRef }: { track: Track; playOnR
           <path d="M88 45l-6 8" stroke="#f3a86a" strokeWidth="5"/>
         </svg>
       </div>
-      <div className="record-sleeve">
+      <div className="record-sleeve" key={track.trackId}>
         <strong>{track.title}</strong>
         <span>{track.artist}</span>
       </div>
@@ -278,7 +287,7 @@ export function GalleryPlayer({ track, playOnReadyRef }: { track: Track; playOnR
         aria-label={`${busy ? "Loading" : action} ${name}`}>
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
           {busy ? <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="34 18"/>
-            : failed || status === "ended" ? <path d="M4 10a8 8 0 1 1 0 5M4 4v6h6" strokeWidth="2" stroke="currentColor" fill="none"/>
+            : failed ? <path d="M4 10a8 8 0 1 1 0 5M4 4v6h6" strokeWidth="2" stroke="currentColor" fill="none"/>
             : active ? <path d="M6 5h4v14H6zm8 0h4v14h-4z"/> : <path d="M7 4v16l13-8z"/>}
         </svg>
       </button>

@@ -1,10 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { preload } from "react-dom";
 import { suspendMain } from "@/lib/audio/mainTrack";
 import { GalleryPlayer, Vinyl } from "./GalleryPlayer";
 
+// Each cover is the thumbnail_url returned by Spotify oEmbed for this track ID.
 const frames = [
   {
     src: "/frames/cat-balcony.jpg",
@@ -13,6 +15,7 @@ const frames = [
     title: "Stronger",
     artist: "Kanye West",
     trackId: "0j2T0R9dR9qdJYsB7ciXhf",
+    cover: "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e0226f7f19c7f0381e56156c94a",
   },
   {
     src: "/frames/cat-hallway.jpg",
@@ -21,6 +24,7 @@ const frames = [
     title: "Runaway",
     artist: "Kanye West",
     trackId: "3DK6m7It6Pw857FcQftMds",
+    cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02d9194aa18fa4c9362b47464f",
   },
   {
     src: "/frames/coast-dusk.jpg",
@@ -29,6 +33,7 @@ const frames = [
     title: "Nightcall",
     artist: "Kavinsky",
     trackId: "0U0ldCRmgCqhVvD6ksG63j",
+    cover: "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02d6d8c2eaa1f9031b62f7a3f7",
   },
   {
     src: "/frames/beach-dusk.jpg",
@@ -37,6 +42,7 @@ const frames = [
     title: "Sea of Dreams",
     artist: "Oberhofer",
     trackId: "1RxdDVp148rnofeCFRqeSG",
+    cover: "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e028c71f034556adae8d540c46f",
   },
   {
     src: "/frames/cat-golden-hour.jpg",
@@ -45,6 +51,7 @@ const frames = [
     title: "Salvatore",
     artist: "Lana Del Rey",
     trackId: "21qg0IBZf8R12qHd9A3AA4",
+    cover: "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02a3b3f48ca81acacb3ad4ec8a",
   },
   {
     src: "/frames/carport-light.jpg",
@@ -53,6 +60,7 @@ const frames = [
     title: "Brain Damage",
     artist: "Pink Floyd",
     trackId: "05uGBKRCuePsf43Hfm0JwX",
+    cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02db216ca805faf5fe35df4ee6",
   },
 ];
 
@@ -65,9 +73,19 @@ export function Gallery() {
   const strip = useRef<HTMLDivElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
   const playOnReadyRef = useRef(true);
-  const [index, setIndex] = useState(3);
+  const [{ index, automatic }, setFrame] = useState({ index: 3, automatic: false });
   const [viewing, setViewing] = useState(false);
   const frame = frames[index];
+  const nextIndex = (index + 1) % frames.length;
+
+  // Warm just the next label. The current track keeps sole ownership of audio.
+  if (viewing) preload(frames[nextIndex].cover, { as: "image", fetchPriority: "low" });
+
+  const advance = useCallback(() => {
+    if (dialog.current?.open && playOnReadyRef.current) {
+      setFrame({ index: nextIndex, automatic: true });
+    }
+  }, [nextIndex]);
 
   function openViewer() {
     // Opening a photo or song opts in for this viewing. Changing frames and
@@ -94,7 +112,7 @@ export function Gallery() {
 
   function select(position: number) {
     const next = (position + frames.length) % frames.length;
-    setIndex(next);
+    setFrame({ index: next, automatic: false });
     if (strip.current?.contains(document.activeElement)) {
       strip.current.querySelectorAll("button")[next].focus({ preventScroll: true });
     }
@@ -162,7 +180,7 @@ export function Gallery() {
             <h3>{frame.caption}</h3>
             <p className="frame-note">{frame.note}</p>
             <button type="button" className="needle-link" aria-haspopup="dialog" onClick={openViewer}>
-              <Vinyl photo={frame.src}/>
+              <Vinyl cover={frame.cover}/>
               <span><span className="sr-only">Listen to </span>{frame.title} · {frame.artist}</span>
             </button>
           </div>
@@ -177,7 +195,7 @@ export function Gallery() {
           </div>
         </div>
       </div>
-      <dialog ref={dialog} aria-label="Photo viewer" className="viewer" closedby="any"
+      <dialog ref={dialog} aria-label="Photo viewer" className="viewer" closedby="any" data-automatic={automatic}
         onClose={event => { if (!event.currentTarget.open) setViewing(false); }}>
         <div className="viewer-head">
           {count}
@@ -188,12 +206,15 @@ export function Gallery() {
         <div className="viewer-controls">
           {previous}
           <p aria-live="polite" aria-atomic="true">
-            {frame.caption}
-            <span className="frame-note">{frame.note}</span>
+            <span className="frame-caption" key={frame.trackId}>
+              {frame.caption}
+              <span className="frame-note">{frame.note}</span>
+              <span className="sr-only"> {frame.title} by {frame.artist}</span>
+            </span>
           </p>
           {next}
         </div>
-        {viewing && <GalleryPlayer key={frame.trackId} track={frame} playOnReadyRef={playOnReadyRef} />}
+        {viewing && <GalleryPlayer track={frame} playOnReadyRef={playOnReadyRef} onEnded={advance} />}
       </dialog>
     </section>
   );
