@@ -1,0 +1,251 @@
+/* Align the print to a fixed aperture, including while changing negatives. */
+.reel .reel-head p:last-child {text-wrap:balance}
+.reel :is(.still,.viewer-print) {
+  position:relative;
+  aspect-ratio:3/4;
+  touch-action:pan-y pinch-zoom;
+}
+.reel :is(.still,.viewer-print) img {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  max-width:none;
+  max-height:none;
+  object-fit:contain;
+  animation:none;
+  user-select:none;
+}
+.reel img[aria-hidden=true] {opacity:0;pointer-events:none}
+.reel .still::before {
+  content:"";
+  position:absolute;
+  inset:-9px;
+  --mark:linear-gradient(#ffca99ab 0 0);
+  background:var(--mark) left top,var(--mark) right top,var(--mark) left bottom,var(--mark) right bottom,
+             var(--mark) left top,var(--mark) right top,var(--mark) left bottom,var(--mark) right bottom;
+  background-size:12px 1px,12px 1px,12px 1px,12px 1px,1px 12px,1px 12px,1px 12px,1px 12px;
+  background-repeat:no-repeat;
+}
+.reel .still svg {position:absolute;right:14px;top:14px;width:24px;color:white;filter:drop-shadow(0 1px 3px #000)}
+.reel .film-nav {gap:6px;margin:0 0 10px -9px}
+.reel :is(.film-nav,.viewer-controls) button {
+  width:44px;height:44px;border:none;font:26px/1 var(--font-space-grotesk);
+}
+.reel .frame-count {font:12px var(--font-jetbrains-mono);letter-spacing:.08em;color:var(--accent-bright)}
+.reel .frame-note {
+  display:block;margin-top:4px;color:var(--muted);
+  font-size:clamp(14px,1.1vw,17px);line-height:1.35;letter-spacing:normal;
+}
+.reel .needle-link {
+  display:inline-flex;align-items:center;gap:7px;text-align:left;
+  font-size:clamp(14px,1.06vw,16px);line-height:1.4;color:#f3c29f;text-wrap:balance;
+  min-height:44px;padding-block:12px;margin-block:-6px;vertical-align:top;
+}
+.reel .needle-link .photo-vinyl {width:28px;margin-right:3px}
+.reel .needle-link:hover > span:last-child {color:#ffddbe}
+.reel .needle-link:focus-visible {outline-offset:1px}
+.reel .needle-link:hover span {text-decoration:underline;text-underline-offset:4px}
+
+/* The copper line and notch stay with the selected exposure. */
+.reel .film-strip {gap:clamp(5px,.65vw,10px);margin-top:18px}
+.reel .film-strip button {
+  opacity:1;
+  position:relative;
+  color:#b9b1a6;
+  font:11px var(--font-jetbrains-mono);
+}
+.reel .film-strip img {opacity:.72}
+.reel .film-strip button:is(:hover,:focus-visible,[aria-pressed=true]) img {opacity:1}
+.reel .film-strip span {
+  display:flex;align-items:center;gap:6px;
+  margin-top:5px;padding-top:5px;border-top:1px solid var(--border-strong);
+}
+.reel .film-strip span::after {
+  content:"";flex:1;height:4px;
+  background:repeating-linear-gradient(90deg,currentColor 0 3px,transparent 3px 8px);
+  opacity:.38;
+}
+.reel .film-strip button[aria-pressed=true] {outline:none;color:var(--gold)}
+.reel .film-strip [aria-pressed=true] span {border-color:currentColor}
+.reel .film-strip [aria-pressed=true]::before {
+  content:"";position:absolute;top:-9px;left:calc(50% - 5px);
+  border:5px solid transparent;border-top-color:currentColor;
+}
+.reel .film-strip button:focus-visible {outline:2px solid var(--foreground);outline-offset:2px}
+
+/* Reserve the same space for the player, loading state and offline fallback. */
+.reel .viewer[open] {
+  --controls-height:246px;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr) auto auto;
+  width:min(100vw,max(280px,94vw),max(360px,(100dvh - 20px - var(--controls-height)) * .75));
+  height:min(100dvh - 20px - env(safe-area-inset-bottom),125vw + var(--controls-height));
+  max-width:none;max-height:none;
+  padding:0;
+  background:transparent;
+}
+.reel .viewer::backdrop {background:#050608fc}
+.reel .viewer-head {display:flex;align-items:center;gap:14px;padding:0 0 6px 6px}
+.reel .viewer-head::after {content:"";height:1px;flex:1;background:var(--border)}
+.reel .viewer .close-study {position:static;order:1;background:none;border:none;width:44px;height:44px}
+.reel .viewer .close-study:hover {color:var(--gold)}
+.reel .viewer-print {aspect-ratio:auto;isolation:isolate}
+.reel .viewer-controls {max-width:none;padding:0;gap:2px;min-height:60px}
+.reel .viewer-controls p {font-size:clamp(17px,2vw,22px);letter-spacing:-.03em;line-height:1.2;text-wrap:balance}
+.reel .viewer :is(button,a):focus-visible {outline-offset:-3px}
+/* The inner ring turns around the square release cover. */
+.reel .photo-vinyl {
+  position:relative;display:block;flex:none;aspect-ratio:1;border-radius:50%;
+  background:#110e0f;box-shadow:0 0 0 1px #c3986966,0 5px 12px #0008;
+}
+.reel .vinyl-disc,.reel .photo-vinyl::after,.reel .vinyl-disc::before {
+  content:"";position:absolute;border-radius:50%;inset:0;
+}
+.reel .vinyl-disc {
+  background:
+    radial-gradient(circle,transparent 0 36%,#030304 37% 39%,transparent 40% 52%,#080708 53% 55%,transparent 56% 62%,#070708 63% 65%,transparent 66%),
+    repeating-radial-gradient(circle,#131216 0 1.2px,#393337 1.45px 1.92px,#0a0b0e 2.2px 2.8px);
+  box-shadow:inset 0 0 0 2px #171619,inset 0 0 0 3px #534640;
+}
+.reel .vinyl-disc::before {
+  inset:26%;
+  background:
+    radial-gradient(circle,#140f12 4%,#cb9b72 5%,#2a1c18 7%,#151112 63%,transparent 64%),
+    conic-gradient(#fac38c 5deg,#412f27 6deg 11deg,#fac38c 12deg 13deg,#412f27 14deg 177deg,#cd9871 178deg 181deg,#412f27 182deg);
+  box-shadow:0 0 0 1px #d8aa80,0 0 0 3px #0b0809;
+}
+.reel .vinyl-label {
+  position:absolute;inset:33%;z-index:1;border-radius:min(12%,8px);
+  background:center / contain no-repeat;
+}
+.reel .photo-vinyl::after {
+  background:conic-gradient(from -34deg,#ebca9d0a 2deg,#ffe6c963 26deg,#fce9d50a 44deg,transparent 86deg,#e4f2ff1f 114deg,transparent 162deg,#ffcc973d 198deg,transparent 230deg 289deg,#ffcca91e 301deg,transparent 340deg);
+  mask-image:radial-gradient(circle,transparent 34%,#000 36%);
+}
+.reel .viewer-audio {
+  position:relative;width:min(100%,480px);justify-self:center;display:grid;
+  grid-template-columns:clamp(84px,25vw,112px) minmax(0,1fr) 46px;
+  grid-template-rows:auto 26px 44px;
+  align-items:center;column-gap:clamp(12px,3.5vw,22px);row-gap:2px;
+  padding-top:16px;border-top:1px solid var(--border);
+}
+.reel .spotify-embed {
+  position:absolute;left:0;top:0;width:1px;height:1px;pointer-events:none;
+  overflow:hidden;clip-path:inset(50%);opacity:0;
+}
+.reel .turntable {
+  grid-area:1/1/3/2;position:relative;width:100%;padding-right:8%;align-self:start;
+}
+.reel .pickup {
+  position:absolute;inset:-3% 0 auto;width:100%;transform:rotate(-24deg);transform-origin:91% 9%;
+  filter:drop-shadow(1px 2px 1px #000b);
+}
+.reel [data-status=playing] .pickup {transform:rotate(var(--tonearm))}
+.reel .record-sleeve {min-width:0;grid-area:1/2;line-height:1.25;text-align:left}
+.reel .record-sleeve strong {display:block;color:#fffaef;font-size:clamp(18px,2vw,23px);letter-spacing:-.04em;font-weight:510}
+.reel .record-sleeve span {display:block;color:var(--muted);font-size:14px;margin-top:3px}
+.reel .vinyl-toggle {
+  grid-area:1/3;display:grid;place-items:center;border:1px solid #ffd3a580;
+  width:46px;height:46px;border-radius:50%;color:#ffd2a2;background:#ffb3660b;
+}
+.reel .vinyl-toggle:not([aria-disabled=true]):is(:focus-visible,:hover) {background:#ffcc93;color:#09090a}
+.reel .vinyl-toggle[aria-disabled=true] {cursor:wait}
+.reel .vinyl-toggle svg {width:23px}
+.reel .vinyl-timeline {
+  grid-area:2/2/3/4;display:flex;align-items:center;gap:12px;min-width:0;
+}
+.reel .sound-grooves {position:relative;flex:1;min-width:0;height:21px}
+.reel .sound-grooves svg {
+  position:absolute;inset:0;height:100%;width:100%;stroke:#71635c;stroke-width:2;stroke-linecap:round;
+}
+.reel .sound-grooves svg:last-child {stroke:#ffc688}
+.reel .record-time {font:11px/1.25 var(--font-jetbrains-mono);color:#ffd1a0}
+.reel .record-link {
+  grid-area:3/2/4/4;justify-self:end;align-self:end;display:flex;gap:6px;align-items:center;
+  font-size:12px;color:var(--muted);min-height:44px;
+}
+.reel .record-link:hover {color:#ffdec0}
+.reel .record-link span:first-child {color:var(--gold);font-size:15px}
+@media(prefers-reduced-motion:no-preference) {
+  @keyframes spin-vinyl {to {transform:rotate(1turn)}}
+  .reel .turntable .vinyl-disc {animation:spin-vinyl 4.6s linear infinite paused}
+  .reel [data-status=playing] .vinyl-disc {animation-play-state:running}
+  .reel .pickup {transition:transform .6s cubic-bezier(.21,.9,.35,1)}
+  .reel .vinyl-toggle[aria-disabled=true] svg {animation:spin-vinyl .95s linear infinite}
+  .reel [data-status=playing] .sound-grooves svg:last-child {transition:clip-path .22s linear}
+  .reel .needle-link .vinyl-disc {transition:transform .6s ease-out}
+  .reel .needle-link:is(:hover,:focus-visible) .vinyl-disc {transform:rotate(85deg)}
+}
+@media(max-width:380px), (max-height:500px) {
+  .reel .viewer-audio {
+    grid-template-columns:75px minmax(0,1fr) 44px;column-gap:10px;row-gap:1px;padding-top:12px;
+  }
+  .reel .record-sleeve strong {font-size:17px}
+  .reel .record-sleeve span {font-size:13px}
+  .reel .vinyl-toggle {height:44px;width:44px}
+}
+
+@media(max-width:740px) {
+  .reel .reel-inner {gap:22px;padding-block:38px}
+  .reel .still {width:min(92%,max(190px,32svh))}
+  .reel .reel-info {display:grid;grid-template-columns:1fr auto;align-items:center}
+  .reel .reel-info h3 {font-size:clamp(17px,5.3vw,24px);line-height:1.16;text-wrap:balance}
+  .reel .film-nav {grid-column:2;grid-row:1;gap:0;margin:0}
+  .reel .film-strip {grid-column:1/-1;margin-top:12px}
+}
+@media(max-width:350px) {
+  .reel .reel-info .needle-link {min-height:calc(2lh + 24px)}
+}
+/* Give the print the full height of landscape screens. */
+@media(min-width:480px) and (min-aspect-ratio:1/1) {
+  .reel .viewer[open] {
+    --panel:clamp(280px,38vw,408px);
+    --gap:clamp(16px,4vw,64px);
+    --print:min(70.5dvh,94vw - var(--panel) - var(--gap));
+    width:calc(var(--print) + var(--gap) + var(--panel));
+    height:min(94dvh,max(340px,var(--print) * 4 / 3));
+    grid-template:minmax(50px,1fr) auto auto minmax(0,1fr) / minmax(0,1fr) var(--panel);
+    column-gap:var(--gap);
+  }
+  .reel .viewer-print {grid-area:1/1/-1/2}
+  .reel .viewer-head {align-self:start;padding-left:0}
+  .reel .viewer-controls {padding-bottom:12px;min-height:72px}
+}
+/* On a wide screen, place the record between the caption and the track. */
+@media(min-aspect-ratio:1/1) and (min-width:900px) and (min-height:600px) {
+  .reel .viewer-audio {
+    grid-template-columns:minmax(0,1fr) 48px;
+    grid-template-rows:auto auto 32px 44px;
+    margin-inline:auto;padding-top:clamp(15px,2.6dvh,28px);
+  }
+  .reel .turntable {
+    grid-area:1/1/2/-1;justify-self:center;
+    width:min(66%,29dvh);padding:0;margin:0 0 clamp(20px,3.6dvh,38px);
+  }
+  .reel .turntable .photo-vinyl {
+    box-shadow:0 0 0 1px #cca67787,0 0 0 4px #151311,0 0 0 5px #cca67733,
+      0 10px 32px #000d,0 0 55px #ffae5c19;
+  }
+  .reel .turntable .pickup {width:93%;left:13%;top:-3%}
+  .reel .record-sleeve {grid-area:2/1}
+  .reel .vinyl-toggle {grid-area:2/2}
+  .reel .vinyl-timeline {grid-area:3/1/4/-1}
+  .reel .record-link {grid-area:4/1/5/-1}
+}
+@media(min-aspect-ratio:1/1) and (max-height:390px) {
+  .reel .viewer-controls {padding-bottom:6px;min-height:58px}
+  .reel .viewer-controls p {font-size:16px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .reel :is(.still,.viewer-print,.film-strip) img {transition:opacity .26s ease-out}
+  /* Add the two exposures inside the isolated print so mid-fade stays bright. */
+  .reel .viewer-print img {mix-blend-mode:plus-lighter}
+  .reel .viewer[data-automatic=true] .viewer-print img {transition:opacity 1.15s ease-in-out}
+  .reel .viewer[data-automatic=true] :is(.frame-caption,.record-sleeve) {animation:frame-in .75s ease-out}
+  .reel .still svg {transition:transform .24s ease-out}
+  .reel .still:is(:hover,:focus-visible) svg {transform:scale(1.15)}
+  .reel .viewer[open] {animation:frame-in .22s ease-out}
+  @keyframes frame-in {from {opacity:0}}
+}

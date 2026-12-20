@@ -3,7 +3,7 @@
     {
       "id": "ai-ml",
       "label": "AI / ML",
-      "blurb": "Agents, retrieval, models."
+      "blurb": "Graph learning, retrieval, forecasting and evaluation."
     },
     {
       "id": "backend",
@@ -26,48 +26,6 @@
       "blurb": "Hardware, fraud, abuse."
     }
   ],
-  "experience": [
-    {
-      "id": "rem-data-ai",
-      "org": "Rém Data & AI",
-      "location": "Remote",
-      "arc": [
-        {
-          "title": "Software Engineer Intern",
-          "start": "2026-02",
-          "end": "2026-04"
-        },
-        {
-          "title": "Software Engineer, part-time",
-          "start": "2026-05",
-          "end": "2026-06"
-        },
-        {
-          "title": "AI Engineer, part-time",
-          "start": "2026-07",
-          "end": null
-        }
-      ],
-      "stack": [
-        "LangChain",
-        "LangGraph",
-        "Google ADK",
-        "LiteLLM",
-        "FastAPI",
-        "Odoo",
-        "Docker",
-        "Grafana",
-        "Loki",
-        "Nginx"
-      ],
-      "lanes": [
-        "ai-ml",
-        "backend",
-        "devops"
-      ],
-      "confidential": true
-    }
-  ],
   "projects": [
     {
       "id": "audito",
@@ -86,12 +44,12 @@
         "Qwen3.5",
         "Static analysis"
       ],
-      "blurb": "A tool that helps Tunisian software teams prepare for cybersecurity audits. Audito maps repository findings to the ANCS audit standard and suggests fixes backed by source citations.",
-      "detail": "I built the held-out benchmark and documented its results for the submission. Audito matched all 31 labeled weaknesses across 14 synthetic repositories, with one false positive.",
+      "blurb": "Our team built Audito to help Tunisian developers prepare for ANCS cybersecurity audits. Compare two versions of our demo shop.",
+      "detail": "I built both versions of Souk Express and designed the benchmark. Across 14 unseen test repositories, Audito identified all 31 labeled issues and raised one extra alert.",
       "context": "Smart Auditing track, TuniHack 12.0 at ENSI, November 2026",
       "result": "Winner · TuniHack 12.0",
       "team": [
-        "Swizzy",
+        "Mohamed Amine Marzouki",
         "Mohamed Amine Kallel",
         "Louay Slimi"
       ],
@@ -102,7 +60,7 @@
     {
       "id": "qrail",
       "title": "QRail",
-      "subtitle": "Neural Rail Conductor",
+      "subtitle": "Rail incident simulation and response planning",
       "tier": "featured",
       "kind": "hackathon",
       "year": 2026,
@@ -112,13 +70,13 @@
       ],
       "stack": [
         "Graph Attention Networks",
-        "Bi-LSTM",
+        "LSTM",
         "Qdrant",
         "Python",
         "XGBoost"
       ],
-      "blurb": "A dashboard for railway operators working live incidents. It ranks candidate resolutions by predicted success, using a graph attention network and Bi-LSTM over the incident graph alongside Qdrant search across 800+ past incidents.",
-      "detail": "A conflict-risk classifier improved decision accuracy by 40%. Four-way visual resolution comparison across a 50-station network, checked against 50 verified reference resolutions.",
+      "blurb": "QRail finds similar incidents and lets dispatchers compare three responses with waiting on a simulated 50-station railway.",
+      "detail": "I built the first LSTM encoder, training tools for the graph and sequence models, and a classifier for eight types of operational conflict.",
       "context": "Vectors in Orbit, GDG on Campus Sup'Com Tunisia + GDG on Campus FST",
       "result": "Top 11 of 85 teams",
       "team": [
@@ -134,17 +92,51 @@
         "additions": 11104,
         "deletions": 1270,
         "highlights": [
-          "Built the initial GNN + Bi-LSTM temporal model driving incident-resolution ranking",
-          "Added the conflict classifier used to flag competing resolutions",
-          "Built the golden-run generator for validating predictions against historical incidents"
+          "Built the first LSTM encoder and training tools for the graph and sequence models",
+          "Combined text, graph and sequence features in an eight-output conflict classifier",
+          "Wrote a generator for reference scenarios"
         ]
       }
     },
     {
+      "id": "insativity",
+      "title": "INSATivity",
+      "tier": "featured",
+      "kind": "project",
+      "year": 2026,
+      "lanes": [
+        "backend"
+      ],
+      "stack": [
+        "PHP",
+        "Symfony",
+        "PostgreSQL",
+        "Supabase",
+        "JavaScript"
+      ],
+      "blurb": "I built a dashboard for INSAT clubs to submit events, record attendance and collect student feedback through a shared calendar.",
+      "links": {
+        "repo": "https://github.com/AbdelAziz-Mseddi/INSATivity-Symfony"
+      },
+      "evidence": {
+        "commits": 56,
+        "additions": 15764,
+        "deletions": 13118,
+        "highlights": [
+          "Built the club dashboard, event review queue and feedback flow",
+          "Migrated clubs and events from JSON files to PostgreSQL on Supabase",
+          "Added club-specific permissions in PHP and helped integrate the Symfony rewrite"
+        ]
+      },
+      "subtitle": "Campus events and club management",
+      "context": "INSAT · University web development project, 2026",
+      "detail": "I migrated club and event records to Supabase, added club-level permissions in PHP and helped integrate the Symfony rewrite."
+    },
+    {
       "id": "logz-fraudec",
       "title": "LOGZ FRAUDEC",
-      "subtitle": "Trust scoring for cyber insurance claims",
-      "tier": "featured",
+      "subtitle": "Reviewing evidence in cyber insurance claims",
+      "tier": "standard",
       "kind": "hackathon",
       "year": 2026,
       "lanes": [
@@ -153,10 +145,11 @@
       ],
       "stack": [
         "Python",
-        "ML",
-        "on-premise"
+        "Streamlit",
+        "Plotly",
+        "Machine learning"
       ],
-      "blurb": "An on-premise ML tool that scores fraud risk in cyber insurance claims by finding tampered logs and incident timelines that could not have happened.",
+      "blurb": "I built a dashboard for insurers to review log tampering and timeline flags behind a claim’s risk score and export the evidence.",
       "context": "Hack for Smart Insurance with AI, Université Dauphine Tunis + EY",
       "team": [
         "Mohamed Amine Barkati",
@@ -173,15 +166,15 @@
         "additions": 1390,
         "deletions": 202,
         "highlights": [
-          "Built the Streamlit interface the claim fraud scores are reviewed through"
+          "Built the Streamlit review flow for uploading logs, comparing scores, inspecting flagged events and exporting a CSV report"
         ]
       }
     },
     {
       "id": "cr3m3-brul33",
       "title": "CR3M3 BRUL33",
-      "subtitle": "Hardware CTF",
-      "tier": "featured",
+      "subtitle": "Hardware CTF winners · Securinets",
+      "tier": "standard",
       "kind": "competition",
       "year": 2026,
       "lanes": [
@@ -194,9 +187,9 @@
         "signal analysis",
         "protocol debugging"
       ],
-      "blurb": "Won a hardware capture-the-flag at a Securinets workshop on IoT devices. The work was signal analysis and protocol debugging on the wire.",
-      "context": "From Chips to Cyber Threats, Securinets. Instructor: Ichrak Eddor Mnijli",
-      "result": "Won",
+      "blurb": "We used Saleae Logic to trace digital signals and debug how IoT devices communicate. Explore the timing of a sample pulse.",
+      "context": "From Chips to Cyber Threats, Securinets · Led by Ichrak Eddor Mnijli",
+      "result": "Hardware challenge winners",
       "team": [
         "Mayssam Hergli",
         "Senda Derouiche"
@@ -204,39 +197,9 @@
       "links": {}
     },
     {
-      "id": "drose",
-      "title": "dRose",
-      "subtitle": "CLI, v1.2.0",
-      "tier": "featured",
-      "kind": "personal",
-      "year": 2025,
-      "lanes": [
-        "backend",
-        "devops"
-      ],
-      "stack": [
-        "Python",
-        "CLI"
-      ],
-      "blurb": "A Python CLI for downloading and managing YouTube Music playlists. Tagged releases, a real README, and CI that runs.",
-      "links": {
-        "repo": "https://github.com/AbdelAziz-Mseddi/dRose"
-      },
-      "evidence": {
-        "commits": 173,
-        "additions": 4083,
-        "deletions": 1737,
-        "highlights": [
-          "Made playlist downloads resilient to a single broken track instead of failing the whole batch",
-          "Added a live download spinner and song counter",
-          "Added an OS-detection guard to catch environment issues before a download starts"
-        ]
-      }
-    },
-    {
       "id": "tutoring-manager",
       "title": "Tutoring Manager API",
-      "tier": "featured",
+      "tier": "standard",
       "kind": "project",
       "year": 2026,
       "lanes": [
@@ -249,7 +212,7 @@
         "H2",
         "Maven"
       ],
-      "blurb": "A REST API covering students, classes, enrollments, tutoring sessions and payments, with JWT auth over a layered service architecture.",
+      "blurb": "I built the Spring Boot API for a tutoring app, from student enrollment to lesson scheduling, payments and tutor access controls.",
       "links": {
         "repo": "https://github.com/AbdelAziz-Mseddi/Tutoring_Manager-Server"
       },
@@ -258,17 +221,18 @@
         "additions": 6359,
         "deletions": 2194,
         "highlights": [
-          "Set up the Maven project structure and layered service architecture",
-          "Built the JWT-authenticated user endpoints",
-          "Added session-expiration handling on login"
+          "Built the Spring Boot controllers, service layer and repositories",
+          "Linked lessons to enrollments and optional payments",
+          "Added JWT authentication and tutor ownership checks"
         ]
-      }
+      },
+      "subtitle": "A backend for lessons, enrollment and payments"
     },
     {
       "id": "lumen",
       "title": "Lumen",
-      "subtitle": "Content verification",
-      "tier": "featured",
+      "subtitle": "Verifying media, context and sources",
+      "tier": "standard",
       "kind": "hackathon",
       "year": 2026,
       "lanes": [
@@ -281,7 +245,7 @@
         "Cloudflare R2",
         "TypeScript"
       ],
-      "blurb": "A content verification platform built around three engines. Authenticity, context and credibility each carry their own score.",
+      "blurb": "We built Lumen to check media, context and source credibility. I documented how the verification engines weigh the evidence.",
       "context": "Menacraft Hackathon 2026",
       "links": {
         "repo": "https://github.com/khaledbaccour/lumen"
@@ -290,7 +254,7 @@
     {
       "id": "sockets-tp",
       "title": "TCP/UDP Client-Server",
-      "tier": "featured",
+      "tier": "standard",
       "kind": "coursework",
       "year": 2026,
       "lanes": [
@@ -301,7 +265,7 @@
         "BSD sockets",
         "Unix"
       ],
-      "blurb": "Client-server communication over raw BSD sockets, implemented for both TCP and UDP.",
+      "blurb": "I built TCP and UDP servers in C. Our tests show two clients sharing a clock service for 52 seconds while their streams overlapped.",
       "links": {
         "repo": "https://github.com/aminebarkati/networkingProject-sockets-interface"
       },
@@ -310,16 +274,19 @@
         "additions": 6632,
         "deletions": 2497,
         "highlights": [
-          "Built the TCP and UDP client implementations, with tests",
-          "Finished out the client-side implementation",
-          "Wrote the protocol documentation and test suite"
+          "Built TCP and UDP time servers and a concurrent server in C",
+          "Tested three parallel services and documented the timing and read counts"
         ]
-      }
+      },
+      "subtitle": "Three concurrent services in C",
+      "team": [
+        "Mohamed Amine Barkati"
+      ]
     },
     {
       "id": "driveguard-ai",
       "title": "DriveGuardAI",
-      "subtitle": "Telematics scoring",
+      "subtitle": "Top 10 · Live driving dashboard",
       "tier": "standard",
       "kind": "hackathon",
       "year": 2026,
@@ -328,12 +295,13 @@
         "backend"
       ],
       "stack": [
-        "Next.js",
+        "React",
+        "TypeScript",
+        "Socket.IO",
         "Tailwind",
-        "Flask",
-        "Python"
+        "Flask"
       ],
-      "blurb": "An insurance telematics dashboard that scores drivers on braking, acceleration and fatigue signals to drive bonus/malus pricing.",
+      "blurb": "I built the dashboard and Socket.IO integration for a prototype that connects driving events to safety scores and insurance discounts.",
       "context": "Hack For Good 4.0, Junior Entreprise INSAT",
       "result": "Top 10 finalist",
       "team": [
@@ -350,9 +318,9 @@
         "additions": 19282,
         "deletions": 635,
         "highlights": [
-          "Built the front-end dashboard, from initial structure through the final UI pass",
-          "Wired the dashboard to real-time telematics data over sockets",
-          "Added the settings page and notifications bar, and set up the back-end structure"
+          "Built the driver dashboard, settings and notifications",
+          "Connected driving events to the safety trend and recent incident history over Socket.IO",
+          "Set up the backend project structure"
         ]
       }
     },
@@ -367,10 +335,11 @@
       ],
       "stack": [
         "Java",
+        "Swing",
         "MySQL",
         "UML"
       ],
-      "blurb": "Group project covering inventory, prescriptions and stock movement over a relational schema.",
+      "blurb": "Our Java desktop app tracks stock, sales and orders. I worked on the supplier report that separates late orders from cancellations.",
       "links": {
         "repo": "https://github.com/AbdelAziz-Mseddi/Pharmacy-Management-System-PMS-"
       },
@@ -379,55 +348,10 @@
         "additions": 360,
         "deletions": 112,
         "highlights": [
-          "Enforced encapsulation on the supplier-performance model"
+          "Encapsulated the delay and cancellation counts and updated the database mapping and supplier report to use them"
         ]
-      }
-    },
-    {
-      "id": "insativity",
-      "title": "INSATivity",
-      "tier": "standard",
-      "kind": "project",
-      "year": 2025,
-      "lanes": [
-        "backend"
-      ],
-      "stack": [
-        "PHP",
-        "Composer",
-        "Symfony",
-        "MySQL"
-      ],
-      "blurb": "A campus events platform, written first in vanilla PHP and then rewritten on Symfony.",
-      "links": {
-        "repo": "https://github.com/AbdelAziz-Mseddi/INSATivity-Symfony"
       },
-      "evidence": {
-        "commits": 56,
-        "additions": 15764,
-        "deletions": 13118,
-        "highlights": [
-          "Took the Symfony rewrite from scaffold to functional end-to-end",
-          "Migrated the events module to Supabase",
-          "Fixed the login/register flow's Supabase connection handling"
-        ]
-      }
-    },
-    {
-      "id": "campus-connect",
-      "title": "Campus Connect",
-      "tier": "standard",
-      "kind": "hackathon",
-      "year": 2025,
-      "lanes": [
-        "backend"
-      ],
-      "stack": [
-        "TypeScript",
-        "React"
-      ],
-      "blurb": "A campus life app built at TRC 3.0, one of several concepts explored that round.",
-      "links": {}
+      "subtitle": "Stock alerts and supplier performance"
     },
     {
       "id": "devify",
@@ -440,9 +364,11 @@
       ],
       "stack": [
         "UML",
-        "architecture"
+        "PlantUML",
+        "Visual Paradigm",
+        "MVC"
       ],
-      "blurb": "A gamified pull-request review platform. Designed and specified, never built.",
+      "blurb": "We designed a pull request review platform. Explore how reviewer ratings and current workload change the shortlist.",
       "links": {
         "repo": "https://github.com/AbdelAziz-Mseddi/DEVIFY"
       },
@@ -451,20 +377,69 @@
         "additions": 3309,
         "deletions": 1610,
         "highlights": [
-          "Set up the MVC architecture and initial project structure",
-          "Reworked the project structure"
+          "Documented the MVC architecture and the data each controller needs from the repositories",
+          "Organized the UML diagrams, specifications and presentation"
         ]
-      }
-    }
-  ],
-  "excluded": [
-    {
-      "id": "sesame-2026",
-      "reason": "Drafted but never competed. Not a credit to claim."
+      },
+      "subtitle": "A design for assigning code reviewers",
+      "team": [
+        "Mohamed Amine Barkati",
+        "Adem Ayari",
+        "Raed Jani"
+      ]
     },
     {
-      "id": "youtube_clone",
-      "reason": "Course exercise, not a project."
+      "id": "drose",
+      "title": "dRose",
+      "subtitle": "Choosing and saving offline playlists",
+      "tier": "standard",
+      "kind": "personal",
+      "year": 2025,
+      "lanes": [
+        "backend",
+        "devops"
+      ],
+      "stack": [
+        "Python",
+        "Typer",
+        "FFmpeg",
+        "pytest"
+      ],
+      "blurb": "I built a Python CLI for picking tracks, converting audio and keeping the rest of a playlist moving when a song is unavailable.",
+      "links": {
+        "repo": "https://github.com/AbdelAziz-Mseddi/dRose"
+      },
+      "evidence": {
+        "commits": 173,
+        "additions": 4083,
+        "deletions": 1737,
+        "highlights": [
+          "Added track selection and audio conversion",
+          "Kept playlist batches running after individual download errors",
+          "Wrote a CLI regression test for selecting individual tracks"
+        ]
+      }
+    },
+    {
+      "id": "campus-connect",
+      "title": "Campus Connect",
+      "tier": "standard",
+      "kind": "hackathon",
+      "year": 2026,
+      "lanes": [
+        "backend"
+      ],
+      "stack": [
+        "React Native",
+        "TypeScript",
+        "Express",
+        "PostgreSQL"
+      ],
+      "blurb": "Explore a timed ride in our campus bike-sharing prototype. My work on CyclO connected phones to the API and verified the demo data.",
+      "links": {},
+      "subtitle": "Bike sharing between INSAT and the dorms",
+      "context": "TRC 3.0 · Campus mobility"
     }
-  ]
+  ],
+  "excluded": []
 }

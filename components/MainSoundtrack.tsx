@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { score } from "@/lib/audio/score";
 import {
   registerAudioElement,
   playMain,
@@ -42,8 +43,11 @@ export function MainSoundtrack() {
   }, []);
 
   useEffect(() => {
-    function onFirstInteraction() {
-      if (isEnabled()) playMain(false);
+    function onFirstInteraction(event: Event) {
+      // The toggle owns this click. A restore on pointerdown would turn a
+      // first attempt to start music into a pause on the following click.
+      const toggle = event.target instanceof Element && event.target.closest("[data-score-toggle]");
+      if (!toggle && isEnabled()) playMain(false);
       window.removeEventListener("pointerdown", onFirstInteraction);
       window.removeEventListener("keydown", onFirstInteraction);
     }
@@ -58,9 +62,9 @@ export function MainSoundtrack() {
   return (
     <audio
       ref={ref}
-      src="/audio/nostalgic-old-piano-song.mp3"
+      src={score.src} title={score.title}
       loop
-      preload="auto"
+      preload="none"
     />
   );
 }

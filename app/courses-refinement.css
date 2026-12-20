@@ -1,0 +1,116 @@
+#notes .college p:not(.eyeline), .library > .shell > p { text-wrap: pretty }
+#notes .volume-book:focus-visible { z-index: 3 }
+
+/* The crosshair resolves into a tiny engraving when the book lifts. */
+#notes .volume-book:is(:hover, :focus-visible) .book-planet { opacity: 1 }
+#notes .volume-book:is(:hover, :focus-visible) .reticle { opacity: 0 }
+@media (prefers-reduced-motion: no-preference) {
+  #notes .book-planet {
+    transform-origin: center;
+    transform: scale(.25) rotate(-45deg);
+    transition: transform .6s cubic-bezier(.2,.75,.23,1), opacity .25s;
+  }
+  #notes .volume-book:is(:hover, :focus-visible) .book-planet { transform: none }
+}
+@media (prefers-reduced-motion: reduce) {
+  #notes .volume-book.mpi { transform: rotate(-9deg) translate(4%,-4%) }
+  #notes .volume-book.gl { transform: rotate(7deg) translate(-4%,6%) }
+}
+
+.library > .shell > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: .4em;
+  margin-block: -11px;
+}
+.library .course-index {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 6%;
+  margin-top: 32px;
+}
+.library .find-course { flex: 1 1 24rem; min-width: 0; margin: 0 }
+.library .find-course:focus-within { border-color: #973318 }
+.library .course-index fieldset {
+  display: flex;
+  justify-content: space-between;
+  gap: 0 clamp(6px, 2vw, 32px);
+  flex-wrap: wrap;
+  min-width: 0;
+  font: clamp(12px, 1.15vw, 15px)/1.4 var(--font-jetbrains-mono);
+}
+.library .course-index label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  white-space: nowrap;
+  cursor: pointer;
+  color: #62584e;
+}
+.library .course-index label:first-of-type { justify-items: start }
+.library .course-index label:last-of-type { justify-items: end }
+.library .course-index label:is(:hover, :has(:checked)) { color: #973318 }
+.library .course-index label:has(:checked) {
+  text-decoration: underline 2px;
+  text-underline-offset: 7px;
+}
+.library .course-index label:has(:focus-visible) { outline: 2px solid #8a351b; outline-offset: 2px }
+.library .course-list { --binding: #973318 }
+.library .course-list[data-year="gl"] { --binding: #173c45 }
+.library .course-list :is(.study-curve, small, h3, [aria-hidden="true"], a:hover, a:focus-visible) {
+  color: var(--binding);
+}
+.library .course-list .year-folder {
+  min-height: 44px;
+  border-color: var(--binding);
+}
+.library .course-list ul { margin-top: 9px }
+.library .course-list li { margin: 0 }
+.library .course-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  margin: 0;
+  padding: 5px 0;
+  border: 0;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.library .course-link > [lang] { margin-right: auto }
+.library .course-link > [aria-hidden] { font-size: 14px }
+.library .course-link:is(:hover, :focus-visible) > [lang] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.library .course-link:focus-visible { outline-offset: 2px }
+.library .course-fallback { font: 12px/1.35 var(--font-jetbrains-mono); color: #62584e }
+.library .year-repeat { display: none }
+@media (pointer: coarse), (max-width: 800px) {
+  .library .course-link { min-height: 44px }
+  .library .course-list li + li { border-top: 1px solid #231f191a }
+}
+@media (max-width: 800px) {
+  .library .course-index { margin-top: 22px }
+  .library .course-index fieldset { width: 100% }
+  .library .find-course { max-width: none }
+  .library > .shell > .finder-result { margin: 8px 0 20px }
+}
+@media (max-width: 640px) {
+  .library { padding-bottom: 52px }
+  .library h1 { margin-block: 26px 16px }
+  .library .course-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+    padding-block: 30px;
+  }
+  .library .course-list > div:first-child { display: flex; gap: 12px }
+  .library .course-list .study-curve { display: block; width: clamp(44px, 13vw, 68px) }
+  .library .course-list h2 { margin-top: 6px; text-wrap: balance }
+  .library .year-repeat { display: block; margin-top: -18px }
+  .library .year-repeat .year-folder { margin: 0 }
+}

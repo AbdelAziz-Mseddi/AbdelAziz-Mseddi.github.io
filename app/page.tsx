@@ -1,36 +1,37 @@
+import { Contact } from "@/components/Contact";
+import { About } from "@/components/About";
+import Link from "next/link";
 import { Nav } from "@/components/Nav";
 import { Hero } from "@/components/Hero";
-import { ChapterTitle } from "@/components/ChapterTitle";
-import { About } from "@/components/About";
 import { Projects } from "@/components/Projects";
-import { GithubStats } from "@/components/GithubStats";
-import { StackOrbit } from "@/components/StackOrbit";
 import { Gallery } from "@/components/Gallery";
-import { Contact } from "@/components/Contact";
 import { Footer } from "@/components/Footer";
+import { Books } from "@/components/Books";
 
 export default function Home() {
   return (
-    <div className="flex flex-1 flex-col">
+    <>
       <Nav />
-      <main className="flex-1">
+      <main>
         <Hero />
-
-        <ChapterTitle kicker="Ep. 01" title="About" />
-        <About />
-
-        <ChapterTitle kicker="Ep. 02" title="Work" />
         <Projects />
-        <GithubStats />
-
-        <StackOrbit />
-
-        <ChapterTitle kicker="Ep. 04" title="Frames" />
+        <About />
+        <section id="notes" className="paper" aria-labelledby="notes-title">
+          <div className="shell chapter college">
+            <div>
+              <p className="eyeline">03 / Education</p>
+              <h2 id="notes-title">For the next<br />class at INSAT.</h2>
+              <p>My first year at INSAT is in the MPI book, my second in GL. Each book opens a Google Drive folder with notes, exercises and practice exams, mostly in French.</p>
+              <p lang="fr">Servez-vous, et faites passer.</p>
+              <Link className="external" href="/archive/">Find a course <span aria-hidden="true">→</span></Link>
+            </div>
+            <Books />
+          </div>
+        </section>
         <Gallery />
-
         <Contact />
       </main>
       <Footer />
-    </div>
+    </>
   );
 }

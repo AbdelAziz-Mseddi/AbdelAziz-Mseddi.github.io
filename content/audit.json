@@ -1,0 +1,32 @@
+{
+  "labels": [
+    "8.2",
+    "8.6",
+    "8.9",
+    "8.13",
+    "8.14",
+    "8.15"
+  ],
+  "repositories": [
+    {"name":"campus-reservations","hardened":false,"cells":[1,0,1,0,1,1]},
+    {"name":"ceramics-stockroom","hardened":false,"cells":[0,1,1,1,0,0]},
+    {"name":"clinic-calendar","hardened":false,"cells":[1,1,0,0,0,1]},
+    {"name":"clinic-calendar-hardened","hardened":true,"cells":[0,0,0,0,0,0]},
+    {"name":"coast-inventory","hardened":false,"cells":[0,1,0,0,1,1]},
+    {"name":"dinar-ledger","hardened":false,"cells":[1,1,0,1,1,0]},
+    {"name":"dinar-ledger-hardened","hardened":true,"cells":[0,0,0,0,-1,0]},
+    {"name":"market-catalogue","hardened":false,"cells":[1,1,1,0,0,0]},
+    {"name":"market-catalogue-hardened","hardened":true,"cells":[0,0,0,0,0,0]},
+    {"name":"olive-memberships","hardened":false,"cells":[1,1,1,0,1,0]},
+    {"name":"parcel-dispatch","hardened":false,"cells":[1,1,1,0,0,1]},
+    {"name":"parcel-dispatch-hardened","hardened":true,"cells":[0,0,0,0,0,0]},
+    {"name":"studio-billing","hardened":false,"cells":[0,0,1,0,1,1]},
+    {"name":"studio-billing-hardened","hardened":true,"cells":[0,0,0,0,0,0]}
+  ],
+  "modes": [
+    {"mode":"detectors","calls":0,"seconds":0.134},
+    {"mode":"graph","calls":0,"seconds":0.134},
+    {"mode":"single","calls":35,"seconds":193.456},
+    {"mode":"council","calls":96,"seconds":215.862}
+  ]
+}

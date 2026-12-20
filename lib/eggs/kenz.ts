@@ -2,17 +2,28 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 
-export const KENZ_TOTAL = 6;
+export const glyphProjects = new Set(["qrail", "cr3m3-brul33", "sockets-tp", "drose", "tutoring-manager", "devify"]);
+export const KENZ_TOTAL = glyphProjects.size;
 const STORAGE_KEY = "kenz-found";
 const listeners = new Set<() => void>();
 
-function readFound(): string[] {
-  if (typeof window === "undefined") return [];
+// Keep the hunt playable in this tab when the browser blocks site storage.
+let sessionOnly = false;
+function readRaw() {
+  if (typeof window === "undefined" || sessionOnly) return null;
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    return window.localStorage.getItem(STORAGE_KEY);
+  } catch {
+    sessionOnly = true;
+    return null;
+  }
+}
+
+function parseFound(raw: string): string[] {
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return [...new Set(parsed.filter((id): id is string => typeof id === "string" && glyphProjects.has(id)))];
   } catch {
     return [];
   }
@@ -35,23 +46,22 @@ function getServerSnapshot(): string[] {
 let cachedSnapshot: string[] = EMPTY_SNAPSHOT;
 let cachedRaw: string | null | undefined;
 function getSnapshot(): string[] {
-  const raw =
-    typeof window === "undefined"
-      ? null
-      : window.localStorage.getItem(STORAGE_KEY);
+  const raw = readRaw();
+  if (sessionOnly) return cachedSnapshot;
   if (raw !== cachedRaw) {
     cachedRaw = raw;
-    cachedSnapshot = raw ? readFound() : EMPTY_SNAPSHOT;
+    cachedSnapshot = raw ? parseFound(raw) : EMPTY_SNAPSHOT;
   }
   return cachedSnapshot;
 }
 
 function persist(next: string[]) {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    if (!sessionOnly) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   } catch {
-    // storage unavailable — progress just won't persist this session
+    sessionOnly = true;
   }
+  if (sessionOnly) cachedSnapshot = next;
   listeners.forEach((l) => l());
 }
 
@@ -59,8 +69,8 @@ export function useKenzProgress() {
   const found = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   const markFound = useCallback((id: string) => {
-    const current = readFound();
-    if (current.includes(id)) return;
+    const current = getSnapshot();
+    if (!glyphProjects.has(id) || current.includes(id)) return;
     persist([...current, id]);
   }, []);
 

@@ -1,0 +1,42 @@
+@media screen and (prefers-reduced-motion: no-preference) {
+  .link {
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
+
+  .glow {
+    filter:
+      drop-shadow(0 0 3px rgb(255 211 168 / var(--charge)))
+      drop-shadow(0 0 10px rgb(255 143 67 / calc(var(--charge) * .8)));
+  }
+}
+
+/* Use the mast's flex alignment and keep the readout outside the glow. */
+.readout {
+  position: absolute;
+  top: calc(100% + 4px);
+  padding: 4px 8px;
+  background: #08090bef;
+  color: var(--gold);
+  font: 500 11px/1.4 var(--font-jetbrains-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+.readout span + span {
+  color: var(--accent-bright);
+}
+
+@media (pointer: coarse) {
+  .readout {
+    margin-inline-start: 48px;
+  }
+}
+
+@media print, (prefers-reduced-motion: reduce) {
+  .readout {
+    display: none;
+  }
+}

@@ -1,36 +1,38 @@
 "use client";
 
 import { useKenzProgress } from "@/lib/eggs/kenz";
+import { fireEgg } from "@/lib/eggs/eggBus";
 import { useSingleTakeMode, setSingleTake } from "@/lib/eggs/singleTake";
 
 export function Footer() {
   const { allFound } = useKenzProgress();
   const singleTake = useSingleTakeMode();
 
-  function onMarkClick() {
-    if (!allFound) return;
-    setSingleTake(!singleTake);
-  }
-
   return (
-    <footer className="border-t border-border py-8">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-6 text-xs text-muted-dim sm:flex-row sm:px-10">
-        <p>
-          © {new Date().getFullYear()} Abdelaziz Mseddi.
-          <button
-            type="button"
-            onClick={onMarkClick}
-            aria-hidden="true"
-            tabIndex={-1}
-            className="ml-2 inline-block h-[3px] w-[3px] rounded-full bg-current opacity-30 hover:opacity-30"
-          />
+    <footer className="site-footer border-t border-border py-5">
+      <div className="shell grid grid-cols-[1fr_auto] items-center text-xs text-muted-dim sm:grid-cols-[1fr_auto_1fr]">
+        <p className="grid w-fit grid-cols-[auto_44px] items-center">
+          <span className="col-start-1 row-start-1">© {new Date().getFullYear()} AbdelAziz Mseddi.</span>
+          {allFound && (
+            <button
+              type="button"
+              className="footer-take"
+              onClick={() => setSingleTake(!singleTake)}
+              aria-label="Single-take mode"
+              aria-pressed={singleTake}
+              aria-describedby="take-description"
+            >
+              <span>
+                Single-take mode · {singleTake ? "On" : "Off"}
+                <span id="take-description" className="block text-muted">One shot across project pages.</span>
+              </span>
+            </button>
+          )}
         </p>
-        {/* The same red the flyby craft's wings are painted in, so the
-            sign-off and the jet are literally the same colour. */}
-        <p
-          className="font-mono opacity-80 transition-opacity hover:opacity-100"
-          style={{ color: "#c2452f" }}
-        >
+        <button type="button" onClick={() => fireEgg("terminal-open")} className="min-h-11 font-mono hover:text-accent" aria-keyshortcuts="Control+k Meta+k">
+          <span aria-hidden="true">&gt;_ </span>Ctrl K<span className="sr-only"> · Open command terminal</span>
+        </button>
+        <p className="col-span-2 font-mono sm:col-span-1 sm:justify-self-end">
           {"// see you, space cowboy."}
         </p>
       </div>

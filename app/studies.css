@@ -1,0 +1,149 @@
+main.pt-24:has(.feature) {padding-top:108px}
+.feature {
+  --ink: #ffb788;
+  --rim: #794125;
+  --paper: #230f0b;
+  padding-bottom:80px;
+}
+.feature.qrail {--ink:#a9deff;--rim:#264b67;--paper:#081522}
+.breadcrumb,.turn-page,.credits dt {
+  font: 11px/1.45 var(--font-jetbrains-mono);
+  text-transform:uppercase;
+  letter-spacing:.075em;
+}
+.breadcrumb,.turn-page {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+}
+.breadcrumb {
+  padding-bottom:4px;
+  color:var(--muted);
+  border-bottom:1px solid var(--border);
+}
+.breadcrumb a {display:flex;align-items:center;min-height:44px}
+.feature .index-return {display:inline-flex;align-items:center;min-height:44px;color:var(--ink)}
+.feature .index-return:hover {color:var(--foreground)}
+.breadcrumb a:hover,.turn-page:hover,.feature .external:hover {color:var(--ink)}
+.spread,.case-notes {
+  display:grid;
+  grid-template-columns:minmax(0,34fr) minmax(0,59fr);
+  gap:7%;
+  align-items:start;
+  margin-block:clamp(44px,5vw,88px);
+}
+.spread {margin-top:clamp(30px,2.7vw,54px)}
+.feature-title {padding-top:12px}
+.feature-title .eyeline,.case-notes .eyeline {color:var(--ink);margin-bottom:24px}
+.feature h1 {
+  font-size:clamp(50px,6.3vw,105px);
+  line-height:.98;
+  letter-spacing:-.064em;
+  overflow-wrap:anywhere;
+  font-weight:510;
+  margin-left:-.05em;
+}
+.feature:not(.audito,.insativity,.qrail) h1 {font-size:clamp(35px,4.6vw,78px)}
+.question {
+  font-weight:450;
+  font-size:clamp(25px,2.65vw,48px);
+  line-height:1.1;
+  letter-spacing:-.045em;
+  text-wrap:balance;
+  margin:32px 0 16px;
+}
+.intro-text,.case-description,.credits dd {
+  color:#c0bfbe;
+  font-size:clamp(16px,1.25vw,21px);
+  line-height:1.65;
+  letter-spacing:-.01em;
+  max-width:55ch;
+}
+.feature .external {font-size:15px;margin-top:26px}
+.feature .external span {color:var(--ink)}
+.project-links {display:flex;align-items:center;flex-wrap:wrap;column-gap:clamp(18px,2vw,32px);margin-top:20px}
+.feature .project-links a {
+  display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:0;
+  font-size:clamp(14px,1.07vw,18px);
+}
+.jump-example {color:var(--ink)}
+.jump-example:is(:hover,:focus-visible) {color:var(--foreground)}
+.jump-example span {font-size:1.3em;line-height:1}
+.case-notes {
+  border-top:1px solid var(--border);
+  padding-top:clamp(52px,7vw,108px);
+}
+.case-notes h2 {
+  font-size:clamp(34px,3.65vw,68px);
+  letter-spacing:-.055em;
+  line-height:1.07;
+  text-wrap:balance;
+}
+.case-description p+p,.case-description ul {margin-top:22px}
+.case-description p:first-child {color:var(--foreground);font-size:1.18em;line-height:1.45}
+.case-description h2 {font-size:24px;letter-spacing:-.04em;color:var(--foreground);margin-top:32px}
+.case-description li {padding:12px 0;border-top:1px solid var(--border)}
+.credits {margin:54px 0;border-top:1px solid var(--border)}
+.credits div {display:grid;grid-template-columns:41% 59%;padding:18px 0;align-items:baseline;border-bottom:1px solid var(--border)}
+.credits dt,.turn-page > span {color:var(--muted)}
+.credits dd {font-size:16px;max-width:none}
+.turn-page strong {font:500 clamp(26px,3.6vw,60px)/1.14 var(--font-space-grotesk);text-align:right;letter-spacing:-.05em;text-transform:none}
+.feature.insativity {--ink:#8cdece}
+.case-art {align-self:center;width:100%;max-height:60svh;object-fit:contain}
+.feature .spread {align-items:center}
+.feature.insativity h1 {font-size:clamp(43px,5.7vw,96px)}
+.feature .case-notes {grid-template-columns:minmax(0,48fr) minmax(0,45fr);padding-top:clamp(45px,5vw,88px)}
+.feature .case-notes .case-description h2 {font-size:clamp(29px,2.9vw,54px);margin:0 0 24px;color:var(--foreground);line-height:1.12}
+.case-notes .case-description p.eyeline {font:11px/1.5 var(--font-jetbrains-mono);color:var(--ink);letter-spacing:.1em;margin-bottom:15px}
+.sheet{color:var(--ink);font-variant-numeric:tabular-nums}
+.sheet figcaption,.map-key,.legend {display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.sheet figcaption{border-bottom:1px solid var(--border);padding-bottom:18px}
+.sheet figcaption i{font-size:clamp(20px,1.9vw,34px);line-height:1.15;letter-spacing:-.04em;font-style:normal;color:var(--foreground)}
+.sheet figcaption span,.map-key,.legend {font:clamp(11px,.85vw,14px)/1.45 var(--font-jetbrains-mono)}
+.sheet figcaption span{text-align:right}
+.sheet svg{margin:25px auto 12px;fill:currentColor;width:100%;font:17px Geist,sans-serif}
+.sheet .rail-print{font-size:23px;margin-bottom:24px}
+.sheet table{width:100%;border-collapse:collapse;font-size:clamp(14px,1.06vw,18px);line-height:1.42;color:#dfdcd5}
+.sheet td,.sheet th{padding:12px 0;text-align:right;font-weight:400}
+.sheet th:first-child{text-align:left;text-transform:capitalize}
+.sheet thead{color:var(--ink);font-size:.92em}
+.sheet tbody tr,.map-key{border-top:1px solid var(--border)}
+.legend{margin-bottom:22px;justify-content:center;gap:3vw}
+.legend span+span,.map-key span+span{color:#ff996e}
+.map-key{padding-top:16px}
+@media(max-width:1150px){
+ .feature .spread{grid-template-columns:minmax(0,38fr) minmax(0,57fr);gap:5%}
+ .project-links {margin-top:14px}
+}
+@media(max-width:920px){
+ .feature .spread,.feature .case-notes{grid-template-columns:minmax(0,1fr);gap:32px}
+ .case-art{max-height:400px}
+ .feature .case-description{max-width:64ch}
+ .feature .case-description h2{max-width:23ch}
+ .credits div{grid-template-columns:28% 72%}
+ .sheet{max-width:660px;width:100%;margin-inline:auto}
+ .feature h1,.feature.insativity h1{font-size:clamp(49px,10vw,82px)}
+ .feature .question{margin-top:21px}
+}
+@media(max-width:600px){
+ main.pt-24:has(.feature){padding-top:84px}
+ .feature .breadcrumb,.feature .eyeline,.turn-page {font-size:10px;letter-spacing:.035em}
+ .case-art{max-height:35svh}
+ .feature .spread{margin-top:20px}
+ .feature .question{font-size:25px}
+ .feature .intro-text,.feature .external{font-size:15px}
+ .feature .external{margin-top:16px}
+ .feature .case-notes{gap:50px}
+ .credits div {grid-template-columns:1fr;gap:6px}
+ .turn-page strong{font-size:21px;overflow-wrap:anywhere}
+ .turn-page > span{flex-shrink:0}
+ .sheet .rail-print{font-size:24px}
+ .sheet .audit-print{font-size:20px}
+ .sheet table{font-size:13px}
+ .sheet figcaption span,.map-key,.legend{font-size:10px}
+}
+@media(max-width:350px){
+ .project-links{column-gap:14px}
+ .feature .project-links a{font-size:13px;gap:5px}
+}

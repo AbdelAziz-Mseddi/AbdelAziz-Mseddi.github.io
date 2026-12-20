@@ -3,7 +3,7 @@
 import { useIsClient } from "@/lib/useReducedMotion";
 import { getMoonPhase, isRamadan } from "@/lib/eggs/moon";
 
-const SIZE = 18;
+const SIZE = 16;
 const R = SIZE / 2;
 
 function moonPath(fraction: number): string {
@@ -34,38 +34,12 @@ export function Moon() {
   const darkColor = warm ? "#2a1c10" : "#12141c";
 
   return (
-    <div
-      className="pointer-events-none fixed left-4 top-20 z-30 flex items-center gap-2 opacity-90"
-      title={name}
-      aria-hidden="true"
-    >
-      <div className="relative">
-        {/* Soft halo behind the disc — sized off the lit fraction so a thin
-            crescent glows faintly and a full moon glows hard. */}
-        <div
-          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full"
-          style={{
-            width: SIZE * 3.4,
-            height: SIZE * 3.4,
-            background: `radial-gradient(circle, ${litColor}40 0%, ${litColor}18 38%, transparent 70%)`,
-            opacity: 0.35 + illumination * 0.65,
-          }}
-        />
-        <svg
-          width={SIZE}
-          height={SIZE}
-          viewBox={`${-R} ${-R} ${SIZE} ${SIZE}`}
-          className="relative"
-          style={{
-            filter: `drop-shadow(0 0 ${3 + illumination * 5}px ${litColor}cc) drop-shadow(0 0 ${
-              8 + illumination * 12
-            }px ${litColor}66)`,
-          }}
-        >
-          <circle cx="0" cy="0" r={R} fill={darkColor} />
-          <path d={moonPath(fraction)} fill={litColor} />
-        </svg>
-      </div>
-    </div>
+    <svg width={SIZE} height={SIZE} viewBox={`${-R} ${-R} ${SIZE} ${SIZE}`}
+      role="img" aria-label={name}
+      style={{filter: `drop-shadow(0 0 ${3+illumination*5}px ${litColor}77)`}}>
+      <title>{name}</title>
+      <circle r={R} fill={darkColor} stroke={litColor} strokeOpacity=".42" />
+      <path d={moonPath(fraction)} fill={litColor}/>
+    </svg>
   );
 }

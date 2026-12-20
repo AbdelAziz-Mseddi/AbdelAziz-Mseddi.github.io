@@ -1,30 +1,39 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useKenzProgress } from "@/lib/eggs/kenz";
+import { KenzConstellation } from "./KenzConstellation";
+import styles from "./KenzConstellation.module.css";
 
-/**
- * Minimal stand-in for the `kenz` terminal command (terminal — egg #5 —
- * isn't built yet). Shows progress as dots, nothing else. Silent at 0
- * found so it doesn't hint that anything exists.
- */
 export function KenzIndicator() {
+  const path = usePathname();
   const { foundCount, total, allFound } = useKenzProgress();
+  if (path === "/kenz" || path === "/kenz/") return null;
 
-  if (foundCount === 0) return null;
+  const progress = `${foundCount}/${total}`;
+  const label = allFound ? `Kenz unlocked · ${progress}` : `Kenz · ${progress} glyphs found`;
+  const badge = (
+    <>
+      <KenzConstellation count={foundCount} miniature />
+      {progress}
+    </>
+  );
 
   return (
-    <div
-      className="fixed bottom-4 right-4 z-40 flex items-center gap-1.5 rounded-full border border-border-strong bg-background/80 px-3 py-1.5 backdrop-blur-sm"
-      title={allFound ? "kenz: all found" : `kenz: ${foundCount}/${total}`}
-    >
-      {Array.from({ length: total }, (_, i) => (
-        <span
-          key={i}
-          className={`h-1.5 w-1.5 rounded-full ${
-            i < foundCount ? "bg-accent-warm" : "bg-border-strong"
-          }`}
-        />
-      ))}
-    </div>
+    <>
+      <span className="sr-only" role="status">{foundCount > 0 && label}</span>
+      {allFound ? (
+        <Link href="/kenz/" className={`kenz-indicator ${styles.badge}`}
+          aria-label={`Open Kenz · ${progress} glyphs found`} title={label}>
+          {badge}
+          <span><span className={styles.name}>Kenz </span>unlocked ↗</span>
+        </Link>
+      ) : foundCount > 0 && (
+        <div className={`kenz-indicator ${styles.badge}`} aria-hidden="true" title={label}>
+          {badge}
+        </div>
+      )}
+    </>
   );
 }

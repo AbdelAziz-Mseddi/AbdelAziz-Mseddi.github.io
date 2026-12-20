@@ -1,49 +1,64 @@
-import { Reveal } from "@/components/Reveal";
-import { ProjectRow } from "@/components/ProjectRow";
-import { LANE_COLOR, getAllProjects, getLanes } from "@/lib/content";
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { SectionLink } from "./SectionLink";
+import { ProjectPrint } from "./Figures";
+import { getProject } from "@/lib/content";
+import { useProjectTake } from "@/lib/eggs/navigateWithTransition";
+import { ProjectIndex } from "./ProjectIndex";
+import { useProjectFilter } from "./ProjectFilter";
+
+const selection = [
+  {
+    id:"audito", label:"TuniHack 12.0 · Winner", caption:"Audit evidence",
+    text:"We built a tool that helps Tunisian developers find and fix issues before a security audit.",
+  },
+  {
+    id:"qrail", label:"Vectors in Orbit · Top 11 of 85", caption:"Station network",
+    text:"Our simulator lets dispatchers compare three ways to handle a disruption across 50 stations.",
+  },
+  {
+    id:"insativity", label:"INSAT · Campus events", caption:"Club calendar",
+    text:"I built a dashboard for INSAT clubs to plan events, record turnout and collect student feedback.",
+  },
+];
 
 export function Projects() {
-  const projects = getAllProjects();
-  // Only legend the lanes something actually uses, so the key can never
-  // list a discipline that appears nowhere in the index.
-  const used = new Set(projects.flatMap((p) => p.lanes));
-  const lanes = getLanes().filter((l) => used.has(l.id));
-
+  const [current,choose] = useState(0);
+  const take = useProjectTake("work");
+  const { setStudyFromIndex } = useProjectFilter();
   return (
-    <section id="work" className="py-16">
-      <div className="mx-auto max-w-6xl px-6 sm:px-10">
-        <Reveal>
-          <p className="mx-auto max-w-xl text-center text-muted">
-            Client work, hackathon builds, and side projects.
-          </p>
-        </Reveal>
-
-        <Reveal delay={80}>
-          <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5">
-            {lanes.map((lane) => (
-              <li
-                key={lane.id}
-                className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-dim"
-              >
-                <span
-                  aria-hidden="true"
-                  className="block h-[3px] w-[22px] rounded-sm"
-                  style={{ background: LANE_COLOR[lane.id] }}
-                />
-                {lane.label}
-              </li>
-            ))}
-          </ul>
-        </Reveal>
-
-        <div className="mt-12 border-t border-border">
-          {projects.map((project, i) => (
-            <Reveal key={project.id} delay={Math.min(i, 4) * 60}>
-              <ProjectRow project={project} />
-            </Reveal>
-          ))}
-        </div>
+    <section id="work" className="shell chapter exhibition" aria-labelledby="work-title">
+      <div className="work-line">
+        <p className="eyeline">01 / Projects</p>
+        <SectionLink href="#directory">Project index <span aria-hidden="true">↓</span></SectionLink>
       </div>
+      <h2 id="work-title">Selected work<span>.</span></h2>
+      <div className="exhibits">
+        {selection.map(({id,label,text,caption},i)=>{
+          const shot = take(id);
+          return (
+            <Link key={id} {...shot.link} className={"case-link "+id}
+              onNavigate={event => {
+                setStudyFromIndex(false);
+                shot.link.onNavigate?.(event);
+              }}
+              data-current={current===i} onMouseEnter={()=>choose(i)} onFocus={()=>choose(i)}>
+              <div className="case-lead">
+                <div className="case-tag" style={shot.label}>{label}</div>
+                <h3 style={shot.title}>{getProject(id)?.title} <span aria-hidden="true">↗</span></h3>
+                <p>{text}</p>
+              </div>
+              <div className="print" aria-hidden="true">
+                <ProjectPrint id={id}/>
+                <div className="print-key"><b>Fig. 0{i+1}</b> <span/>{caption}</div>
+              </div>
+            </Link>
+          );
+        })}
+      </div>
+      <ProjectIndex featured={selection.map(item => item.id)} />
     </section>
   );
 }

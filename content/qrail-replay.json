@@ -1,0 +1,33 @@
+{
+  "station": "North Terminal",
+  "daytype": "weekend",
+  "trains": [
+    {
+      "id": "EXP_015",
+      "origin": "Central Station",
+      "start": "08:12",
+      "arrival": "08:38",
+      "departure": "08:40",
+      "next": "South Junction",
+      "end": "09:04"
+    },
+    {
+      "id": "LOCAL_025",
+      "origin": "Forest Station",
+      "start": "08:30",
+      "arrival": "08:58",
+      "departure": "09:00",
+      "next": "Cross Station",
+      "end": "09:32"
+    },
+    {
+      "id": "HALT_012",
+      "origin": "River Station",
+      "start": "08:39",
+      "arrival": "09:05",
+      "departure": "09:07",
+      "next": "Forest Station",
+      "end": "09:34"
+    }
+  ]
+}
