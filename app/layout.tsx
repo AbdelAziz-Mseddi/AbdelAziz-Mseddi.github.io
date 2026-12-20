@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "./observatory.css";
 import "./studies.css";
+import "./edition.css";
 import "./journey.css";
 import "./transit.css";
 import { KenzIndicator } from "@/components/eggs/KenzIndicator";

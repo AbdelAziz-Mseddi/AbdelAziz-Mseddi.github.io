@@ -67,3 +67,51 @@
 @media(prefers-reduced-motion:reduce){
  .print,.print img,.case-lead h3 span{transition:none}
 }
+
+/* Closing field, with one reticle drawn around the central cluster. */
+.closing{position:relative;overflow:hidden;isolation:isolate}
+.rosette-field{position:absolute;width:min(94vw,2000px);left:70%;top:46%;translate:-50% -50%;z-index:-2;mask-image:radial-gradient(ellipse 46% 52%,#000 49%,#000b 71%,transparent)}
+.rosette-field img{display:block;width:100%;height:auto}
+.rosette-field svg,.closing:before{position:absolute;inset:0;width:100%;height:100%}
+.closing:before{content:"";z-index:-1;background:linear-gradient(90deg,#08090b 4%,#08090bcb 28%,transparent 57%),linear-gradient(#08090b,transparent 20%,transparent 72%,#08090b)}
+.stellar-contact{position:relative;min-height:clamp(590px,51.3vw,1130px);display:flex;flex-direction:column;justify-content:center}
+.stellar-contact>div:first-child{margin-block:auto;padding-block:5vw 3vw}
+.stellar-contact h2{font-size:clamp(83px,9.8vw,186px);font-weight:500;letter-spacing:-.071em;line-height:.91;margin:0 0 clamp(27px,3vw,52px) -.05em}
+.email{font-size:clamp(19px,1.9vw,35px);letter-spacing:-.025em;display:inline-flex;align-items:center;gap:.6em;padding-bottom:10px;border-bottom:1px solid #ffc1a083}
+.stellar-contact .outbound{margin-top:24px}
+.stellar-contact .outbound a:last-child{margin-left:0}
+.stellar-contact a:hover{color:var(--gold)}
+.endline{display:flex;align-items:end;justify-content:space-between;padding-block:20px 36px;gap:15px}
+.endline>a:first-child{color:#d4d3cf;font-size:14px}
+.endline>a:first-child:hover{color:var(--gold)}
+.object-credit{text-align:right}
+.object-credit strong{font-weight:480;font-size:clamp(20px,1.64vw,29px);letter-spacing:-.035em}
+.object-credit span{font-size:.8em}
+.object-credit small{display:block;margin-top:6px;color:#c4c3c0}
+.rosette-sky,.rosette-sky canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.rosette-sky{opacity:0;transition:opacity .65s}
+.closing[data-live] .rosette-sky{opacity:1}
+.rosette-controls{display:flex;align-items:center;gap:clamp(8px,1.25vw,26px)}
+.sky-play{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid #ffc39d70;color:#ffcd9d;background:#100e1059}
+.sky-play:hover,.sky-play:focus-visible{color:#171009;background:#ffca98}
+@media(max-width:410px){.endline{gap:6px}.rosette-controls{gap:7px}.sky-play{height:40px;width:40px}}
+@media(max-width:365px){.endline>a:first-child span{display:none}.endline>a:first-child::first-letter{text-transform:uppercase}}
+@media(prefers-reduced-motion:reduce){.rosette-sky{transition:none}}
+@media(max-width:930px){
+ .stellar-contact{min-height:max(540px,70vw)}
+ .rosette-field{width:110vw;left:73%}
+}
+@media(max-width:740px){
+ .stellar-contact{min-height:min(100svh - 135px,119vw + 390px)}
+ .stellar-contact>div:first-child{padding:min(92vw,482px) 0 10px;margin:0 0 auto}
+ .stellar-contact h2{font-size:clamp(48px,13vw,88px);margin-bottom:22px}
+ .stellar-contact h2 br{display:none}
+ .stellar-contact .eyeline{margin-bottom:14px}
+ .email{font-size:clamp(17px,4.85vw,27px)}
+ .rosette-field{width:min(188vw,1000px);left:50%;top:min(48vw,251px)}
+ .closing:before{background:linear-gradient(#08090b,transparent 16%,transparent min(69vw,373px),#08090b min(100vw,532px))}
+ .endline{padding-block:36px 27px;align-items:center}
+ .endline>a:first-child{font-size:13px}
+ .object-credit strong{font-size:18px}
+ .object-credit small{font-size:9px;letter-spacing:.02em}
+}

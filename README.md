@@ -1,36 +1,89 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AbdelAziz Mseddi · Observatory, Zizou edition
 
-## Getting Started
+This portfolio uses Next.js to build a static site. It includes the project
+case studies, the course archive and the assets for the interactive illustrations.
 
-First, run the development server:
+## Run the preview
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+From a fresh checkout with Node.js 22, install the locked dependencies,
+build the site and serve the export on the loopback interface.
+
+```sh
+npm ci
+npm run build
+python3 -m http.server 4178 --bind 127.0.0.1 --directory out
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [the engraving](http://127.0.0.1:4178/#about) or [the moving Rosette](http://127.0.0.1:4178/#contact). Use Ctrl+C to stop the server.
+The site uses root-relative URLs and needs HTTP. Rebuild after editing
+the source to refresh the static preview. The existing GitHub Pages
+workflow deploys from `main` on pushes and scheduled runs. Local builds
+and commits do not publish anything.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Walkthrough
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Open **Lens study**, select **Follow one flare** and drag the orbit to 180°.
+  With the flare paused, change elevation from 6° to 82°. Compare 5.196
+  and 5.197 in **Trace a ray**.
+- Hover or focus a selected project to see its illustration. Open it for a case study. On phones the three illustrations are shown alongside their titles.
+- The portrait uses curved hatching and a hand-traced silhouette. The Zizou lettering is an original illustration. Hover
+  to reveal a small area, or press it to switch to the photograph.
+  Each of the four engineering notes gives a different example.
+- The book covers link to the two original year folders. The filmstrip
+  changes the photograph and song. Use the arrows, swipe the picture or
+  choose a thumbnail. Press the photograph to enlarge it.
+- Search the course archive for a subject such as **réseaux**, **Python**
+  or **operating systems**. The 43 semester entries come from local
+  coursework. The links go to the two existing shared year folders.
+  The index does not guarantee that any particular document is shared.
+- The project index still includes all 13 projects. The C clients and dRose are in the index.
+- Try Ctrl+K and type `help` to see the terminal commands.
 
-## Learn More
+## Evidence and limits
 
-To learn more about Next.js, take a look at the following resources:
+- **Audito** shows the results from [the team's evaluation](https://github.com/KallelMohamedAmine/Audito/blob/HEAD/benchmark/results/2026-11-28T120552137462Z_unseen_all-modes/tables.md) of fourteen synthetic repositories. The illustration uses one glass layer per repository. The red layer is number seven, the hardened example that triggered an extra alert. Only the case study matrix and table present the measured results.
+- **QRail** keeps all 50 stations and 70 connections from the [network fixture](https://github.com/nourchachia/QRail/tree/37ad42a815ce1c7baf0d23a37b6cda1084128914/data/network). The terrain is an illustration. The highlighted edges meet at Forest Station.
+- **INSATivity** covers [club permissions in the PHP implementation](https://github.com/AbdelAziz-Mseddi/Web-Dev-Project/commit/49c4b27a41b24b4c03f1702e808596abe6ab341b) and [the Symfony rewrite](https://github.com/AbdelAziz-Mseddi/INSATivity-Symfony). The project year follows the February to May 2026 commit history. The courtyard is imagined.
+- The [Rosette Nebula photograph by Alexpz23](https://commons.wikimedia.org/wiki/File:Rosette-nebula-true-colour.png) is [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The motion is an artistic interpretation. A worker estimates four optical layers from the photograph, then draws the layers on moving meshes in WebGL 2 or uses a 2D fallback. Move the pointer over the nebula to shift the viewing angle. The button beside the credit pauses and resumes motion. Reduced motion starts with the static photograph. Both the Rosette and portrait fall back to the original photographs if the required canvas features are unavailable.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The first-person descriptions are proposed copy. Review employer examples
+and sharing permissions before public use. Check that the local piano
+recording, fonts and public course links are still cleared for distribution.
+The private biography stays outside this folder. The website includes the complete, unmodified indoor photograph. The crop in `components/Portrait.tsx` controls how it appears in the circular frame, hover window and engraving.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Rebuild
 
-## Deploy on Vercel
+The build uses Next.js 16.3.1 and the supplied lockfile. Run `npm ci`,
+then `npm run build` to regenerate `out`. For local development use
+`npm run dev -- --hostname 127.0.0.1`. There are no new dependencies
+or required service credentials. Start in `app/page.tsx` and
+`app/transit.css`, `components/Projects.tsx` and `components/Contact.tsx`. The cover images are included. To regenerate them run `node tools/exhibits.cjs` after installing dependencies.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Lens study
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The five WebPs were generated locally. Light bending and
+asymmetric illumination were studied against [NASA Goddard’s visualization](https://science.nasa.gov/svs/black-hole-accretion-disk-visualization/).
+In units G = c = M = 1, a null ray obeys u'' = 3u² − u, u = 1/r.
+The renderer precomputes inverse radius by impact parameter and angle.
+It samples crossings of a thin disk, with procedural filaments, approximate
+brightness falloff and a deliberately emphasized ring. The bloom, emission,
+color, motion and Doppler weighting are illustrative.
+The interactive SVG uses finer steps and the same equation. Motion follows
+[the reduced-motion preference](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion).
+
+The live layer in `public/accretion.js` computes disk intersections once
+per view. A worker moves filaments at different rates for each radius
+and recombines them over the still. The blue tracer uses the same
+projection. The worker pauses when the disk leaves the viewport or the
+tab is hidden. Without OffscreenCanvas, the five static views and the
+SVG ray tracer remain available. No remote rendering service is used.
+
+To regenerate the stills on Linux with g++ and ImageMagick, run these
+commands before rebuilding the web export.
+
+```sh
+g++ -O3 -ffast-math -fopenmp -std=c++17 tools/orbit.cpp -o orbit-render
+for angle in 6 15 29 52 82; do
+  ./orbit-render 2560 "$angle" | convert ppm:- -quality 91 "public/orbit-$angle.webp"
+done
+```
