@@ -30,6 +30,10 @@
 .index-count { margin-top: 10px; color: var(--muted); font: 12px/1.4 var(--font-jetbrains-mono) }
 .directory .filters { padding: 0; gap: 0 clamp(18px,2.1vw,40px) }
 .directory .filters button { min-height: 44px; font-size: 15px }
+.directory .filters button:first-child { position: relative }
+.directory .filters button:first-child::before {
+  content: ""; position: absolute; inset-block: 0; left: 50%; width: 44px; transform: translateX(-50%);
+}
 .directory .filters button:hover { color: var(--gold) }
 .index-rows {
   display: grid;

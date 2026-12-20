@@ -10,15 +10,15 @@ import { ProjectIndex } from "./ProjectIndex";
 const selection = [
   {
     id:"audito", label:"TuniHack 12.0 · Winner", caption:"Blind evaluation",
-    text:"I built a blind test for our audit tool. All four modes found 31 issues and raised the same false alarm.",
+    text:"In my blind test, 96 model calls found nothing our audit rules had missed.",
   },
   {
     id:"qrail", label:"Vectors in Orbit · Top 11 of 85", caption:"Station network",
-    text:"I trained models to predict how a delay at one station spreads through a rail network.",
+    text:"I trained models to predict how one late train affects the next departures.",
   },
   {
     id:"insativity", label:"INSAT · Campus events", caption:"Club calendar",
-    text:"I built the permissions that let student clubs share a calendar while managing their own events.",
+    text:"I built the server checks that let clubs share a calendar and edit only their own events.",
   },
 ];
 

@@ -12,11 +12,11 @@ export function ArtViewer({ children, ...art }: Artwork & { children: ReactNode 
   const [open, setOpen] = useState(false);
   return (
     <div className="project-plate">
-      <button type="button" className="plate-open" aria-label={`Enlarge ${art.title} illustration`}
-        title="Explore in 3D" aria-haspopup="dialog"
+      <button type="button" className="plate-open" aria-label={`Explore in 3D — ${art.title}`}
+        aria-haspopup="dialog"
         onClick={() => { setOpen(true); dialog.current?.showModal(); }}>
         {children}
-        <span className="plate-plus" aria-hidden="true">+</span>
+        <span className="plate-action">Explore in 3D <span className="plate-plus" aria-hidden="true">+</span></span>
       </button>
       <dialog className="plate-view" ref={dialog} closedby="any" aria-label={`${art.title} illustration`}
         onClose={event => { if (!event.currentTarget.open) setOpen(false); }}>

@@ -3,6 +3,24 @@
   .terminal-hint {display:grid;place-items:center;width:38px;height:44px;color:#d3d2d0;margin-right:-14px}
   .terminal-hint:hover {color:var(--gold)}
 }
+@media (max-width:740px) {
+  .mast .mast-actions {gap:clamp(8px,10vw - 25px,16px)}
+  .mast .volume {gap:5px}
+  .mast .volume .sound-state {display:block;min-width:1.55em;text-align:left;text-transform:capitalize}
+  .mast .sound-state span {display:none}
+}
+
+.horizon .copy strong,.horizon .copy p span {white-space:nowrap}
+.horizon .copy p {max-width:21.6em;text-wrap:balance;color:#c7c6c3}
+@media (min-width:741px) and (max-width:1050px) and (min-height:601px) {
+  .horizon .copy p {max-width:min(39vw,21.6em);font-size:clamp(16px,1.88vw,18px)}
+}
+@media (min-width:741px) and (min-height:601px) and (max-height:810px) {
+  .horizon {min-height:100svh}
+  .horizon .introduction {padding-block:96px 80px}
+  .horizon .console {bottom:18px}
+  body:has(.kenz-indicator,.take-hud) .horizon .console {bottom:34px}
+}
 
 /* Engrave the invitation on the existing dial. Sizes are in its 600-unit viewBox. */
 .horizon .gravity {container-type:inline-size}
@@ -21,9 +39,11 @@
 @container (width < 640px) {.horizon .lens-invitation {font-size:15px}}
 @container (width < 480px) {.horizon .lens-invitation {font-size:19px}}
 @container (width < 350px) {.horizon .lens-invitation {font-size:25px}}
+@container (width < 250px) {.horizon .lens-invitation {font-size:30px;letter-spacing:.07em}}
 .horizon .gravity:is(:hover,:focus-visible) .graduations {opacity:.8}
 .horizon .gravity:is(:hover,:focus-visible) .lens-invitation {fill:white}
-.horizon .flow-tools .flow-switch {width:auto}
+.horizon .flow-tools .flow-switch {width:auto;font-size:12px;white-space:nowrap}
+.horizon .flow-tools .flow-switch:not(:hover) {color:#dfdcd7}
 .horizon .flow-tools .flow-switch span {display:inline}
 
 .horizon .ray-grip {touch-action:none;cursor:ns-resize}
@@ -37,20 +57,80 @@
 .horizon .lens-playback button {min-width:42px;justify-content:center}
 .horizon .lens-playback .flow-switch {width:74px;justify-content:start}
 .horizon .preview-disk .accretion {transition:none}
-@media (min-width:741px) and (max-width:1050px) {
-  .horizon .copy p {max-width:min(36vw,18.7em);text-wrap:balance}
-  .horizon .copy strong {white-space:nowrap}
-}
 @media (max-width:740px) {
-  .horizon .focus-ring {height:112%;max-width:none}
   .horizon .optics {padding:18px}
   .horizon .optics label {margin-top:8px}
   .horizon .optics .aside {margin-top:14px}
   .horizon .optics .track {margin-top:12px}
   .horizon .lens-playback {height:42px}
 }
-@media (max-width:740px) and (max-height:740px) {
-  .horizon .lens-invitation {font-size:28px;letter-spacing:.08em}
+
+/* Reserve the controls and copy first. Only the disk takes up spare height. */
+@media (max-width:740px) and (min-height:601px), (max-width:539px) {
+  .horizon {padding-block:clamp(68px,10svh,80px) clamp(62px,9svh,75px)}
+  .horizon .gravity {
+    container-type:size;
+    flex:1 0 0px;
+    width:min(98vw,63svh);
+    height:auto;
+    aspect-ratio:auto;
+    min-height:132px;
+    max-height:min(76vw,46svh);
+    margin-bottom:min(6vw,3svh)
+  }
+  .horizon .gravity .approach {width:min(189%,244cqh)}
+  .horizon .focus-ring {height:112%;max-width:none}
+  .horizon .copy .technical {font-size:clamp(9.5px,2.85vw,11px)}
+  .horizon .copy h1 {font-size:min(15.8vw,8.75svh,96px);margin-block:min(2svh,17px) min(2.5svh,21px)}
+  .horizon .copy p {font-size:clamp(16px,4.2vw,17px);line-height:1.5}
+  .horizon .actions {margin-top:min(2.75svh,23px)}
+  body:has(.kenz-indicator,.take-hud) .horizon {padding-bottom:82px}
+  body:has(.kenz-indicator,.take-hud) .console {bottom:30px}
+  @container (height < 270px) {
+    .horizon .lens-invitation {font-size:26px;letter-spacing:.08em}
+  }
+  @container (height < 205px) {
+    .horizon .lens-invitation {font-size:32px;letter-spacing:.06em}
+  }
+}
+@media (max-width:539px) and (max-height:555px) {
+  .horizon {padding-block:82px 24px}
+  .horizon .console {position:static;order:-2}
+  .horizon .gravity {min-height:158px}
+  .horizon .copy h1 {font-size:clamp(44px,10svh,56px)}
+}
+
+/* In landscape the playback row sits under the disk, independent of text wrapping. */
+@media (min-width:540px) and (max-height:600px) {
+  .mast {height:68px}
+  .horizon {
+    --playback-top:calc(100svh - 54px);
+    min-height:100svh;
+    flex-direction:row;
+    align-items:center;
+    padding:0
+  }
+  body:has(.kenz-indicator,.take-hud) .horizon {--playback-top:calc(100svh - 80px)}
+  .horizon .introduction {padding-block:68px 12px}
+  .horizon .copy {width:54%}
+  .horizon .copy .technical {font-size:clamp(9px,1.65vw,11px);gap:8px;letter-spacing:.05em}
+  .horizon .copy h1 {font-size:min(9vw,12.5svh);margin-block:3svh}
+  .horizon .copy p {font-size:16px;line-height:1.4}
+  .horizon .actions {margin-top:4svh;gap:20px;font-size:14px}
+  .horizon .solid {padding:12px 18px;gap:12px}
+  .horizon .gravity {
+    position:absolute;
+    left:74%;
+    top:calc((68px + var(--playback-top)) / 2);
+    transform:translate(-50%,-50%);
+    width:min(40vw,var(--playback-top) - 68px);
+    height:auto;
+    margin:0
+  }
+  .horizon .gravity .approach {width:205%}
+  .horizon .focus-ring {height:auto;width:98%}
+  .horizon .console {inset:var(--playback-top) var(--gutter) auto 55%;width:auto}
+  .horizon .clock {font-size:clamp(9px,1.5vw,11px);gap:clamp(4px,.85vw,9px);letter-spacing:.05em}
 }
 @media (prefers-reduced-motion:no-preference) {
   .horizon .graduations {transition:opacity .4s}
@@ -61,6 +141,4 @@ a.kenz-indicator:is(:focus-visible,:hover) { border-color:var(--gold) }
 @media(max-width:740px) {
   .kenz-indicator,.take-hud { bottom:6px }
   .take-hud { left:8px; gap:5px; letter-spacing:.06em; font-size:9px; padding:3px 6px }
-  body:has(.kenz-indicator,.take-hud) .horizon { padding-bottom:82px }
-  body:has(.kenz-indicator,.take-hud) .console { bottom:30px }
 }

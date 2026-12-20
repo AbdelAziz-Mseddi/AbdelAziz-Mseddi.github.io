@@ -137,10 +137,13 @@ export function Hero() {
                 </g>
               </svg>
             </button>
-            AI Engineer <span className="slash">/</span> Software Engineering Student
+            <span>Part-time AI engineer at <strong>Rém Data &amp; AI</strong></span>
           </div>
           <h1 id="name">Abdel<span className="cap">A</span>ziz<br />Mseddi<span>.</span></h1>
-          <p>I’m a part-time AI engineer at <strong>Rém Data &amp; AI</strong>.<br className="role-break"/> I study software engineering at <strong>INSAT</strong> in Tunis.</p>
+          <p>
+            I study software engineering at <strong>INSAT</strong> in Tunis.{" "}
+            I like finding out when <span>a few rules</span> can match a model.
+          </p>
           <div className="actions">
             <a className="solid" href="#work">Selected work <span aria-hidden="true">↓</span></a>
             <a className="external" href="https://github.com/AbdelAziz-Mseddi" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>

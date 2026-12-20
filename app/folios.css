@@ -15,15 +15,6 @@
 .feature.folio h1 { font-size:clamp(48px,4.9vw,86px); line-height:1; text-wrap:balance }
 .folio .question { font-size:clamp(23px,2.15vw,40px); line-height:1.16; margin:28px 0 15px }
 .folio .intro-text { text-wrap:pretty; max-width:47ch }
-.folio .project-links { display:flex; align-items:center; flex-wrap:wrap }
-.jump-example, .folio .feature-title .external {
-  display:inline-flex; align-items:center; gap:8px;
-  font-size:clamp(14px,1.07vw,18px); min-height:44px;
-  margin-top:20px;
-}
-.jump-example { color:var(--ink); margin-right:clamp(18px,2vw,32px) }
-.jump-example:hover { color:var(--foreground) }
-.jump-example span { font-size:1.3em }
 .folio .turn-page { justify-content:start; gap:20px }
 .folio .turn-page strong { margin-left:auto }
 .folio .turn-page > span { flex-shrink:0 }
@@ -32,16 +23,25 @@
 
 /* Both the plate and the tracing use the full 5:4 drawing coordinates. */
 .plate-open {
-  display:block; position:relative; width:100%; max-width:84svh; margin:auto;
-  cursor:zoom-in; aspect-ratio:5/4; isolation:isolate;
+  display:grid; grid-template-columns:minmax(0,1fr); width:100%; max-width:84svh; margin:auto;
+  cursor:zoom-in; isolation:isolate;
 }
-.plate-open > img, .plate-open > svg { position:absolute; inset:0; width:100%; height:100% }
+.plate-open > img, .plate-open > svg, .plate-open > .case-art {
+  grid-area:1/1; width:100%; height:auto; aspect-ratio:5/4;
+}
 .plate-open > svg { fill:none; stroke:#fff6cc; stroke-width:3; stroke-linecap:round; opacity:0; pointer-events:none }
-.plate-plus {
-  position:absolute; bottom:2%; right:1%; width:38px; height:38px;
-  display:grid; place-items:center; font:300 24px/1 var(--font-space-grotesk);
-  color:var(--ink); border:1px solid var(--border-strong); border-radius:50%;
+.plate-action {
+  grid-area:1/1; place-self:end; z-index:1; margin:0 1% 1% 0;
+  display:flex; align-items:center; gap:10px; padding-left:18px;
+  font:500 clamp(13px,1vw,16px)/1.3 var(--font-space-grotesk); letter-spacing:-.01em;
+  color:var(--ink); text-shadow:0 1px 4px var(--background);
+  background:radial-gradient(ellipse closest-side,var(--background) 45%,transparent);
 }
+.plate-plus {
+  width:38px; height:38px; display:grid; place-items:center; font:300 24px/1 var(--font-space-grotesk);
+  text-shadow:none; background:var(--background); border:1px solid color-mix(in srgb,var(--ink) 50%,transparent); border-radius:50%;
+}
+.plate-open:is(:hover,:focus-visible) .plate-action { color:var(--foreground) }
 .plate-open:is(:hover,:focus-visible) .plate-plus { background:var(--ink); color:var(--background) }
 .feature:not(.folio) .plate-open { max-width:75svh }
 @media(max-width:920px) { .feature:not(.folio) .plate-open { max-width:500px } }
@@ -200,7 +200,7 @@
 @media(max-width:1150px) {
   .folio .intro-text { font-size:16px }
   .folio .question { margin-top:22px }
-  .jump-example,.folio .feature-title .external { margin-top:14px }
+  .plate-action { grid-row:2; margin-block:-12px 0 }
 }
 @media(max-width:920px) {
   .folio .spread { grid-template-columns:minmax(0,1fr); gap:0 }

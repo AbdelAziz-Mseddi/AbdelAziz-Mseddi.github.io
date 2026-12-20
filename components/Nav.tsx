@@ -84,9 +84,9 @@ export function Nav() {
       </nav>
       <div className="mast-actions">
         <TerminalHint />
-        <button type="button" data-score-toggle aria-pressed={playing} aria-label={playing ? "Pause soundtrack" : "Play soundtrack"} title={score.title + " · Observatory soundtrack"} className="volume" onClick={() => playing ? pauseMain() : playMain()}>
+        <button type="button" data-score-toggle aria-pressed={playing} aria-label={playing ? "Sound on, pause Last Light" : "Sound off, play Last Light"} title={score.title + " · Observatory soundtrack"} className="volume" onClick={() => playing ? pauseMain() : playMain()}>
           <span className="wave" aria-hidden="true">{[5, 11, 17, 8, 13, 6].map(height => <i key={height} style={{height, animationDelay: -height * .13 + "s"}} />)}</span>
-          <span>Sound {playing ? "on" : "off"}</span>
+          <span className="sound-state"><span>Sound </span>{playing ? "on" : "off"}</span>
         </button>
         <SectionLink href="/#contact" className="outline" aria-current={current==="contact"?"location":undefined} onClick={() => setOpen(false)}>Get in touch <span aria-hidden="true">↗</span></SectionLink>
         <button className="menu" type="button" ref={toggle} aria-expanded={open} aria-controls="contents" onClick={() => setOpen(!open)}>{open ? "Close" : "Menu"}</button>

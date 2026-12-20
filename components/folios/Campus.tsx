@@ -4,8 +4,20 @@ const waveform = [3, 7, 4, 13, 22, 10, 32, 25, 8, 12, 4, 3, 7, 16, 8, 5, 3, 10, 
 
 function VoiceCheck() {
   const [voice, setVoice] = useState(false);
-  const raw = 90;
+  const [raw, setRaw] = useState(90);
   const score = voice ? raw : Math.min(raw, 55);
+  const verdict = score < 30 ? "Verified" : score <= 70 ? "Suspicious" : "Fake";
+
+  let explanation;
+  if (voice) {
+    explanation = `With a voice result, the score stays at ${score}%.`;
+  } else if (verdict === "Verified") {
+    explanation = `The transcript scored ${score}%. Neither voice detector responded.`;
+  } else if (score < raw) {
+    explanation = `Without a voice result, ${raw}% drops to ${score}%.`;
+  } else {
+    explanation = `The score stays at ${score}% because it already falls within the 55% cap.`;
+  }
 
   return (
     <figure className="experiment">
@@ -38,13 +50,16 @@ function VoiceCheck() {
           </g>
         </g>
       </svg>
+      <label>
+        Raw AI score <span aria-hidden="true">· {raw}%</span>
+        <input type="range" min="0" max="100" value={raw} aria-valuetext={`${raw}%`}
+          onChange={event => setRaw(event.currentTarget.valueAsNumber)} />
+      </label>
       <div className="choices" role="group" aria-label="Available checks">
         <button type="button" aria-pressed={!voice} onClick={() => setVoice(false)}>Words only</button>
         <button type="button" aria-pressed={voice} onClick={() => setVoice(true)}>Words + voice</button>
       </div>
-      <output>{voice
-        ? `With a voice result, the score stays at ${score}%. Lumen labels the clip “Fake”.`
-        : `Without a voice result, ${raw}% drops to ${score}%. Lumen labels the clip “Suspicious”.`}</output>
+      <output>Lumen labels the clip “{verdict}”. {explanation}</output>
     </figure>
   );
 }
@@ -128,16 +143,17 @@ export const campus = {
     intro: "Our team built Lumen at Menacraft to check a post’s authenticity, context and source. Take a voice note forwarded to your group chat. Even if a model wrote every word, a person could have read it aloud.",
     question: "What if neither voice detector answers?",
     insight: "Lumen sends the recording to two voice detectors while it transcribes the speech. If neither detector responds, the engine caps the AI generation score at 55%. A “Fake” verdict requires more than 70%.",
-    note: "The cap only works one way. A score below 30% still earns “Verified” even when both voice checks fail. I’d show “Voice unchecked” in that case. A cloned voice could be reading words you wrote yourself.",
+    note: "Choose “Words only” and lower the score to 20%. Lumen still says “Verified” because the score is below 30%. A cloned voice could be reading words you wrote yourself. I’d show “Voice unchecked” whenever both detectors fail.",
     Figure: VoiceCheck,
   },
   "campus-connect": {
-    label: "TRC 3.0 · 2025",
+    label: "TRC 3.0 · 2026",
     prompt: "One free dock, ten minutes away.",
-    intro: "At TRC 3.0, our team explored several ideas for student life. The Campus Connect repository includes a bike-sharing prototype called CampusLoop. Choose INSAT as your destination and the app shows how many docks are free.",
+    intro: "Campus Connect was one of the ideas our team explored at TRC 3.0. Our bike-sharing prototype, CampusLoop, shows you how many docks are free at INSAT before you set off.",
     question: "Who gets the last dock?",
-    insight: "Choosing a destination leaves the dock open. When you tap “Arrive at Station”, the server checks how many bikes are there. If another rider has filled the rack, your trip stays open.",
-    note: "The error message suggests another station, but the arrival button keeps sending the original destination. At 0.05 DT per minute, the detour costs money. I’d show nearby stations with free docks right there and let the rider choose again.",
+    insight: "Choosing INSAT doesn’t reserve a dock. The app checks for space when you tap “Arrive at Station”. If another rider has taken the last dock, your trip stays open and the timer keeps running.",
+    note: "I noticed that the error asks riders to try another station, but tapping again sends the same destination. At 0.05 DT a minute, the detour adds to the fare. I’d show nearby stations with free docks on that screen and let the rider choose again.",
+    source: "This example follows CampusLoop in the Campus Connect repository. CyclO has a separate codebase.",
     Figure: LastDock,
   },
 } as const;

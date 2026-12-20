@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, type ReactNode } from "react";
+import type { Project } from "@/lib/content";
 
 export const fields = [
   { name: "All", lanes: [] },
@@ -11,12 +12,26 @@ export const fields = [
 ];
 
 type Field = (typeof fields)[number];
-const FilterContext = createContext<[Field, (next: Field) => void] | null>(null);
+const FilterContext = createContext<{
+  field: Field;
+  setField: (next: Field) => void;
+  studyFromIndex: boolean;
+  setStudyFromIndex: (fromIndex: boolean) => void;
+} | null>(null);
+
+export function matchesField(project: Project, field: Field) {
+  return !field.lanes.length || field.lanes.some(lane => project.lanes.includes(lane));
+}
 
 // The shared layout stays mounted while a reader opens a project and comes back.
 export function ProjectFilter({ children }: { children: ReactNode }) {
-  const selection = useState<Field>(fields[0]);
-  return <FilterContext value={selection}>{children}</FilterContext>;
+  const [field, setField] = useState(fields[0]);
+  const [studyFromIndex, setStudyFromIndex] = useState(false);
+  return (
+    <FilterContext value={{ field, setField, studyFromIndex, setStudyFromIndex }}>
+      {children}
+    </FilterContext>
+  );
 }
 
 export function useProjectFilter() {

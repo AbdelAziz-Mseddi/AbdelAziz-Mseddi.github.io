@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { fields, useProjectFilter } from "./ProjectFilter";
+import { useEffect } from "react";
+import { fields, matchesField, useProjectFilter } from "./ProjectFilter";
 import { getAllProjects } from "@/lib/content";
 import { useProjectTake } from "@/lib/eggs/navigateWithTransition";
 import { IndexPrint } from "./IndexPrint";
@@ -14,18 +15,21 @@ const subjects: Record<string, string> = {
   "pharmacy-management": "Tracking prescriptions and stock",
   devify: "Designing a pull request review system",
   drose: "Managing offline playlists from the terminal",
-  "campus-connect": "A prototype for campus life",
+  "campus-connect": "Bike sharing at INSAT",
 };
 
 const projects = getAllProjects();
 
 export function ProjectIndex({ featured }: { featured: string[] }) {
-  const [field, setField] = useProjectFilter();
+  const { field, setField, setStudyFromIndex } = useProjectFilter();
   const take = useProjectTake("directory");
-  const filtered = projects.filter(p => !field.lanes.length || field.lanes.some(lane => p.lanes.includes(lane)));
+  const filtered = projects.filter(p => matchesField(p, field));
   const entries = filtered.filter(p => !featured.includes(p.id));
   const studies = filtered.filter(p => featured.includes(p.id))
     .map(({ id, title }) => ({ id, title, shot: take(id) }));
+
+  // A fresh visit can start another study from Selected work or from this index.
+  useEffect(() => { setStudyFromIndex(false); }, [setStudyFromIndex]);
 
   return (
     <section className="directory" id="directory" aria-labelledby="index-title">
@@ -69,7 +73,11 @@ export function ProjectIndex({ featured }: { featured: string[] }) {
             {studies.length === 1 ? "Case study" : "Case studies"}
           </span>
           {studies.map(({ id, title, shot }) => (
-            <Link key={id} className={id} {...shot.link} style={shot.title}>
+            <Link key={id} className={id} {...shot.link} style={shot.title}
+              onNavigate={event => {
+                setStudyFromIndex(true);
+                shot.link.onNavigate?.(event);
+              }}>
               {title} <span aria-hidden="true">↗</span>
             </Link>
           ))}

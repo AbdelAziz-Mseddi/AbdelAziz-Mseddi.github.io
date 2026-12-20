@@ -6,6 +6,9 @@
 .exhibits .work-plate img {scale:1;transition:none}
 .work-plate .plate-trace,.sheet .link-trace {opacity:0;stroke-dasharray:.13 1;stroke-linecap:round}
 .work-plate .plate-trace {stroke:#fff5cb;stroke-width:3;filter:drop-shadow(0 0 4px #ffaf67)}
+.feature:is(.audito,.qrail,.insativity) :is(.intro-text,.case-description) {text-wrap:pretty}
+.sheet {min-width:0}
+.sheet :is(button,input,select):focus-visible {outline-color:var(--ink);outline-offset:2px}
 .feature .sheet .legend {margin-bottom:12px}
 .sheet .plate-reading {
   display:flex;align-items:center;justify-content:space-between;gap:0 10px;flex-wrap:wrap;
@@ -18,14 +21,109 @@
 }
 .sheet .plate-reading select:hover {text-decoration-color:currentColor}
 .sheet .plate-reading output {color:var(--foreground);padding-block:6px}
+.sheet .study-guide {margin:14px 0 10px;color:var(--muted);font-size:clamp(14px,1.05vw,17px);line-height:1.5;text-wrap:pretty}
+.sheet .study-guide + .rail-source {padding-top:0}
 .sheet .arcade {font-size:21px;margin-bottom:18px}
-.sheet:has(.arcade) tbody th {padding:0}
+.sheet tbody th:has(label) {padding:0}
 .sheet th label {display:flex;align-items:center;gap:9px;min-height:46px;cursor:pointer}
-.sheet th input {accent-color:var(--ink);cursor:pointer}
+.sheet th input {accent-color:var(--ink);cursor:pointer;width:15px;height:15px}
 .sheet tr:has(input:checked),.sheet th label:hover {color:var(--ink)}
+.sheet .study-options {
+  display:flex;align-items:center;flex-wrap:wrap;gap:0 clamp(15px,1.8vw,32px);
+  border-block:1px solid var(--border);font-size:clamp(14px,1.06vw,18px);
+}
+.study-options>span {margin-right:auto;color:var(--foreground)}
+.sheet button {min-height:46px;color:var(--ink)}
+.sheet .study-options button {color:var(--muted)}
+.sheet button:hover {color:var(--foreground)}
+.sheet button[aria-pressed=true] {color:var(--ink);box-shadow:inset 0 -2px var(--ink)}
+
+/* Audito. All four times use the same linear scale. */
+.audit-modes th:last-child {width:46%}
+.audit-time {
+  display:grid;grid-template-columns:minmax(0,1fr) 9ch;align-items:center;
+  gap:10px;white-space:nowrap;margin-left:clamp(12px,2vw,36px);
+}
+.audit-scale {background:var(--border);height:1px}
+.audit-scale span {
+  display:block;height:3px;min-width:1px;margin-top:-1px;opacity:.7;
+  background:linear-gradient(to right,transparent,currentColor);
+  border-right:2px solid currentColor;
+}
+.audit-modes tr:has(:checked) .audit-scale span {opacity:1}
+.audit-difference {
+  display:grid;grid-template-columns:auto auto auto;justify-content:space-between;gap:12px 6px;
+  padding-block:16px;border-top:1px solid var(--border-strong);color:var(--muted);
+  font:clamp(11px,.85vw,14px)/1.5 var(--font-jetbrains-mono);
+}
+.audit-difference .audit-pair {
+  grid-column:1/-1;color:var(--ink);font-size:.94em;text-transform:uppercase;letter-spacing:.075em;
+}
+.audit-difference b {
+  display:block;margin-bottom:4px;color:var(--foreground);letter-spacing:-.04em;
+  font:480 clamp(21px,2.08vw,38px)/1.1 var(--font-space-grotesk);
+}
+.audit-difference span:nth-child(4) {text-align:right}
+.audit-difference span:nth-child(4) b {color:var(--ink)}
+.audit-partial {grid-column:1/-1;font:14px/1.5 var(--font-space-grotesk)}
+
+/* QRail */
+.rail-study figcaption {align-items:center;padding-bottom:6px}
+.rail-study figcaption button {font-size:clamp(14px,1.06vw,18px)}
+.rail-study figcaption button span {font:inherit;margin-left:4px}
+.rail-source,.departures small,.edit-status {
+  font:clamp(11px,.86vw,14px)/1.5 var(--font-jetbrains-mono);
+}
+.rail-source {padding-top:14px}
+.sheet .dispatch-map {max-width:520px;margin:14px auto 16px;font-size:24px}
+.dispatch-key {
+  display:flex;justify-content:center;gap:clamp(12px,2vw,36px);margin-bottom:16px;
+  font:clamp(10px,.85vw,14px)/1.5 var(--font-jetbrains-mono);
+}
+.dispatch-key span {display:flex;align-items:center;gap:6px}
+.dispatch-key span::before {content:"";width:1.4em;border-top:2px solid currentColor}
+.dispatch-key span:first-child::before {border-top-style:dashed}
+.dispatch-key span:last-child {color:#ffb478}
+.dispatch-key span:last-child::before {width:7px;height:7px;background:currentColor;border:none;border-radius:50%}
+.dispatch-clock {
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(12px,1.7vw,28px);
+  align-items:center;padding-block:5px;
+}
+.dispatch-clock time {color:var(--foreground);font:500 clamp(21px,1.9vw,34px)/1 var(--font-jetbrains-mono);letter-spacing:-.05em}
+.dispatch-clock input {height:44px;width:100%;min-width:0;accent-color:var(--ink);cursor:ew-resize}
+.dispatch-clock button {min-width:7em;text-align:right;font-size:clamp(14px,1.06vw,18px)}
+.dispatch-clock button span {margin-left:3px}
+.dispatch-reading,.edit-result {display:block;color:var(--foreground);font-size:clamp(15px,1.12vw,19px);line-height:1.5;text-wrap:pretty}
+.dispatch-reading b,.edit-status b {font-weight:500;color:var(--ink)}
+.dispatch-reading {padding-bottom:6px}
+.rail-study .departures :is(th,td) {vertical-align:top;padding-block:8px;text-transform:none}
+.departures small {display:block;color:var(--muted);margin-top:1px}
+.departures tbody td:last-child {width:22%}
+.departures [data-late=true] td:nth-child(3),.departures [data-late=true] td small {color:#ffb478}
+.dispatch-rule {
+  border-top:1px solid var(--border);padding-top:12px;
+  color:var(--muted);font-size:clamp(13px,1vw,17px);line-height:1.55;text-wrap:pretty;
+}
+
+/* INSATivity */
+.edit-status {
+  display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;
+  margin:19px 0 8px;color:var(--muted);
+}
+.edit-status b {font-size:1.12em}
+.edit-result[data-allowed=false] b {color:#ffae80}
+.edit-result {min-height:5lh}
+@media(max-width:1160px) and (min-width:921px), (max-width:540px){
+  .dispatch-reading {min-height:calc(2lh + 6px)}
+}
 @media(max-width:540px){
   .sheet .arcade {font-size:23px}
   .audito .sheet .plate-reading output {width:100%;padding:0 0 12px}
+  .sheet .study-options {font-size:14px;gap:0 14px}
+  .sheet .rail-source {font-size:11px}
+  .sheet .dispatch-map {font-size:26px}
+  .audit-difference {font-size:10.5px}
+  .audit-time {gap:5px;margin-left:12px}
 }
 @media(max-width:375px){
   .sheet figcaption {gap:6px}
@@ -33,8 +131,18 @@
   .sheet .audit-print {font-size:clamp(20px,54px - 9vw,25px)}
   .sheet .rail-print {font-size:26px}
   .sheet .arcade {font-size:24px}
+  .sheet .study-options,.rail-study figcaption button {font-size:13px}
+  .sheet .study-options {gap:0 9px}
+  .sheet .rail-source,.audit-difference {font-size:10px}
+  .edit-status {font-size:10px;column-gap:6px}
+  .audit-modes th:last-child {width:43%}
+  .sheet th label {gap:6px}
+  .sheet .departures {font-size:12px}
+  .departures small {font-size:10px}
+  .dispatch-clock button {font-size:13px}
 }
 @media(prefers-reduced-motion:no-preference){
+  .sheet .train-marker {transition:transform .3s ease-out}
   .sheet .repo-strip {transition:transform .26s ease-out}
   .sheet .gate-sun {animation:gate-rise .42s ease-out}
   .sheet .link-trace,.case-art .plate-trace,.case-link:is(:hover,:focus-visible) .plate-trace {
