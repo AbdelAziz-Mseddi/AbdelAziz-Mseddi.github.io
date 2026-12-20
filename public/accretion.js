@@ -174,7 +174,7 @@ function paint() {
   const age = (phase - capturePhase) / rippleDuration;
   const reacting = age >= 0 && age < 1 && !flare;
   const front = reacting ? radialScale * Math.log1p(2.45 * age) : 0;
-  const strength = reacting ? (1 - Math.exp(-age * 32)) * (1 - age * age) ** 2 : 0;
+  const strength = reacting ? (1 - Math.exp(-age * 32)) * (1 - age * age) ** 1.6 : 0;
   for (let row = 0; row < shifts.length; row++) {
     const radius = row / radialScale;
     const velocity = 131 * Math.exp(-1.5 * radius);
@@ -184,7 +184,7 @@ function paint() {
       const distance = (row - front) / (21 + 12 * age);
       const crest = strength * gaussian(distance);
       const wake = strength * gaussian((distance + 1.75) / 1.45);
-      ripple[row] = 38 * crest - 19 * wake;
+      ripple[row] = 45 * crest - 24 * wake;
       // Briefly sweep the strands forward, then let them settle back.
       const drift = 8 * (crest - .45 * wake);
       shifts[row] -= drift;
