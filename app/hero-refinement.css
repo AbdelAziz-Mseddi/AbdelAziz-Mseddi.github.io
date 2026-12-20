@@ -93,6 +93,15 @@
     .horizon .lens-invitation {font-size:32px;letter-spacing:.06em}
   }
 }
+@media (max-width:374px) and (max-height:650px) {
+  .mast {height:60px}
+  .horizon .copy .technical {font-size:9px;letter-spacing:.05em;gap:7px}
+  .horizon .copy h1 {margin-block:9px 12px}
+  .horizon .copy p {line-height:1.4;text-wrap:pretty}
+  .horizon .actions {margin-top:14px}
+  .horizon .gravity {min-height:120px;margin-bottom:12px}
+  .horizon .solid {padding:12px 18px}
+}
 @media (max-width:539px) and (max-height:555px) {
   .horizon {padding-block:82px 24px}
   .horizon .console {position:static;order:-2}
@@ -131,6 +140,17 @@
   .horizon .focus-ring {height:auto;width:98%}
   .horizon .console {inset:var(--playback-top) var(--gutter) auto 55%;width:auto}
   .horizon .clock {font-size:clamp(9px,1.5vw,11px);gap:clamp(4px,.85vw,9px);letter-spacing:.05em}
+}
+@media (min-width:540px) and (max-height:360px) {
+  .mast {height:56px}
+  .horizon .introduction {padding-block:56px 8px}
+  .horizon .copy {width:max(56%,278px)}
+  .horizon .copy .technical {font-size:9px;letter-spacing:.05em}
+  .horizon .copy h1 {margin-block:7px 9px}
+  .horizon .copy p {line-height:1.32;text-shadow:0 1px 5px #050608,0 0 18px #050608}
+  .horizon .actions {margin-top:10px}
+  .horizon .console {left:58%}
+  .horizon .gravity {left:77%;width:min(38vw,var(--playback-top) - 70px)}
 }
 @media (prefers-reduced-motion:no-preference) {
   .horizon .graduations {transition:opacity .4s}
