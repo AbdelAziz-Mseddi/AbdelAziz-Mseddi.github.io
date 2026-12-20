@@ -1,6 +1,7 @@
 "use client";
 
 import { useKenzProgress } from "@/lib/eggs/kenz";
+import { fireEgg } from "@/lib/eggs/eggBus";
 import { useSingleTakeMode, setSingleTake } from "@/lib/eggs/singleTake";
 
 export function Footer() {
@@ -16,7 +17,7 @@ export function Footer() {
     <footer className="border-t border-border py-8">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-6 text-xs text-muted-dim sm:flex-row sm:px-10">
         <p>
-          © {new Date().getFullYear()} Abdelaziz Mseddi.
+          © {new Date().getFullYear()} AbdelAziz Mseddi.
           <button
             type="button"
             onClick={onMarkClick}
@@ -25,11 +26,11 @@ export function Footer() {
             className="ml-2 inline-block h-[3px] w-[3px] rounded-full bg-current opacity-30 hover:opacity-30"
           />
         </p>
-        {/* The same red the flyby craft's wings are painted in, so the
-            sign-off and the jet are literally the same colour. */}
+        <button onClick={() => fireEgg("terminal-open")} className="font-mono hover:text-accent" aria-label="Open command terminal">
+          &gt;_ Ctrl K
+        </button>
         <p
           className="font-mono opacity-80 transition-opacity hover:opacity-100"
-          style={{ color: "#c2452f" }}
         >
           {"// see you, space cowboy."}
         </p>

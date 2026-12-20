@@ -4,8 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { onEgg } from "@/lib/eggs/eggBus";
 
-const MIN_INTERVAL_MS = 12_000;
-const MAX_INTERVAL_MS = 24_000;
 const MAX_CONCURRENT = 3;
 
 type Flight = {
@@ -90,32 +88,6 @@ export function Flyby() {
     setFlights((prev) => prev.filter((f) => f.id !== id));
   }
 
-  // Recurring ambient traffic — not idle-gated, this one runs continuously
-  // for as long as the tab is open, at a randomized cadence.
-  useEffect(() => {
-    if (reducedMotion) return;
-    let cancelled = false;
-    let timer: ReturnType<typeof setTimeout>;
-
-    function scheduleNext() {
-      const delay =
-        MIN_INTERVAL_MS + Math.random() * (MAX_INTERVAL_MS - MIN_INTERVAL_MS);
-      timer = setTimeout(() => {
-        if (cancelled) return;
-        spawn();
-        scheduleNext();
-      }, delay);
-    }
-    scheduleNext();
-
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [reducedMotion]);
-
-  // Terminal (`fly` command) trigger — spawns one immediately, on top of
-  // the ambient cadence.
   useEffect(() => {
     return onEgg("fly", spawn);
   }, []);

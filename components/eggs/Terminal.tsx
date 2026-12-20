@@ -49,7 +49,7 @@ export function Terminal() {
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
-      if (open) return;
+      if (open || document.querySelector("dialog[open]")) return;
       const typing = isTypingTarget(document.activeElement);
       const isTilde = e.key === "`" || e.key === "~";
       const isCtrlK = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k";
@@ -161,7 +161,8 @@ export function Terminal() {
         print("// reading power level... sensor fried. try again never.");
         break;
       case "whoami":
-        print("Abdelaziz Mseddi, software engineering student and AI engineer.");
+        print("AbdelAziz Mseddi, AI engineer at Rém Data & AI and software engineering student at INSAT.");
+        print("Search, backend services, infrastructure and a soft spot for C.");
         break;
       case "help":
         print(`available: ${COMMANDS.join(", ")}`);
@@ -222,6 +223,7 @@ export function Terminal() {
             autoCapitalize="off"
             spellCheck={false}
             aria-label="Terminal command input"
+            placeholder="Type help"
           />
         </form>
       </div>

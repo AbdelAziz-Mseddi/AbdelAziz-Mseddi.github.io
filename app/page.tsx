@@ -1,36 +1,37 @@
+import { Contact } from "@/components/Contact";
+import { About } from "@/components/About";
+import Link from "next/link";
 import { Nav } from "@/components/Nav";
 import { Hero } from "@/components/Hero";
-import { ChapterTitle } from "@/components/ChapterTitle";
-import { About } from "@/components/About";
 import { Projects } from "@/components/Projects";
-import { GithubStats } from "@/components/GithubStats";
-import { StackOrbit } from "@/components/StackOrbit";
 import { Gallery } from "@/components/Gallery";
-import { Contact } from "@/components/Contact";
 import { Footer } from "@/components/Footer";
+import { Books } from "@/components/Books";
 
 export default function Home() {
   return (
-    <div className="flex flex-1 flex-col">
+    <>
       <Nav />
-      <main className="flex-1">
+      <main>
         <Hero />
-
-        <ChapterTitle kicker="Ep. 01" title="About" />
-        <About />
-
-        <ChapterTitle kicker="Ep. 02" title="Work" />
         <Projects />
-        <GithubStats />
-
-        <StackOrbit />
-
-        <ChapterTitle kicker="Ep. 04" title="Frames" />
+        <About />
+        <section id="notes" className="paper">
+          <div className="shell chapter college">
+            <div>
+              <p className="eyeline">03 / Education</p>
+              <h2>For the next<br/>class at INSAT.</h2>
+              <p>These are the folders I wish I’d had on day one. I organized notes, exercises and exam prep from my first two years by module. Most are in French.</p>
+              <p lang="fr">Servez-vous, et faites passer.</p>
+              <Link className="external" href="/archive/">Find a course <span aria-hidden="true">→</span></Link>
+            </div>
+            <Books />
+          </div>
+        </section>
         <Gallery />
-
         <Contact />
       </main>
       <Footer />
-    </div>
+    </>
   );
 }

@@ -60,7 +60,7 @@ export function MainSoundtrack() {
       ref={ref}
       src="/audio/nostalgic-old-piano-song.mp3"
       loop
-      preload="auto"
+      preload="none"
     />
   );
 }

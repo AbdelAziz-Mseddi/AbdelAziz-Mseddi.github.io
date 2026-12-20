@@ -1,51 +1,28 @@
 import type { Metadata } from "next";
-import { Bebas_Neue, Space_Grotesk, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import { DayNightField } from "@/components/DayNightField";
-import { Flyby } from "@/components/eggs/Flyby";
+import "./observatory.css";
+import "./journey.css";
 import { KenzIndicator } from "@/components/eggs/KenzIndicator";
-import { Moon } from "@/components/eggs/Moon";
 import { TakeHUD } from "@/components/eggs/TakeHUD";
 import { Terminal } from "@/components/eggs/Terminal";
 import { MainSoundtrack } from "@/components/MainSoundtrack";
-
-const bebas = Bebas_Neue({
-  variable: "--font-bebas",
-  subsets: ["latin"],
-  weight: "400",
-});
-
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
-  subsets: ["latin"],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
-});
+import { Flyby } from "@/components/eggs/Flyby";
 
 export const metadata: Metadata = {
-  title: "Abdelaziz Mseddi, Software Engineering Student",
-  description:
-    "Portfolio of Abdelaziz Mseddi, software engineering student at INSAT and AI engineer at Rém Data & AI. Retrieval and agent systems, backend work, and photography.",
+  title: "AbdelAziz Mseddi — AI Engineer",
+  description: "AbdelAziz Mseddi is a part-time AI engineer at Rém Data & AI and a software engineering student at INSAT in Tunis. Explore his projects, INSAT course notes and photography.",
+  icons: { icon: "/mark.svg" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${bebas.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} h-full antialiased`}
-    >
+    <html lang="en" className="h-full antialiased">
       <body className="min-h-full flex flex-col bg-background text-foreground">
-        <DayNightField />
-        <Flyby />
         <KenzIndicator />
-        <Moon />
-        <Terminal />
+        <Flyby />
         <TakeHUD />
+        <Terminal />
         <MainSoundtrack />
-        <div className="grain" />
         {children}
       </body>
     </html>

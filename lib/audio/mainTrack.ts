@@ -6,6 +6,7 @@ const STORAGE_KEY = "soundtrack-enabled";
 
 let audioEl: HTMLAudioElement | null = null;
 let playing = false;
+let fadeFrame = 0;
 const listeners = new Set<() => void>();
 
 function notify() {
@@ -81,6 +82,7 @@ export function useMainPlaying() {
 /** Ramps the main track's volume over `ms`, for ducking under the Off Duty theme. */
 export function fadeMainTo(targetVolume: number, ms: number) {
   if (!audioEl) return;
+  cancelAnimationFrame(fadeFrame);
   const el = audioEl;
   const start = el.volume;
   const startTime = performance.now();
@@ -89,7 +91,7 @@ export function fadeMainTo(targetVolume: number, ms: number) {
     const t = Math.min(1, (now - startTime) / ms);
     const next = start + (targetVolume - start) * t;
     el.volume = Math.min(1, Math.max(0, next));
-    if (t < 1) requestAnimationFrame(step);
+    if (t < 1) fadeFrame = requestAnimationFrame(step);
   }
-  requestAnimationFrame(step);
+  fadeFrame = requestAnimationFrame(step);
 }
