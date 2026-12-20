@@ -26,38 +26,6 @@
       "blurb": "Hardware, fraud, abuse."
     }
   ],
-  "experience": [
-    {
-      "id": "rem-data-ai",
-      "org": "Rém Data & AI",
-      "location": "Remote",
-      "arc": [
-        {
-          "title": "AI Engineer, part-time",
-          "start": "2026-07",
-          "end": null
-        }
-      ],
-      "stack": [
-        "Python",
-        "PyTorch",
-        "ONNX Runtime",
-        "Qdrant",
-        "FastAPI",
-        "Celery",
-        "PostgreSQL",
-        "Docker",
-        "GitHub Actions",
-        "Grafana"
-      ],
-      "lanes": [
-        "ai-ml",
-        "backend",
-        "devops"
-      ],
-      "confidential": true
-    }
-  ],
   "projects": [
     {
       "id": "audito",
@@ -437,15 +405,15 @@
       "title": "Campus Connect",
       "tier": "standard",
       "kind": "hackathon",
-      "year": 2025,
+      "year": 2026,
       "lanes": [
         "backend"
       ],
       "stack": [
         "TypeScript",
-        "React"
+        "React Native"
       ],
-      "blurb": "A campus life app built at TRC 3.0, one of several concepts explored that round.",
+      "blurb": "A campus bike-sharing prototype from TRC 3.0. Explore what happens when the last free dock fills up during a ride.",
       "links": {}
     }
   ],

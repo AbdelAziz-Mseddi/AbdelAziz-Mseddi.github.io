@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import { notFound } from "next/navigation";
 import { getAllProjects, getProject } from "@/lib/content";
 import { Nav } from "@/components/Nav";
@@ -22,7 +23,7 @@ export async function generateMetadata({
     ? `${project.result}. ${project.blurb}`
     : project.blurb;
 
-  return { title, description, openGraph: { title, description } };
+  return pageMetadata(`/work/${project.id}/`, title, description, project.id);
 }
 
 export default async function ProjectPage({ params }: ProjectPageProps) {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata, site } from "@/lib/metadata";
 import "./globals.css";
 import "./observatory.css";
 import "./studies.css";
@@ -20,8 +21,12 @@ import { MainSoundtrack } from "@/components/MainSoundtrack";
 import { ProjectFilter } from "@/components/ProjectFilter";
 
 export const metadata: Metadata = {
-  title: "AbdelAziz Mseddi — AI Engineer",
-  description: "AbdelAziz Mseddi is a part-time AI engineer at Rém Data & AI and a software engineering student at INSAT in Tunis. Explore his projects, INSAT course notes and photography.",
+  metadataBase: site,
+  ...pageMetadata(
+    "/", "AbdelAziz Mseddi — AI Engineer",
+    "AbdelAziz Mseddi is a part-time AI engineer at Rém Data & AI and a software engineering student at INSAT in Tunis. Explore his projects, INSAT course notes and photography.",
+    "home",
+  ),
   icons: { icon: "/mark.svg" },
 };
 

@@ -1,13 +1,14 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { Semesters } from "@/components/Semesters";
 
-export const metadata: Metadata = {
-  title: "Course archive · AbdelAziz Mseddi",
-  description: "Find your semester and open the MPI and GL course folders from my first two years at INSAT.",
-};
+export const metadata = pageMetadata(
+  "/archive/", "Course archive · AbdelAziz Mseddi",
+  "Find your semester and open the MPI and GL course folders from my first two years at INSAT.",
+  "archive",
+);
 
 export default function ArchivePage() {
   return (

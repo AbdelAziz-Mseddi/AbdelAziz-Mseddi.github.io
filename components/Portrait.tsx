@@ -2,17 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import photo from "../public/portrait.jpg";
-
-// A static import gives each photograph its own URL, even when a preview port is reused.
-// A square in source pixels shared by the photo, engraving and hover window.
-const crop = { x: 257, y: 394, side: 862 };
-const photographStyle = {
-  width: (photo.width / crop.side * 100) + "%",
-  height: (photo.height / crop.side * 100) + "%",
-  left: (-crop.x / crop.side * 100) + "%",
-  top: (-crop.y / crop.side * 100) + "%",
-};
+import photo from "./portrait.webp";
 
 // Drawn in the same 594-unit space as the study for the plate.
 function Inscription() {
@@ -44,7 +34,7 @@ export function Portrait() {
       try {
         await source.decode();
         if (!active || !window.OffscreenCanvas || !window.Worker) return;
-        const image = await createImageBitmap(source, crop.x, crop.y, crop.side, crop.side);
+        const image = await createImageBitmap(source);
         if (!active) return image.close();
         worker = new Worker("/engraving.js");
         worker.onmessage = ({ data }) => {
@@ -95,14 +85,13 @@ export function Portrait() {
           disc.style.setProperty("--dy", event.clientY - rect.top + "px");
           disc.toggleAttribute("data-peek", true);
         }}>
-        <Image unoptimized src={photo} style={photographStyle}
+        <Image unoptimized src={photo} fill
           alt="AbdelAziz Mseddi in a black jacket, looking to the side"
           ref={photoRef} />
         <canvas className={printed ? "inked" : ""} ref={canvas} width={960} height={960} aria-hidden="true" />
         {printed && <Inscription />}
         <span className="contact-print" aria-hidden="true">
-          <Image unoptimized src={photo}
-            style={photographStyle} alt="" />
+          <Image unoptimized src={photo} fill alt="" />
         </span>
       </button>
       <svg className="astrolabe" viewBox="0 0 600 600" fill="none" aria-hidden="true">
