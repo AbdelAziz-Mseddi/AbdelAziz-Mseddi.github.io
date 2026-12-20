@@ -31,7 +31,7 @@ If the domain changes, update `lib/metadata.ts` and `tools/check-export.mjs` tog
 - Press the black hole to open **Lens study**, select **Follow one flare** and drag the orbit to 180°.
   With the flare paused, change elevation from 6° to 82°. Compare 5.196
   and 5.197 in **Trace a ray**, or drag the incoming ray.
-- Hover or focus a selected project to see its illustration. On phones the three illustrations appear alongside their titles. Open Audito to compare two versions of Souk Express, QRail to delay an express or INSATivity to try changing another club’s event.
+- Hover or focus a selected project to see its illustration. On phones the three illustrations appear alongside their titles. Open Audito to compare two versions of Souk Express, QRail to delay an express or INSATivity to follow a workshop from submission to feedback and compare editing permissions.
 - Use the [project index](http://127.0.0.1:4178/#directory) to browse ten other projects and the three case studies. The current filter stays selected when you return from a project without reloading. The next page follows the same filter within the group you opened. Selected work has its own three-study sequence.
 - Choose **Explore in 3D** on any of the 13 project pages. The centre button between the
   arrows pauses or starts the slow turn. Drag and release to let the model
@@ -93,10 +93,14 @@ All thirteen project examples run locally. Their captions distinguish sample dat
 and design sketches from project results. No live insurance, voice analysis,
 account, transport or music services run in the examples.
 
-- The TCP read counts come from tests 2 and 3 in the networking coursework report. The two-line diagram gives a shorter illustration of stream boundaries.
+- The recorded TCP service intervals start eight seconds apart and run for a minute each in test 5a. The three-service example is from test 5b. Read counts come from tests 2 and 3 of the same report. The two-line diagram illustrates stream boundaries.
+- LOGZ FRAUDEC applies the project’s 70/30 score weighting and 50/80 risk thresholds to two example inputs. The clock comparison is a separate illustration.
+- DriveGuardAI uses the React dashboard’s five demo values and 70/85 thresholds. The visitor supplies the next score. The speed trace is a separate example.
+- Tutoring Manager uses a one-hour default and an optional payment reference. The screen illustrates a booking without contacting the API.
+- Pharmacy shows the two fields in the supplier report, delays and cancellations. The five orders are fictional.
 - Lumen’s audio example uses the score cap and thresholds in the project’s verification engine. The input score is illustrative.
-- The Campus Connect checkout contains a bike-sharing prototype branded CampusLoop. The 2026 dock example describes the team prototype. CyclO is a separate codebase.
-- DEVIFY covers the MVC design and initial scaffolding. Its example walks through a proposed comment flow.
+- The Campus Connect checkout contains a bike-sharing prototype branded CampusLoop. The 2026 dock example describes the team prototype. CyclO is a separate implementation. Its fixture checks cover 90 bikes, four stations and 13 completed trips.
+- DEVIFY’s UML activity diagram ranks available reviewers by weighted inverse workload, rating, points and badge count. The sample uses three fictional reviewers with positive workloads, varying the weight on inverse workload and holding points and badges equal. It omits the constant terms from the displayed scores.
 
 - **Audito** opens with the team's Souk Express demo. The dial reproduces the two recorded audit snapshots. The original scored 57% with 19 open findings (3 critical, 4 high and 12 medium). The revised shop scored 100% for the 14 in-scope controls and closed all 19 findings. This describes a fictional shop and a limited readiness score. The separate matrix shows the results from [the team's evaluation](https://github.com/KallelMohamedAmine/Audito/blob/HEAD/benchmark/results/2026-11-28T120552137462Z_unseen_all-modes/tables.md) of fourteen synthetic repositories. The illustration uses one glass layer per repository. The red layer is number seven, the hardened example that triggered an extra alert. The team fixed the one-time job classification after the frozen run in commit `1e641d0`. The published results still include the original false alarm.
 - **QRail** keeps all 50 stations and 70 connections from the [network fixture](https://github.com/nourchachia/QRail/tree/37ad42a815ce1c7baf0d23a37b6cda1084128914/data/network). The prototype compares three responses with waiting across 40 simulated minutes. The LSTM encoder, training utilities and eight-output classifier are distinct contributions. The terrain is an illustration. The station explorer starts at Forest Station. The dispatch replay uses three weekend services from the same revision of `timetable.json`. It applies a five-minute transfer rule at North Terminal to EXP_015, LOCAL_025 and HALT_012. The delays, hold policy and interpolation are illustrative. The browser does not run the trained models.
@@ -115,7 +119,7 @@ node tools/check-export.mjs
 ```
 
 With Playwright and Chromium available, run `node tools/smoke.cjs` after
-the build to exercise project navigation, demos and search. This optional
+the build to exercise project navigation, all thirteen demos and search. This optional
 check serves the content directly from the exported files in an isolated
 browser, with external requests blocked.
 

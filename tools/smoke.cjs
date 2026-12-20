@@ -82,9 +82,75 @@ async function check(page) {
   }
 
   await project("lumen");
+  assert.match(await result("#example output"), /Fake.*90%/);
   await button("Words only").click();
+  assert.match(await result("#example output"), /Suspicious.*55%/);
   await page.locator("#example input[type=range]").fill("20");
   assert.match(await result("#example output"), /Verified/);
+
+  const example = () => result("#example output");
+  await project("logz-fraudec");
+  assert.match(await example(), /Low risk · 41 points/);
+  await page.getByRole("slider", { name: "Tampering score" }).fill("90");
+  assert.match(await example(), /High risk · 90 points/);
+  await button("Check the clocks").click();
+  await button("Clocks aligned").click();
+  assert.match(await example(), /three minutes after/);
+
+  await project("cr3m3-brul33");
+  await page.getByRole("slider", { name: /Pulse width/ }).fill("6");
+  assert.match(await example(), /75%/);
+
+  await project("tutoring-manager");
+  assert.match(await example(), /16:00–17:00/);
+  await page.getByRole("slider", { name: "Lesson duration" }).fill("90");
+  await button("Link payment").click();
+  assert.match(await example(), /16:00–17:30.*Payment 07/);
+
+  await project("sockets-tp");
+  const elapsed = page.getByRole("slider", { name: "Elapsed time" });
+  for (const [time, text] of [["7", /hasn’t joined/], ["8", /Both clients are receiving/], ["60", /still streaming/], ["68", /full minute/]]) {
+    await elapsed.fill(time);
+    assert.match(await example(), text);
+  }
+  await button("Message boundaries").click();
+  await button("TCP split").click();
+  assert.match(await example(), /middle read/);
+  await button("UDP").click();
+  assert.match(await example(), /datagram/);
+
+  await project("driveguard-ai");
+  assert.match(await example(), /84 .* Medium risk/);
+  await page.getByRole("slider", { name: "New safety score" }).fill("85");
+  assert.match(await example(), /Low risk/);
+  await button("Replay a drive").click();
+  assert.match(await example(), /34 to 40/);
+  await page.getByRole("slider", { name: /Time into drive/ }).fill("10");
+  assert.match(await example(), /46 to 40/);
+
+  await project("pharmacy-management");
+  for (const [choice, counts] of [["On time", "1 late, 1 cancelled"], ["Late", "2 late, 1 cancelled"], ["Cancelled", "1 late, 2 cancelled"]]) {
+    await button(choice).click();
+    assert((await page.locator("#example svg").getAttribute("aria-label")).includes(counts));
+  }
+
+  await project("devify");
+  for (const [setting, lead] of [["Rating only", "Amal"], ["Weight 1", "Yassine"], ["Weight 2", "Rim"]]) {
+    await button(setting).click();
+    assert((await example()).startsWith(lead));
+  }
+
+  await project("drose");
+  await page.locator(".choices").getByText("Stop on error").click();
+  assert.match(await example(), /never start/);
+  await button("dRose").click();
+  assert.match(await example(), /five of the six/);
+
+  await project("campus-connect");
+  await button("You first").click();
+  assert.match(await example(), /0\.50 DT/);
+  await button("Other rider first").click();
+  assert.match(await example(), /timer keeps running/);
 
   await page.goto(site + "/archive/");
   const input = page.getByRole("searchbox");
@@ -100,7 +166,7 @@ async function check(page) {
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce", hasTouch: true });
     await check(page);
-    console.log("Mobile navigation, four project demonstrations and bilingual course search passed.");
+    console.log("Mobile navigation, all 13 project demonstrations and bilingual course search passed.");
   } finally {
     await browser.close();
   }

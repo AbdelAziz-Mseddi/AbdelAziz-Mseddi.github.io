@@ -12,17 +12,17 @@ export const modelCaptions = {
   "cr3m3-brul33":
     "Follow the white trace across the chip. From one rise to the next is a full period. Stop at the falling edge and you’ve measured the pulse width.",
   "tutoring-manager":
-    "The globe doubles as a clock. Halfway through the hour-long lesson, the login expires. The open book marks the half hour still to teach.",
+    "The globe is a clock above a class register. The lesson has a place in the schedule as soon as it’s booked. The tutor can link a payment later.",
   lumen:
     "One beam fans out into a spectrum. Lumen checks the words and the voice separately because a person can read a script written entirely by AI.",
   "sockets-tp":
-    "Between the dishes, points of light share one unbroken thread. In one test, my TCP client needed just 19 reads for all 61 lines, including “Au revoir.”",
+    "Between the dishes, points of light share one unbroken thread. In one test, my server sent 61 lines, including “Au revoir.” The client received them in 19 reads.",
   "driveguard-ai":
     "The road winds under a speedometer. In the sample drive, 40 km/h comes up twice, once while accelerating from 34 and once while slowing from 46.",
   "pharmacy-management":
-    "Each amber bead stands for a delivery. A late delivery adds to the supplier’s total while the on-time count stays put. The capsule keeps both counts together.",
+    "Each amber bead represents a supplier order. The two halves of the capsule reflect the two counts in the report, late orders and cancellations.",
   devify:
-    "The gold arc leaves the main branch and curves back for a merge. In DEVIFY’s design, a comment would stay with its pull request even if the review panel moved.",
+    "The gold arc follows a pull request from branch to merge. The five smaller bodies stand for the reviewers DEVIFY could suggest before the change goes in.",
   drose:
     "A needle stuck in one groove would leave the rest of the record unheard. If track three fails to download, dRose gives track four its turn.",
   "campus-connect":

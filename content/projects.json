@@ -135,7 +135,7 @@
     {
       "id": "logz-fraudec",
       "title": "LOGZ FRAUDEC",
-      "subtitle": "Trust scoring for cyber insurance claims",
+      "subtitle": "Reviewing evidence in cyber insurance claims",
       "tier": "standard",
       "kind": "hackathon",
       "year": 2026,
@@ -145,10 +145,11 @@
       ],
       "stack": [
         "Python",
-        "ML",
-        "on-premise"
+        "Streamlit",
+        "Plotly",
+        "Machine learning"
       ],
-      "blurb": "An on-premise ML tool that scores fraud risk in cyber insurance claims by finding tampered logs and incident timelines that could not have happened.",
+      "blurb": "I built a dashboard for insurers to review log tampering and timeline flags behind a claim’s risk score and export the evidence.",
       "context": "Hack for Smart Insurance with AI, Université Dauphine Tunis + EY",
       "team": [
         "Mohamed Amine Barkati",
@@ -165,14 +166,14 @@
         "additions": 1390,
         "deletions": 202,
         "highlights": [
-          "Built the Streamlit interface the claim fraud scores are reviewed through"
+          "Built the Streamlit review flow for uploading logs, comparing scores, inspecting flagged events and exporting a CSV report"
         ]
       }
     },
     {
       "id": "cr3m3-brul33",
       "title": "CR3M3 BRUL33",
-      "subtitle": "Hardware CTF",
+      "subtitle": "Hardware CTF winners · Securinets",
       "tier": "standard",
       "kind": "competition",
       "year": 2026,
@@ -186,8 +187,8 @@
         "signal analysis",
         "protocol debugging"
       ],
-      "blurb": "We traced signals from an IoT device at a Securinets workshop. Try measuring a pulse with the logic analyzer.",
-      "context": "From Chips to Cyber Threats, Securinets. Instructor: Ichrak Eddor Mnijli",
+      "blurb": "We used Saleae Logic to trace digital signals and debug how IoT devices communicate. Explore the timing of a sample pulse.",
+      "context": "From Chips to Cyber Threats, Securinets · Led by Ichrak Eddor Mnijli",
       "result": "Hardware challenge winners",
       "team": [
         "Mayssam Hergli",
@@ -211,7 +212,7 @@
         "H2",
         "Maven"
       ],
-      "blurb": "A REST API covering students, classes, enrollments, tutoring sessions and payments, with JWT auth over a layered service architecture.",
+      "blurb": "I built the Spring Boot API for a tutoring app, from student enrollment to lesson scheduling, payments and tutor access controls.",
       "links": {
         "repo": "https://github.com/AbdelAziz-Mseddi/Tutoring_Manager-Server"
       },
@@ -220,16 +221,17 @@
         "additions": 6359,
         "deletions": 2194,
         "highlights": [
-          "Set up the Maven project structure and layered service architecture",
-          "Built the JWT-authenticated user endpoints",
-          "Added session-expiration handling on login"
+          "Built the Spring Boot controllers, service layer and repositories",
+          "Linked lessons to enrollments and optional payments",
+          "Added JWT authentication and tutor ownership checks"
         ]
-      }
+      },
+      "subtitle": "A backend for lessons, enrollment and payments"
     },
     {
       "id": "lumen",
       "title": "Lumen",
-      "subtitle": "Content verification",
+      "subtitle": "Verifying media, context and sources",
       "tier": "standard",
       "kind": "hackathon",
       "year": 2026,
@@ -243,7 +245,7 @@
         "Cloudflare R2",
         "TypeScript"
       ],
-      "blurb": "A content verification platform built around three engines. Authenticity, context and credibility each carry their own score.",
+      "blurb": "We built Lumen to check media, context and source credibility. I documented how the verification engines weigh the evidence.",
       "context": "Menacraft Hackathon 2026",
       "links": {
         "repo": "https://github.com/khaledbaccour/lumen"
@@ -263,7 +265,7 @@
         "BSD sockets",
         "Unix"
       ],
-      "blurb": "For a networking course at INSAT, I wrote clients in C for TCP and UDP. The two protocols behave very differently when a packet goes missing.",
+      "blurb": "I built TCP and UDP servers in C. Our tests show two clients sharing a clock service for 52 seconds while their streams overlapped.",
       "links": {
         "repo": "https://github.com/aminebarkati/networkingProject-sockets-interface"
       },
@@ -272,15 +274,19 @@
         "additions": 6632,
         "deletions": 2497,
         "highlights": [
-          "Implemented both clients using BSD sockets on Unix",
-          "Documented the protocol and wrote the test suite"
+          "Built TCP and UDP time servers and a concurrent server in C",
+          "Tested three parallel services and documented the timing and read counts"
         ]
-      }
+      },
+      "subtitle": "Three concurrent services in C",
+      "team": [
+        "Mohamed Amine Barkati"
+      ]
     },
     {
       "id": "driveguard-ai",
       "title": "DriveGuardAI",
-      "subtitle": "Telematics scoring",
+      "subtitle": "Top 10 · Live driving dashboard",
       "tier": "standard",
       "kind": "hackathon",
       "year": 2026,
@@ -289,12 +295,13 @@
         "backend"
       ],
       "stack": [
-        "Next.js",
+        "React",
+        "TypeScript",
+        "Socket.IO",
         "Tailwind",
-        "Flask",
-        "Python"
+        "Flask"
       ],
-      "blurb": "An insurance telematics dashboard that scores drivers on braking, acceleration and fatigue signals to drive bonus/malus pricing.",
+      "blurb": "I built the dashboard and Socket.IO integration for a prototype that connects driving events to safety scores and insurance discounts.",
       "context": "Hack For Good 4.0, Junior Entreprise INSAT",
       "result": "Top 10 finalist",
       "team": [
@@ -311,9 +318,9 @@
         "additions": 19282,
         "deletions": 635,
         "highlights": [
-          "Built the front-end dashboard, from initial structure through the final UI pass",
-          "Wired the dashboard to real-time telematics data over sockets",
-          "Added the settings page and notifications bar, and set up the back-end structure"
+          "Built the driver dashboard, settings and notifications",
+          "Connected driving events to the safety trend and recent incident history over Socket.IO",
+          "Set up the backend project structure"
         ]
       }
     },
@@ -328,10 +335,11 @@
       ],
       "stack": [
         "Java",
+        "Swing",
         "MySQL",
         "UML"
       ],
-      "blurb": "Group project covering inventory, prescriptions and stock movement over a relational schema.",
+      "blurb": "Our Java desktop app tracks stock, sales and orders. I worked on the supplier report that separates late orders from cancellations.",
       "links": {
         "repo": "https://github.com/AbdelAziz-Mseddi/Pharmacy-Management-System-PMS-"
       },
@@ -340,9 +348,10 @@
         "additions": 360,
         "deletions": 112,
         "highlights": [
-          "Enforced encapsulation on the supplier-performance model"
+          "Encapsulated the delay and cancellation counts and updated the database mapping and supplier report to use them"
         ]
-      }
+      },
+      "subtitle": "Stock alerts and supplier performance"
     },
     {
       "id": "devify",
@@ -355,9 +364,11 @@
       ],
       "stack": [
         "UML",
-        "architecture"
+        "PlantUML",
+        "Visual Paradigm",
+        "MVC"
       ],
-      "blurb": "An INSAT software design project for a collaborative pull-request review platform. The project stopped at architecture and scaffolding.",
+      "blurb": "We designed a pull request review platform. Explore how reviewer ratings and current workload change the shortlist.",
       "links": {
         "repo": "https://github.com/AbdelAziz-Mseddi/DEVIFY"
       },
@@ -366,15 +377,21 @@
         "additions": 3309,
         "deletions": 1610,
         "highlights": [
-          "Set up the MVC architecture and initial project structure",
-          "Reworked the project structure"
+          "Documented the MVC architecture and the data each controller needs from the repositories",
+          "Organized the UML diagrams, specifications and presentation"
         ]
-      }
+      },
+      "subtitle": "A design for assigning code reviewers",
+      "team": [
+        "Mohamed Amine Barkati",
+        "Adem Ayari",
+        "Raed Jani"
+      ]
     },
     {
       "id": "drose",
       "title": "dRose",
-      "subtitle": "CLI, v1.2.0",
+      "subtitle": "Choosing and saving offline playlists",
       "tier": "standard",
       "kind": "personal",
       "year": 2025,
@@ -384,9 +401,11 @@
       ],
       "stack": [
         "Python",
-        "CLI"
+        "Typer",
+        "FFmpeg",
+        "pytest"
       ],
-      "blurb": "I wanted my music offline. I built a Python CLI to manage playlists and keep a batch going when a single track fails.",
+      "blurb": "I built a Python CLI for picking tracks, converting audio and keeping the rest of a playlist moving when a song is unavailable.",
       "links": {
         "repo": "https://github.com/AbdelAziz-Mseddi/dRose"
       },
@@ -395,9 +414,9 @@
         "additions": 4083,
         "deletions": 1737,
         "highlights": [
-          "Made playlist downloads resilient to a single broken track instead of failing the whole batch",
-          "Added a live download spinner and song counter",
-          "Added an OS-detection guard to catch environment issues before a download starts"
+          "Added track selection and audio conversion",
+          "Kept playlist batches running after individual download errors",
+          "Wrote a CLI regression test for selecting individual tracks"
         ]
       }
     },
@@ -411,11 +430,15 @@
         "backend"
       ],
       "stack": [
+        "React Native",
         "TypeScript",
-        "React Native"
+        "Express",
+        "PostgreSQL"
       ],
-      "blurb": "A campus bike-sharing prototype from TRC 3.0. Explore what happens when the last free dock fills up during a ride.",
-      "links": {}
+      "blurb": "Explore a timed ride in our campus bike-sharing prototype. My work on CyclO connected phones to the API and verified the demo data.",
+      "links": {},
+      "subtitle": "Bike sharing between INSAT and the dorms",
+      "context": "TRC 3.0 · Campus mobility"
     }
   ],
   "excluded": []

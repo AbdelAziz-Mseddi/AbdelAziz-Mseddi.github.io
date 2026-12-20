@@ -1,82 +1,82 @@
 import { useState } from "react";
 
 function LessonClock() {
-  const [minute, setMinute] = useState(30);
-  const valid = minute < 30;
-  const remaining = (valid ? 30 : 60) - minute;
-  const duration = remaining === 1 ? "one minute" : `${remaining} minutes`;
+  const [duration, setDuration] = useState(60);
+  const [paid, setPaid] = useState(false);
+  const end = 16 * 60 + duration;
+  const finish = `${Math.floor(end / 60)}:${String(end % 60).padStart(2, "0")}`;
 
   return (
     <figure className="experiment">
-      <figcaption><span>One lesson</span><small>Example · minutes</small></figcaption>
-      <svg viewBox="0 0 560 260" role="img" aria-label={`Minute ${minute} of 60. The token expires at minute 30.`}>
+      <figcaption><span>Algebra lesson</span><small>Example booking</small></figcaption>
+      <svg viewBox="0 0 560 260" role="img" aria-label={`A ${duration}-minute session from 16:00 to ${finish}.`}>
         <g transform="translate(280 226)" stroke="currentColor" textAnchor="middle">
           <path d="M-174 0A174 174 0 0 1 174 0H132A132 132 0 0 0-132 0Z" strokeWidth="2"/>
-          <path d="M-174 0A174 174 0 0 1 0-174V-132A132 132 0 0 0-132 0Z" fill="currentColor" fillOpacity=".16"/>
+          <path d="M-153 0A153 153 0 0 1 153 0" pathLength="120" strokeWidth="42" strokeDasharray={`${duration} 120`} opacity=".16"/>
           {Array.from({ length: 61 }, (_, i) => (
             <g key={i} transform={`rotate(${i * 3})`}>
               <path d={i % 5 ? "M-178 0h-7" : "M-178 0h-15"} strokeWidth={i % 5 ? 1.5 : 3}/>
-              {i < 30 && <path d="M-137 0h-32" strokeOpacity=".55"/>}
+              {i * 2 < duration && <path d="M-137 0h-32" strokeOpacity=".55"/>}
             </g>
           ))}
           <g transform="scale(1.15)">
             <text x="-190" y="7">0</text>
-            <text x="-134" y="-126">15</text>
-            <text y="-177">30</text>
-            <text x="134" y="-126">45</text>
-            <text x="190" y="7">60</text>
+            <text x="-134" y="-126">30</text>
+            <text y="-177">60</text>
+            <text x="134" y="-126">90</text>
+            <text x="197" y="7">120</text>
           </g>
-          <g transform={`rotate(${minute * 3})`}>
+          <g transform={`rotate(${duration * 1.5})`}>
             <path d="M-194 0h77" strokeWidth="4"/>
             <circle cx="-153" r="9" fill="currentColor"/>
           </g>
           <path d="M-190 6H190M-178 11H178" strokeOpacity=".5"/>
-          <text transform="translate(0 -67) scale(1.15)">Token</text>
-          <text transform="translate(0 -24) scale(1.55)">{valid ? "Valid" : "Expired"}</text>
+          <text transform="translate(0 -67) scale(1.15)">Ends at</text>
+          <text transform="translate(0 -24) scale(1.55)">{finish}</text>
         </g>
       </svg>
       <label>
-        Time in class <span aria-hidden="true">· {minute} min</span>
-        <input type="range" min="0" max="60" value={minute} aria-valuetext={`${minute} of 60 minutes`}
-          onChange={event => setMinute(event.target.valueAsNumber)}/>
+        Start 16:00 <span aria-hidden="true">· {duration} min</span>
+        <input type="range" min="15" max="120" step="15" value={duration} aria-label="Lesson duration"
+          aria-valuetext={`${duration} minutes`} onChange={event => setDuration(event.target.valueAsNumber)}/>
       </label>
-      <output>
-        {valid ? `The token expires in ${duration}.`
-          : minute === 60 ? "Class is over. The token expired halfway through."
-          : `The token has expired. Class ends in ${duration}.`}
-      </output>
+      <div className="choices" role="group" aria-label="Payment record">
+        <button type="button" aria-pressed={!paid} onClick={() => setPaid(false)}>Lesson only</button>
+        <button type="button" aria-pressed={paid} onClick={() => setPaid(true)}>Link payment</button>
+      </div>
+      <output>Algebra · 16:00–{finish}. {paid ? "Payment 07 is linked to this lesson." : "The lesson can be saved before a payment is recorded."}</output>
     </figure>
   );
 }
 
-const deliveries = [
-  { label: "First four", fifth: null, result: "Three of four deliveries arrived on time. Add a fifth delivery to the tally." },
-  { label: "Fifth on time", fifth: true, result: "Both counts go up. Four of five deliveries arrived on time." },
-  { label: "Fifth late", fifth: false, result: "Only the total goes up. Three of five deliveries arrived on time." },
-];
+const orders = [
+  { label: "On time", result: "The fifth order arrives as planned. Neither count changes." },
+  { label: "Late", result: "The shipment arrives after the due date. The report adds a delay." },
+  { label: "Cancelled", result: "The order is cancelled. The pharmacy still needs to source those medicines." },
+] as const;
 
 function SupplierTally() {
-  const [scenario, setScenario] = useState(deliveries[0]);
-  const record = [true, true, false, true, scenario.fifth];
-  const onTime = record.filter(Boolean).length;
-  const total = record.filter(item => item !== null).length;
+  const [scenario, setScenario] = useState<(typeof orders)[number]>(orders[1]);
+  const record = ["On time", "Cancelled", "Late", "On time", scenario.label];
+  const late = record.filter(status => status === "Late").length;
+  const cancelled = record.filter(status => status === "Cancelled").length;
 
   return (
     <figure className="experiment">
-      <figcaption><span>Supplier deliveries</span><small>Illustrative tally</small></figcaption>
-      <svg viewBox="0 0 560 260" role="img" aria-label={`Each bottle marks one delivery. ${onTime} of ${total} arrived on time.`}>
+      <figcaption><span>Supplier orders</span><small>Illustrative tally</small></figcaption>
+      <svg viewBox="0 0 560 260" role="img" aria-label={`Five orders. ${late} late, ${cancelled} cancelled.`}>
         <g stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
-          {record.map((punctual, i) => (
+          {record.map((status, i) => (
             <g key={i} transform={`translate(${72 + i * 104} 0)`}>
-              <g strokeDasharray={punctual === null ? "5 6" : undefined} opacity={punctual === null ? .55 : 1}>
+              <g strokeDasharray={status === "Cancelled" ? "5 6" : undefined} opacity={status === "Cancelled" ? .55 : 1}>
                 <rect x="-25" y="26" width="50" height="22" rx="4"/>
                 <path d="M-20 48V59C-20 72-37 68-37 90V174Q-37 186-25 186H25Q37 186 37 174V90C37 68 20 72 20 59V48Z"
-                  fill="currentColor" fillOpacity={punctual === null ? 0 : i === 4 ? .23 : .06}/>
+                  fill="currentColor" fillOpacity={status === "Cancelled" ? 0 : i === 4 ? .23 : .06}/>
               </g>
-              {punctual === null ? <path d="M-12 126H12M0 114V138" strokeWidth="3"/> : <>
+              {status === "Cancelled" ? <path d="M-14 112L14 140M14 112L-14 140" strokeWidth="3"/> : <>
                 <path d="M-18 37H21" strokeWidth="15" strokeDasharray="2 4"/>
                 <path d="M-20 55H20M-37 94H37M-37 158H37M-27 166V171Q-27 176-22 176H-10"/>
-                {punctual ? <path d="M-15 125L-5 136L16 114" strokeWidth="5"/> :
+                {status === "On time" ? <path d="M-15 125L-5 136L16 114" strokeWidth="5"/> :
                   <><circle cy="126" r="17" strokeWidth="3"/><path d="M0 114V126L9 131" strokeWidth="3"/></>}
               </>}
             </g>
@@ -84,12 +84,12 @@ function SupplierTally() {
           <path d="M14 187H546M24 194H536M280 209V241"/>
         </g>
         <g textAnchor="middle" transform="translate(280 233) scale(1.25)">
-          <text x="-107">On time {onTime}</text>
-          <text x="107">Total {total}</text>
+          <text x="-107">Late {late}</text>
+          <text x="107">Cancelled {cancelled}</text>
         </g>
       </svg>
-      <div className="choices">
-        {deliveries.map(item => (
+      <div className="choices" role="group" aria-label="Fifth order">
+        {orders.map(item => (
           <button key={item.label} type="button" aria-pressed={scenario === item} onClick={() => setScenario(item)}>
             {item.label}
           </button>
@@ -100,89 +100,85 @@ function SupplierTally() {
   );
 }
 
-const layers = [
-  {
-    name: "View",
-    drawing: "M-44 -14H44V9H-16L-30 18V9H-44ZM-32 -6H28M-32 1H6",
-    detail: "The view would show the comment beside the change under review.",
-  },
-  {
-    name: "Controller",
-    drawing: "M-62 0H-28Q-17 0-10-7T8-14H44M-28 0Q-17 0-10 7T8 14H44M34-20L44-14L34-8M34 8L44 14L34 20",
-    detail: "The controller would pass the submitted text and the chosen pull request to the model.",
-  },
-  {
-    name: "Model",
-    drawing: "M-54 -12H-16V12H-54ZM16 -12H54V12H16ZM-16 0H16M-46-4H-24M-46 4H-34M24-4H46M24 4H36",
-    detail: "The model would keep track of which pull request the comment belongs to.",
-  },
+// DEVIFY proposes four weighted terms. Everyone here has active reviews,
+// and equal points and badges, so only the two terms shown affect the rank.
+const reviewers = [
+  { name: "Amal", reviews: 4, rating: 4.9 },
+  { name: "Yassine", reviews: 2, rating: 4.7 },
+  { name: "Rim", reviews: 1, rating: 4.1 },
 ];
 
 function ReviewSketch() {
-  const [focus, setFocus] = useState(layers[1]);
+  const [weight, setWeight] = useState(2);
+  const ranked = reviewers.map(person => ({
+    ...person, score: person.rating + weight / person.reviews,
+  })).sort((a, b) => b.score - a.score);
 
   return (
     <figure className="experiment">
-      <figcaption><span>One review comment</span><small>MVC sketch</small></figcaption>
-      <svg viewBox="0 0 560 260" role="img" aria-label={`Three proposed layers for a review comment. ${focus.name} selected.`}>
-        <g stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
-          <path d="M44 50V210M316 50V210" strokeDasharray="3 6" strokeOpacity=".35"/>
-          {layers.map((layer, i) => {
-            const active = focus === layer;
-            return (
-              <g key={layer.name} transform={`translate(180 ${50 + i * 80})`}>
-                <g strokeOpacity={active ? 1 : .55}>
-                  <path d="M-136 0L0-34L136 0L0 34Z" strokeWidth={active ? 3 : 1.5}
-                    fill="currentColor" fillOpacity={active ? .18 : .03}/>
-                  <path d="M-136 0V6L0 40L136 6V0M0 34V40"/>
-                  <path d={layer.drawing} strokeWidth={active ? 3 : 2}/>
-                  <path d="M136 0H176" strokeDasharray={active ? undefined : "4 5"}/>
-                  <circle cx="176" r={active ? 6 : 3} fill={active ? "currentColor" : "none"}/>
-                </g>
-                <text transform="translate(196 8) scale(1.15)" fontWeight={active ? 700 : 400}>{layer.name}</text>
-              </g>
-            );
-          })}
-        </g>
+      <figcaption><span>Reviewer shortlist</span><small>Sample weights</small></figcaption>
+      <svg viewBox="0 0 560 260" role="img" aria-label={ranked.map(r =>
+        `${r.name}, rating ${r.rating}, ${r.reviews} open, score ${r.score.toFixed(2)}`).join(". ")}>
+        <text x="0" y="26">Reviewer</text>
+        <text x="205" y="26" textAnchor="middle">Rating</text>
+        <text x="321" y="26" textAnchor="middle">Open</text>
+        <text x="554" y="26" textAnchor="end">Score</text>
+        {ranked.map(({name, rating, reviews, score}, i) => (
+          <g key={name} transform={`translate(0 ${72 + i * 74})`}>
+            <text y="5">{name}</text>
+            <text x="205" y="5" textAnchor="middle">{rating}</text>
+            <text x="321" y="5" textAnchor="middle">{reviews}</text>
+            <text x="554" y="5" textAnchor="end" fill="currentColor">{score.toFixed(2)}</text>
+            <path d="M0 25H556" stroke="currentColor" opacity=".17"/>
+            <path d={`M0 25H${rating * 80}`} stroke="currentColor" strokeWidth="4" opacity=".55"/>
+            <path d={`M${rating * 80} 25H${score * 80}`} stroke="currentColor" strokeWidth="6"/>
+            <circle cx={score * 80} cy="25" r="5" fill="currentColor"/>
+          </g>
+        ))}
       </svg>
-      <div className="choices">
-        {layers.map(layer => (
-          <button key={layer.name} type="button" aria-pressed={focus === layer} onClick={() => setFocus(layer)}>
-            {layer.name}
-          </button>
+      <div className="choices" role="group" aria-label="Workload weight">
+        {["Rating only", "Weight 1", "Weight 2"].map((name, i) => (
+          <button key={name} type="button" aria-pressed={weight === i} onClick={() => setWeight(i)}>{name}</button>
         ))}
       </div>
-      <output>{focus.detail}</output>
+      <output>{ranked[0].name} ranks first. {weight === 0 ? "Only the reviewer rating counts." :
+        `Each reviewer gets a bonus of ${weight} divided by their number of open reviews.`}</output>
     </figure>
   );
 }
 
 export const structure = {
   "tutoring-manager": {
-    label: "Spring Boot API · 2026",
-    prompt: "A lesson can outlast a login.",
-    intro: "Tutoring Manager tracks students, classes, enrollments and payments. When I built the user endpoints for its Spring Boot API, I had to think about two kinds of sessions. A tutoring session can keep going after a user’s login expires.",
-    question: "Which clock decides access?",
-    insight: "The API uses a JSON Web Token to identify the user. In this example, the token is valid at minute 29. At minute 30 it expires, with half the lesson still ahead.",
-    note: "I set up the Maven project, organized the service layers and handled session expiry at login. To test the cutoff, I’d send the same request twice, once just before expiry and once exactly at it.",
+    label: "Tutoring platform · Backend",
+    prompt: "A tutor’s day, from enrollment to payment.",
+    intro: "I built the Spring Boot API behind our tutoring app. Tutors can enroll a student, schedule lessons and link them to payments. I added sign-in and ownership checks so each tutor can manage their own records.",
+    question: "How do you book a lesson before it’s paid for?",
+    insight: "Every lesson needs an enrollment, which ties a student to a class. The payment reference is optional. That lets a tutor book a session today and attach the payment when it comes in.",
+    note: "I made the lesson service follow the enrollment back to the student to check who owns the record. Each booking carries its own start time and duration, with an hour as the default.",
+    evidence: "See the lesson service",
+    href: "https://github.com/AbdelAziz-Mseddi/Tutoring_Manager-Server/blob/0c8e53f3bbc2614f820f5550778752c54376450a/src/main/java/server/service/TutoringSessionService.java",
     Figure: LessonClock,
   },
   "pharmacy-management": {
-    label: "Group coursework · 2026",
-    prompt: "One delivery can change two numbers.",
-    intro: "Our group used Java and MySQL to track prescriptions and stock moving in and out of a pharmacy. My part was to control how the rest of the program could change a supplier’s performance record.",
-    question: "Five on time out of four deliveries?",
-    insight: "Imagine two editable fields for total deliveries and deliveries that arrived on time. Five is a perfectly good value for either field. You only spot the mistake when you read the two together.",
-    note: "I restricted direct access to the fields in the Java model. In this example, the only way to change the tally is to record a delivery. The object can then update both counts together and keep them consistent.",
+    label: "Java desktop application · 2026",
+    prompt: "Which suppliers can a pharmacy count on?",
+    intro: "Our team built a desktop app for sales, stock alerts and supplier orders. I worked on the supplier report, connecting the figures returned by MySQL to the table pharmacy staff see in Java Swing.",
+    question: "What happened to the fifth order?",
+    insight: "Of the first four orders, one was late and one was cancelled. Change the outcome of the fifth. A delay means the medicines arrived eventually. A cancellation leaves the pharmacy with a gap to fill.",
+    note: "Our report keeps those counts separate for each supplier. I moved them behind methods on the Java model and updated both the database reader and the table to use them.",
+    evidence: "See my reporting changes",
+    href: "https://github.com/AbdelAziz-Mseddi/Pharmacy-Management-System-PMS-/commit/8bc27cdd2c955105492ec9db8f814bde0ea6d689",
     Figure: SupplierTally,
   },
   devify: {
-    label: "INSAT · Design study · 2026",
-    prompt: "Where does a review comment belong?",
-    intro: "Devify was an INSAT software design project for people reviewing pull requests together. I set up the initial project structure around the model, view and controller, then reworked the layout. The project stopped at design and scaffolding.",
-    question: "What if the comment moves?",
-    insight: "Imagine moving a comment from the margin of a code change to a panel below it. The view would change. The comment would still belong to the same pull request in the model.",
-    note: "I’d check the split on paper by listing what the controller needs when a reviewer hits Send. The text and the pull request both matter. The position of the comment box belongs entirely to the view.",
+    label: "INSAT · UML design study",
+    prompt: "Who should review the next pull request?",
+    intro: "We designed a code review platform that weighs a reviewer’s experience against their current workload. I mapped out how the controllers and data repositories would exchange reviewer assignments, decisions and rewards.",
+    question: "When should a lighter workload win?",
+    insight: "Our design ranks available reviewers by workload, rating, points and badges, then suggests up to five people. In this example, everyone has the same points and badges. The brighter part of each line shows the bonus for having fewer open reviews.",
+    note: "Start with rating alone and Amal leads. Give workload more weight and Rim moves ahead with a single open review. The example uses invented profiles and weights to show how the UML design would behave.",
+    evidence: "See the selection algorithm",
+    href: "https://github.com/AbdelAziz-Mseddi/DEVIFY/blob/df1a63870e3011c8dfcc1959adc759c853cb85f6/diagrammes/sources/diagrammes_activite.puml",
     Figure: ReviewSketch,
   },
 } as const;

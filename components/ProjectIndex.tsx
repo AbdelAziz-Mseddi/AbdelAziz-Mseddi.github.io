@@ -5,19 +5,6 @@ import { getAllProjects } from "@/lib/content";
 import { useProjectTake } from "@/lib/eggs/navigateWithTransition";
 import { IndexPrint } from "./IndexPrint";
 
-const subjects: Record<string, string> = {
-  "logz-fraudec": "Flagging suspicious insurance claims",
-  "cr3m3-brul33": "Decoding signals from an IoT device",
-  "tutoring-manager": "Scheduling lessons and tracking payments",
-  lumen: "Checking the credibility of online content",
-  "sockets-tp": "Comparing TCP and UDP clients in C",
-  "driveguard-ai": "Scoring driving risk from sensor data",
-  "pharmacy-management": "Tracking prescriptions and stock",
-  devify: "Designing a pull request review system",
-  drose: "Managing offline playlists from the terminal",
-  "campus-connect": "Bike sharing at INSAT",
-};
-
 const projects = getAllProjects();
 
 export function ProjectIndex({ featured }: { featured: string[] }) {
@@ -58,7 +45,7 @@ export function ProjectIndex({ featured }: { featured: string[] }) {
                 <IndexPrint id={id} />
                 <div>
                   <strong style={shot.title && { ...shot.title, display: "inline-block" }}>{title}</strong>
-                  <p style={shot.label}>{subjects[id] ?? subtitle ?? stack.slice(0, 2).join(" · ")}</p>
+                  <p style={shot.label}>{subtitle ?? stack.slice(0, 2).join(" · ")}</p>
                 </div>
                 <span className="index-year">{year}</span>
                 <span className="index-arrow" aria-hidden="true">↗</span>

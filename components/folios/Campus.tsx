@@ -3,7 +3,7 @@ import { useState } from "react";
 const waveform = [3, 7, 4, 13, 22, 10, 32, 25, 8, 12, 4, 3, 7, 16, 8, 5, 3, 10, 24, 31, 17, 26, 11, 6, 9, 3, 6, 15, 8, 4, 2];
 
 function VoiceCheck() {
-  const [voice, setVoice] = useState(false);
+  const [voice, setVoice] = useState(true);
   const [raw, setRaw] = useState(90);
   const score = voice ? raw : Math.min(raw, 55);
   const verdict = score < 30 ? "Verified" : score <= 70 ? "Suspicious" : "Fake";
@@ -12,7 +12,7 @@ function VoiceCheck() {
   if (voice) {
     explanation = `With a voice result, the score stays at ${score}%.`;
   } else if (verdict === "Verified") {
-    explanation = `The transcript scored ${score}%. Neither voice detector responded.`;
+    explanation = `The score is ${score}%. Only the words were checked.`;
   } else if (score < raw) {
     explanation = `Without a voice result, ${raw}% drops to ${score}%.`;
   } else {
@@ -139,21 +139,23 @@ function LastDock() {
 export const campus = {
   lumen: {
     label: "Menacraft · 2026",
-    prompt: "Can a transcript reveal a cloned voice?",
-    intro: "Our team built Lumen at Menacraft to check a post’s authenticity, context and source. Take a voice note forwarded to your group chat. Even if a model wrote every word, a person could have read it aloud.",
-    question: "What if neither voice detector answers?",
-    insight: "Lumen sends the recording to two voice detectors while it transcribes the speech. If neither detector responds, the engine caps the AI generation score at 55%. A “Fake” verdict requires more than 70%.",
-    note: "Choose “Words only” and lower the score to 20%. Lumen still says “Verified” because the score is below 30%. A cloned voice could be reading words you wrote yourself. I’d show “Voice unchecked” whenever both detectors fail.",
+    prompt: "Who wrote it? Who actually said it?",
+    intro: "A person can read an AI-written script aloud. Our Menacraft team built Lumen to check media, investigate the context of a claim and assess its source. I documented how the verification engines combine evidence and where the scores need caution.",
+    question: "What can a transcript prove?",
+    insight: "Lumen runs two voice checks in parallel with transcription. It weighs the available results and explains the score. Try the same raw score with and without a voice result.",
+    note: "At 90%, the example crosses the threshold for “Fake” with voice evidence. With words alone, the engine caps the score at 55% and returns “Suspicious”. A script can raise a question about the clip, but the voice itself still needs checking.",
+    evidence: "Read the audio scoring logic",
+    href: "https://github.com/khaledbaccour/lumen/blob/f0d8aefb12744edaea4ca38ab7eaa1fbdbd53182/lib/verification-engine.ts#L285-L330",
     Figure: VoiceCheck,
   },
   "campus-connect": {
-    label: "TRC 3.0 · 2026",
-    prompt: "One free dock, ten minutes away.",
-    intro: "Campus Connect was one of the ideas our team explored at TRC 3.0. Our bike-sharing prototype, CampusLoop, shows you how many docks are free at INSAT before you set off.",
+    label: "TRC 3.0 · Campus bike sharing",
+    prompt: "From the dorms to INSAT by bike.",
+    intro: "Our team prototyped a bike service for students. In CampusLoop, riders can check station availability, start a ride and pay by the minute. I worked on a second implementation, CyclO, connecting the phone app to the API and building the demo database.",
     question: "Who gets the last dock?",
-    insight: "Choosing INSAT doesn’t reserve a dock. The app checks for space when you tap “Arrive at Station”. If another rider has taken the last dock, your trip stays open and the timer keeps running.",
-    note: "I noticed that the error asks riders to try another station, but tapping again sends the same destination. At 0.05 DT a minute, the detour adds to the fare. I’d show nearby stations with free docks on that screen and let the rider choose again.",
-    source: "This example follows CampusLoop in the Campus Connect repository. CyclO has a separate codebase.",
+    insight: "CampusLoop checks the dock again at arrival. Get there first and a ten-minute trip closes at 0.50 DT. If another rider beats you to it, the trip stays active. Choosing a destination leaves the dock available to everyone.",
+    note: "For CyclO, I wrote PostgreSQL scripts for 90 bikes across four stations. My checks compare the station inventory, 13 completed trips and the corresponding charge count so the team can start each demo from a known state.",
+    source: "This ride illustrates the CampusLoop prototype. CyclO has a separate codebase.",
     Figure: LastDock,
   },
 } as const;

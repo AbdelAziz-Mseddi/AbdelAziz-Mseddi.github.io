@@ -7,17 +7,17 @@ const { projects } = require("../content/projects.json");
 
 const subject = {
   audito: "TuniHack winner · Security audits",
-  qrail: "Railway delay prediction",
-  insativity: "One calendar, many clubs",
-  "logz-fraudec": "Insurance fraud detection",
-  "cr3m3-brul33": "Reading an IoT device",
-  "tutoring-manager": "Scheduling and payments",
+  qrail: "Rail dispatch · Top 11 of 85",
+  insativity: "Club events and feedback",
+  "logz-fraudec": "Reviewing cyber claims",
+  "cr3m3-brul33": "Securinets · Hardware CTF winner",
+  "tutoring-manager": "Backend for tutors",
   lumen: "Voice and content verification",
-  "sockets-tp": "Network programming in C",
-  "driveguard-ai": "Driving risk from sensor data",
-  "pharmacy-management": "Tracking prescriptions and stock",
-  devify: "Designing a code review platform",
-  drose: "Playlists from the terminal",
+  "sockets-tp": "Concurrent servers in C",
+  "driveguard-ai": "Top 10 · Live driving dashboard",
+  "pharmacy-management": "Stock and supplier reports",
+  devify: "Matching reviewers to pull requests",
+  drose: "Offline playlists · CLI v1.2.0",
   "campus-connect": "Campus bike sharing",
 };
 const asset = (file, type) =>

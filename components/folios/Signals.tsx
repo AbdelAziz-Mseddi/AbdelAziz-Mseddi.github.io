@@ -44,7 +44,51 @@ function PulseWidth() {
           aria-valuetext={duration(width)}
           onChange={event => setWidth(event.currentTarget.valueAsNumber)}/>
       </label>
-      <output>The line stays low for {8 - width} µs before the next rise at 8 µs.</output>
+      <output>Duty cycle {(width / 8) * 100}%. The line stays high for {width} µs and low for {8 - width} µs.</output>
+    </figure>
+  );
+}
+
+// Offsets from our two clock connections, recorded in test 5a at 21:50:06 and 21:50:14.
+function ClockService() {
+  const [showReads, setShowReads] = useState(false);
+  const [second, setSecond] = useState(8);
+  const x = (s: number) => 42 + s * 7;
+  const message = second < 8 ? "Client A is streaming. Client B hasn’t joined yet."
+    : second < 60 ? "Both clients are receiving the time."
+    : second < 68 ? "Client A has finished. Client B is still streaming."
+    : "Both clients received a full minute of service.";
+
+  return (
+    <figure className="experiment">
+      <figcaption><span>Clock service</span><small>{showReads ? "Illustrative reads" : "Recorded timings"}</small></figcaption>
+      <div className="choices" role="group" aria-label="Clock experiment">
+        <button type="button" aria-pressed={!showReads} onClick={() => setShowReads(false)}>Concurrent clients</button>
+        <button type="button" aria-pressed={showReads} onClick={() => setShowReads(true)}>Message boundaries</button>
+      </div>
+      {showReads ? <ClockReads/> : <>
+        <svg viewBox="0 0 560 260" role="img" aria-label="Two 60-second connections overlap from second 8 until second 60.">
+          <rect x={x(8)} y="42" width={52*7} height="152" fill="currentColor" opacity=".08"/>
+          <path d="M98 42V194M462 42V194" stroke="currentColor" strokeDasharray="4 4"/>
+          <text x="280" y="27" textAnchor="middle">52 s together</text>
+          {[0,8].map((start,i) => (
+            <g key={start} transform={`translate(${x(start)} ${i ? 164 : 85})`}>
+              <text x="210" y="-14" textAnchor="middle">Client {i ? "B" : "A"}</text>
+              <rect width="420" height="23" stroke="currentColor" strokeWidth="2"/>
+              <rect width={Math.max(0, Math.min(60, second-start)) * 7} height="23" fill="currentColor" opacity=".48"/>
+              {Array.from({length:59}, (_, n) =>
+                <path key={n} d={`M${7*(n+1)} 0v23`} stroke="currentColor" opacity=".55"/>)}
+            </g>
+          ))}
+          <path d={`M${x(second)} 39v166`} stroke="#fff" strokeWidth="3"/>
+          {[0,8,60,68].map(t => <text key={t} x={x(t)} y="237" textAnchor="middle">{t}s</text>)}
+        </svg>
+        <label>Elapsed time · {second} s
+          <input type="range" min="0" max="68" value={second} aria-label="Elapsed time" aria-valuetext={`${second} seconds`}
+            onChange={event => setSecond(event.target.valueAsNumber)}/>
+        </label>
+        <output>{message}</output>
+      </>}
     </figure>
   );
 }
@@ -62,8 +106,7 @@ function ClockReads() {
   const reads = count === 1 ? "1 read" : `${count} reads`;
 
   return (
-    <figure className="experiment">
-      <figcaption><span>Clock service</span><small>Illustrative reads</small></figcaption>
+    <>
       <svg viewBox="0 0 560 260" role="img"
         aria-label={`The server writes two 18-byte lines. The client receives all 36 bytes in ${reads}.`}>
         <text x="12" y="32">Server</text>
@@ -95,27 +138,29 @@ function ClockReads() {
         ))}
       </div>
       <output>{result}</output>
-    </figure>
+    </>
   );
 }
 
 export const signals = {
   "cr3m3-brul33": {
     label: "Securinets · Hardware CTF winner",
-    prompt: "A longer pulse can repeat just as often.",
-    intro: "At a Securinets workshop on IoT devices, we used Saleae Logic to trace digital signals and debug the protocols that devices use to communicate. Mayssam Hergli, Senda Derouiche and I won the hardware capture-the-flag as CR3M3 BRUL33.",
-    question: "Which two edges tell you the width?",
-    insight: "The pulse begins when the line rises. The time until it falls is the pulse width. Measure from that same rise to the next rise for the period, the length of a full cycle.",
-    note: "A counter that records only rising edges would see the same two ticks at every setting here. To tell a short pulse from a long one, it would need to record when the line falls too.",
+    prompt: "Reading an IoT device one pulse at a time.",
+    intro: "Mayssam Hergli, Senda Derouiche and I won the hardware capture-the-flag at Securinets. We used Saleae Logic to inspect signals on a wire and work out how devices were talking to each other.",
+    question: "What changes between two rising edges?",
+    insight: "A logic analyzer lets me measure the time between transitions. In this sample, the line rises every eight microseconds. Move the falling edge and the frequency stays at 125 kHz, even as the pulse changes shape.",
+    note: "Try two microseconds, then six. Both traces repeat at the same rate. The line spends a quarter of each cycle high in the first trace and three quarters in the second. That fraction is the duty cycle.",
     Figure: PulseWidth,
   },
   "sockets-tp": {
     label: "INSAT · Networking lab",
-    prompt: "How did 61 lines fit into 19 reads?",
-    intro: "For a networking course at INSAT, I wrote TCP and UDP clients in C using BSD sockets on Unix. The TCP server sent the time in French once a second for a minute, then signed off with “Au revoir.”",
-    question: "Where does one message end?",
-    insight: "TCP delivers bytes in order. A read can stop halfway through a line or return several at once. The UDP server puts each line in a separate datagram, which keeps the lines distinct.",
-    note: "I documented the protocol and wrote tests that counted calls to recv() that returned data. With a second between sends, the TCP client recorded 61 reads. In one run without the pause, it recorded 19. Both runs delivered all 61 lines.",
-    Figure: ClockReads,
+    prompt: "Three services running side by side.",
+    intro: "I wrote the TCP and UDP servers in C for our networking lab. While one client streamed the time, my concurrent server sent a process count to a second client and a file to a third. Mohamed Amine Barkati built the clients.",
+    question: "52 seconds of overlap",
+    insight: "We started a second clock client eight seconds into a one-minute stream. Both received the time for the next 52 seconds. I used fork() to give each connection its own process so the server could keep accepting clients.",
+    note: "I also tested how the sending rhythm changed the reads. With a pause between lines, the TCP client read 61 lines in 61 calls. Sent back to back, the same 61 lines arrived in 19 reads in one run.",
+    evidence: "Read our lab report",
+    href: "https://github.com/aminebarkati/networkingProject-sockets-interface/blob/8e8b57767de35ef1e05d9727103bcde42ddaab4b/COMPTE_RENDU.md#L418-L476",
+    Figure: ClockService,
   },
 } as const;

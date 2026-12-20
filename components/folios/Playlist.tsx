@@ -47,11 +47,13 @@ function Playlist() {
 export const playlist = {
   drose: {
     label: "Personal · Python CLI · v1.2.0",
-    prompt: "The third track is missing.",
-    intro: "I wanted my playlists offline. I wrote a small Python command line tool for the job, then spent a lot of time on what happens when one song in the middle of a playlist fails.",
-    question: "Why should track four care?",
-    insight: "If an error ends the whole batch, every track after the missing one has to wait for me to intervene. So I changed dRose to handle the failure on that track and move on.",
-    note: "I added a spinner and a song counter so I could check progress at a glance. The operating system check runs at startup. An incompatible setup would affect every track, so that’s a good reason to stop the whole queue.",
+    prompt: "My playlists, offline.",
+    intro: "I wanted to take my music offline without saving every song on every playlist. I built dRose so I can take a whole playlist or pick tracks at the prompt. It converts the audio with FFmpeg and can bundle the result into a ZIP.",
+    question: "One missing track, five saved",
+    insight: "In this six-track example, the third song is unavailable. Stopping there would leave me with two songs. dRose reports the failure and carries on, so the last three get saved too.",
+    note: "I wrote a regression test for the other kind of skip, the one I choose. It answers yes, no, yes at the prompt and checks that the downloader runs twice.",
+    evidence: "Read the track selection test",
+    href: "https://github.com/AbdelAziz-Mseddi/dRose/commit/b2a27426592afc11f601b5ee8d8b4b65fd28a160",
     Figure: Playlist,
   },
 } as const;

@@ -8,16 +8,16 @@ import type { PlateId } from "./Plate";
 const folios = { ...campus, ...playlist, ...review, ...signals, ...structure };
 
 const actions: Record<PlateId, string> = {
-  "logz-fraudec": "Compare the clocks",
+  "logz-fraudec": "Inspect a claim",
   "cr3m3-brul33": "Measure a pulse",
-  "tutoring-manager": "Move the clock",
+  "tutoring-manager": "Book a lesson",
   lumen: "Compare the signals",
-  "sockets-tp": "Inspect the reads",
-  "driveguard-ai": "Replay the drive",
-  "pharmacy-management": "Log a delivery",
-  devify: "Trace a comment",
+  "sockets-tp": "Replay the test",
+  "driveguard-ai": "Test a score",
+  "pharmacy-management": "Compare orders",
+  devify: "Rank reviewers",
   drose: "Compare the queues",
-  "campus-connect": "Try the last dock",
+  "campus-connect": "Follow a ride",
 };
 
 export function getFolio(id: string) {

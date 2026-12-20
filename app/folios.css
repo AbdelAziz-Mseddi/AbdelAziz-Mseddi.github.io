@@ -197,6 +197,12 @@
 }
 .folio .case-notes { scroll-margin-top:0; align-items:start }
 .folio .case-description { text-wrap:pretty }
+.experiment .trace-unit {margin-top:20px;font:13px/1.5 var(--font-jetbrains-mono)}
+.experiment figcaption + .choices { border-bottom:1px solid var(--border) }
+@media(max-width:380px) {
+  .sockets-tp .experiment figcaption + .choices {gap:0 8px}
+  .sockets-tp .experiment figcaption + .choices button {font-size:12px}
+}
 @media(max-width:1150px) {
   .folio .intro-text { font-size:16px }
   .folio .question { margin-top:22px }

@@ -14,7 +14,7 @@ const selection = [
   },
   {
     id:"qrail", label:"Vectors in Orbit · Top 11 of 85", caption:"Station network",
-    text:"We built a rail simulator where dispatchers can compare three responses to a disruption with waiting it out.",
+    text:"Our simulator lets dispatchers compare three ways to handle a disruption across 50 stations.",
   },
   {
     id:"insativity", label:"INSAT · Campus events", caption:"Club calendar",

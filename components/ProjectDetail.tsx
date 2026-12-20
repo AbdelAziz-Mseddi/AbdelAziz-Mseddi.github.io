@@ -85,7 +85,7 @@ export function ProjectDetail({ project }: { project: Project }) {
           <h2 id="engineering-question">{story.question}</h2>
           <p>{story.insight}</p>
           <p>{story.note}</p>
-          {study && <a className="external" href={study.href} target="_blank" rel="noreferrer">{study.evidence} <span aria-hidden="true">↗</span></a>}
+          {"href" in story && <a className="external" href={story.href} target="_blank" rel="noreferrer">{story.evidence} <span aria-hidden="true">↗</span></a>}
         </div>
       </section>}
       <dl className="credits">
