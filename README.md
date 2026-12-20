@@ -32,8 +32,10 @@ and commits do not publish anything.
   coast, or hold it still before lifting your finger to keep the angle.
   Scroll or pinch to zoom and Shift-drag to pan. Zooming above 100% pauses
   automatic rotation until you restart it. The arrow keys rotate, plus and
-  minus zoom, and Home resets the camera. Choose **Print** for the original
-  illustration and Escape to return to the project.
+  minus zoom, and Home resets the camera. **About this model** pauses the
+  turn and explains a detail of the artwork. Escape dismisses the note and
+  restores the previous rotation setting. Choose **Print** for the original
+  illustration or press Escape again to return to the project.
 - The portrait uses curved hatching and a hand-traced silhouette. The Zizou lettering is an original illustration. Hover
   to reveal a small area, or press it to switch to the photograph.
   Each of the four engineering notes gives a different example.

@@ -53,10 +53,10 @@
   color:var(--foreground); user-select:none;
 }
 .plate-view[open] {
-  display:grid; grid-template-rows:auto minmax(0,1fr) auto;
+  display:grid; grid-template-rows:auto minmax(0,1fr) auto auto; grid-template-columns:minmax(0,1fr);
 }
 .plate-view::backdrop { background:#08090b }
-.plate-head, .plate-foot, .plate-view [role=group]:not(.plate-stage) {
+.plate-head, .plate-foot, .plate-guide, .plate-view [role=group]:not(.plate-stage) {
   display:flex; align-items:center;
 }
 .plate-head, .plate-foot { min-height:clamp(66px,9dvh,100px); gap:clamp(14px,3vw,42px) }
@@ -79,7 +79,7 @@
 .plate-view button svg { width:21px; height:21px; stroke:currentColor; stroke-width:1.55; stroke-linecap:round; stroke-linejoin:round; fill:none }
 .plate-stage {
   isolation:isolate; position:relative; display:grid; place-items:center; overflow:hidden;
-  touch-action:none; cursor:grab;
+  container-type:size; touch-action:none; cursor:grab;
 }
 .plate-stage[data-mode=model] {
   background:radial-gradient(closest-side at center, color-mix(in srgb,var(--ink) 9%,transparent),transparent 96%);
@@ -92,7 +92,7 @@
 .plate-stage img { transition:none }
 .plate-stage [role=status] { color:var(--ink) }
 .plate-dial {
-  position:absolute; width:min(72%,70dvh); aspect-ratio:1;
+  position:absolute; width:min(72%,70dvh); max-width:96cqh; aspect-ratio:1;
   color:color-mix(in srgb,var(--ink) 30%,transparent);
   border-radius:50%; border:1px solid color-mix(in srgb,currentColor 48%,transparent);
 }
@@ -105,26 +105,48 @@
   background:repeating-conic-gradient(currentColor 0 .3deg,transparent .33deg 30deg);
   mask:radial-gradient(closest-side,transparent calc(100% - 16px),black calc(100% - 15px));
 }
+.plate-caption {
+  max-width:58ch; margin-inline:auto; text-align:center; text-wrap:balance; user-select:text;
+  font-size:clamp(16px,1.25vw,21px); line-height:1.48; letter-spacing:-.012em;
+}
+.plate-caption:not(:empty) { padding-block:10px clamp(16px,2.6dvh,34px) }
+@media (prefers-reduced-motion:no-preference) {
+  .plate-caption:not(:empty) { animation:plate-note-in .24s ease-out }
+  @keyframes plate-note-in { from { opacity:0; transform:translateY(4px) } }
+}
 .plate-foot {
   justify-content:space-between; border-top:1px solid var(--border);
   font:13px var(--font-jetbrains-mono); color:var(--muted);
 }
+.plate-guide { gap:clamp(14px,3vw,54px) }
+.plate-foot .plate-about {
+  display:flex; align-items:center; gap:6px; white-space:nowrap; color:var(--ink);
+  font:500 15px/1 var(--font-space-grotesk); border-radius:0;
+}
+.plate-view .plate-about:focus-visible { outline-offset:2px }
+.plate-about svg { max-width:16px }
 .plate-foot p > span:first-child { color:var(--ink); margin-inline:.55em }
 .plate-foot output { width:5ch; text-align:center; color:var(--ink) }
 .plate-foot button { color:var(--foreground); border-radius:50% }
 .plate-foot .plate-spin { color:var(--ink) }
 .plate-foot .plate-spin svg { fill:currentColor; stroke-width:.75; width:19px; height:19px }
 .plate-foot button:disabled { opacity:.35; cursor:default }
-.plate-foot button:not(:disabled):hover { background:var(--border); color:var(--ink) }
+.plate-foot [role=group] button:not(:disabled):hover { background:var(--border); color:var(--ink) }
 .plate-foot button:nth-last-child(4),.plate-foot button:last-child { margin-left:14px }
+@media(max-width:940px) {
+  .plate-about + p > span:first-child { display:block; font-size:0 }
+}
 @media(max-width:740px) {
   .plate-head p { font-size:clamp(15px,4.8vw,22px) }
   .plate-head { gap:10px; padding-block:7px }
   .plate-head button { font-size:14px }
   .plate-head button span { display:none }
   .plate-head [role=group] { gap:4px }
+  .plate-caption { font-size:clamp(15px,3.9vw,16px); text-wrap:pretty }
   .plate-foot { flex-direction:column; justify-content:center; padding-block:12px max(12px,env(safe-area-inset-bottom)); gap:6px }
+  .plate-foot .plate-about { font-size:14px }
   .plate-foot p { font-size:clamp(10px,2.8vw,13px); text-align:center }
+  .plate-foot .plate-about + p { text-align:right; line-height:1.5 }
   .plate-foot button:nth-last-child(4),.plate-foot button:last-child { margin-left:6px }
   .plate-dial { width:min(84%,62dvh) }
 }
@@ -135,9 +157,19 @@
 @media(max-height:540px) {
   .plate-head,.plate-foot { min-height:50px; padding-block:3px }
   .plate-head p { font-size:18px }
-  .plate-foot { flex-direction:row; justify-content:center }
+  .plate-foot { flex-direction:row; flex-wrap:wrap; justify-content:center }
+  .plate-guide { display:contents }
   .plate-foot p { display:none }
   .plate-dial { width:min(76%,62dvh) }
+  .plate-caption:not(:empty) { max-height:36dvh; overflow:auto; padding-block:5px 10px }
+}
+@media(max-height:540px) and (min-width:540px) {
+  .plate-view[open] { grid-template-columns:minmax(0,1fr) auto }
+  .plate-head,.plate-foot { grid-column:1/-1 }
+  .plate-caption:not(:empty) {
+    width:38vw; margin-inline:3vw; align-self:center; max-height:100%;
+    padding:0; text-align:left; text-wrap:pretty;
+  }
 }
 
 /* Examples share a drawing scale, controls and live text equivalents. */
