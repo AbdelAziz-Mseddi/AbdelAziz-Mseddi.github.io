@@ -1,8 +1,10 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 
 type Track = { trackId: string; title: string; artist: string };
+type Playback = { isPaused: boolean; isBuffering: boolean; position: number; duration: number };
 type Controller = {
-  addListener(event: "ready", listener: () => void): void;
+  addListener(event: "ready" | "playback_started", listener: () => void): void;
+  addListener(event: "playback_update", listener: (event: { data: Playback }) => void): void;
   play(): void;
   pause(): void;
   destroy(): void;
@@ -24,31 +26,48 @@ declare global {
 // Spotify calls the global once per script. Share that result across client
 // navigations, but let a later attempt recover from a blocked or failed load.
 let apiPromise: Promise<SpotifyAPI> | undefined;
+let extendLoad: (() => void) | undefined;
+const loadTimeout = 6_000;
 
 function loadSpotify() {
   if (!navigator.onLine) return Promise.reject(new Error("Offline"));
-  if (apiPromise) return apiPromise;
+  if (apiPromise) {
+    // Switching frames should reuse a pending script without inheriting
+    // the previous frame's nearly expired timer.
+    extendLoad?.();
+    return apiPromise;
+  }
 
   apiPromise = new Promise<SpotifyAPI>((resolve, reject) => {
+    let timeout: number;
     const script = document.createElement("script");
     script.src = "https://open.spotify.com/embed/iframe-api/v1";
     script.async = true;
-    const timeout = window.setTimeout(fail, 10000);
+
+    function cleanup() {
+      window.clearTimeout(timeout);
+      extendLoad = undefined;
+      window.removeEventListener("offline", fail);
+      script.onerror = null;
+      delete window.onSpotifyIframeApiReady;
+    }
 
     function fail() {
-      window.clearTimeout(timeout);
-      script.onerror = null;
+      cleanup();
       script.remove();
-      delete window.onSpotifyIframeApiReady;
       apiPromise = undefined;
       reject(new Error("Spotify unavailable"));
     }
 
+    extendLoad = () => {
+      window.clearTimeout(timeout);
+      timeout = window.setTimeout(fail, loadTimeout);
+    };
+    extendLoad();
+    window.addEventListener("offline", fail);
     script.onerror = fail;
     window.onSpotifyIframeApiReady = api => {
-      window.clearTimeout(timeout);
-      script.onerror = null;
-      delete window.onSpotifyIframeApiReady;
+      cleanup();
       resolve(api);
     };
     document.body.append(script);
@@ -64,10 +83,9 @@ function destroyPlayer(player: Controller | null) {
   }
 }
 
-export function GalleryPlayer({ track }: { track: Track }) {
+export function GalleryPlayer({ track, playOnReadyRef }: { track: Track; playOnReadyRef: RefObject<boolean> }) {
   const host = useRef<HTMLDivElement>(null);
   const controller = useRef<Controller | null>(null);
-  const autoplay = useRef(true);
   const [status, setStatus] = useState<"loading" | "ready" | "offline" | "unavailable">("loading");
   const [attempt, setAttempt] = useState(0);
   const name = `${track.title} by ${track.artist}`;
@@ -76,7 +94,10 @@ export function GalleryPlayer({ track }: { track: Track }) {
   useLayoutEffect(() => {
     const container = host.current!;
     let disposed = false;
-    let timeout: number;
+    let ready = false;
+    let wasPlaying = false;
+    // The script and the iframe share one deadline, even on a cold open.
+    const timeout = window.setTimeout(fail, loadTimeout);
 
     function dispose() {
       if (disposed) return;
@@ -100,7 +121,6 @@ export function GalleryPlayer({ track }: { track: Track }) {
       // Spotify replaces the slot. React keeps ownership of its parent.
       const slot = document.createElement("div");
       container.append(slot);
-      timeout = window.setTimeout(fail, 10000);
       const options = { uri: `spotify:track:${track.trackId}`, width: "100%", height: container.clientHeight };
       api.createController(slot, options, player => {
         if (disposed) {
@@ -108,14 +128,30 @@ export function GalleryPlayer({ track }: { track: Track }) {
           return;
         }
         controller.current = player;
+        // Only a transition from playing to paused carries over. Ignore the
+        // embed's initial state, buffering and the end of a preview.
+        function playing() {
+          if (disposed || !ready) return;
+          wasPlaying = true;
+          playOnReadyRef.current = true;
+        }
+        player.addListener("playback_started", playing);
+        player.addListener("playback_update", ({ data }) => {
+          if (disposed || data.isBuffering) return;
+          if (!data.isPaused) return playing();
+          if (!wasPlaying) return;
+          wasPlaying = false;
+          const ended = data.duration > 0 && data.position >= data.duration;
+          if (!ended) playOnReadyRef.current = false;
+        });
         player.addListener("ready", async () => {
-          if (disposed) return;
+          if (disposed || ready) return;
+          ready = true;
           window.clearTimeout(timeout);
           const iframe = container.querySelector("iframe");
           if (iframe) iframe.title = `Spotify player for ${name}`;
           setStatus("ready");
-          if (!autoplay.current || !container.closest("dialog")?.open) return;
-          autoplay.current = false;
+          if (!playOnReadyRef.current || !container.closest("dialog")?.open) return;
           try {
             await player.play();
           } catch {
@@ -125,12 +161,11 @@ export function GalleryPlayer({ track }: { track: Track }) {
       });
     }).catch(fail);
     return dispose;
-  }, [attempt, name, track.trackId]);
+  }, [attempt, name, playOnReadyRef, track.trackId]);
 
   function retry() {
     // Retry disappears on success, so keep the arrow keys in the viewer.
     host.current?.closest("dialog")?.querySelector<HTMLButtonElement>(".close-study")?.focus({ preventScroll: true });
-    autoplay.current = true;
     setStatus("loading");
     setAttempt(value => value + 1);
   }
@@ -154,7 +189,7 @@ export function GalleryPlayer({ track }: { track: Track }) {
         )}
       </div>
       <a href={`https://open.spotify.com/track/${track.trackId}`} target="_blank" rel="noreferrer"
-        onClick={() => { autoplay.current = false; controller.current?.pause(); }}>
+        onClick={() => { playOnReadyRef.current = false; controller.current?.pause(); }}>
         Open in Spotify <span aria-hidden="true">↗</span>
         <span className="sr-only"> {name}, opens in a new tab</span>
       </a>

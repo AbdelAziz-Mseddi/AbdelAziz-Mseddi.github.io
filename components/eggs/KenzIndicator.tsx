@@ -1,24 +1,39 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useKenzProgress } from "@/lib/eggs/kenz";
+import { KenzConstellation } from "./KenzConstellation";
+import styles from "./KenzConstellation.module.css";
 
 export function KenzIndicator() {
+  const path = usePathname();
   const { foundCount, total, allFound } = useKenzProgress();
-  if (!foundCount) return null;
+  if (path === "/kenz" || path === "/kenz/") return null;
 
-  const dots = Array.from({ length: total }, (_, i) => (
-    <span key={i} className={`h-1.5 w-1.5 rounded-full ${i < foundCount ? "bg-accent-warm" : "bg-border-strong"}`} />
-  ));
-  const className = "kenz-indicator fixed right-4 z-40 flex items-center gap-1.5 rounded-full border border-border-strong bg-background/80 px-3 py-1.5 backdrop-blur-sm";
-  const progress = `Kenz · ${foundCount}/${total}`;
+  const progress = `${foundCount}/${total}`;
+  const label = allFound ? `Kenz unlocked · ${progress}` : `Kenz · ${progress} glyphs found`;
+  const badge = (
+    <>
+      <KenzConstellation count={foundCount} miniature />
+      {progress}
+    </>
+  );
 
-  if (allFound) {
-    return (
-      <Link href="/kenz/" className={className} title="Open Kenz" aria-label="Open Kenz">
-        {dots}
-      </Link>
-    );
-  }
-  return <div className={className} title={progress} role="img" aria-label={progress}>{dots}</div>;
+  return (
+    <>
+      <span className="sr-only" role="status">{foundCount > 0 && label}</span>
+      {allFound ? (
+        <Link href="/kenz/" className={`kenz-indicator ${styles.badge}`}
+          aria-label={`Open Kenz · ${progress} glyphs found`} title={label}>
+          {badge}
+          <span><span className={styles.name}>Kenz </span>unlocked ↗</span>
+        </Link>
+      ) : foundCount > 0 && (
+        <div className={`kenz-indicator ${styles.badge}`} aria-hidden="true" title={label}>
+          {badge}
+        </div>
+      )}
+    </>
+  );
 }

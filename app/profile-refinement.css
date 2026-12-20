@@ -1,4 +1,5 @@
 .profile .person > p { text-wrap: pretty }
+.profile .subjects { flex-wrap: wrap }
 .profile .subjects [aria-selected="true"] {
   color: var(--gold);
   box-shadow: 0 2px var(--gold);
@@ -8,7 +9,18 @@
 .profile .passage { display: grid; min-height: 0 }
 .profile [role="tabpanel"] { grid-area: 1 / 1; align-self: start; transition-property: none }
 .profile [role="tabpanel"][aria-hidden="true"] { visibility: hidden }
-.profile .material { text-wrap: balance }
+.profile .passage h3 { text-wrap: balance }
+.profile .passage p + p { color: #d4d2ce; margin-bottom: 0 }
+
+@media (max-width: 480px) {
+  .profile { padding-top: 36px }
+  .profile > .eyeline { margin-bottom: 14px }
+  .profile .person h2 { margin-bottom: 16px }
+  .profile .person > p + p { margin-top: 12px }
+  .profile .notebook { margin-top: 18px }
+  .profile .subjects button { font-size: clamp(.75rem, 3.6vw, .875rem) }
+  .profile .passage { padding-top: 18px }
+}
 
 .profile figcaption label {
   display: inline-block;

@@ -16,12 +16,12 @@ export default function Home() {
         <Hero />
         <Projects />
         <About />
-        <section id="notes" className="paper">
+        <section id="notes" className="paper" aria-labelledby="notes-title">
           <div className="shell chapter college">
             <div>
               <p className="eyeline">03 / Education</p>
-              <h2>For the next<br/>class at INSAT.</h2>
-              <p>Open the MPI book for first year or the GL book for second year. I’ve grouped my notes, exercises and exam prep by module. Most are in French.</p>
+              <h2 id="notes-title">For the next<br />class at INSAT.</h2>
+              <p>My first year at INSAT is in the MPI book, my second in GL. Each book opens a Google Drive folder with notes, exercises and practice exams, mostly in French.</p>
               <p lang="fr">Servez-vous, et faites passer.</p>
               <Link className="external" href="/archive/">Find a course <span aria-hidden="true">→</span></Link>
             </div>

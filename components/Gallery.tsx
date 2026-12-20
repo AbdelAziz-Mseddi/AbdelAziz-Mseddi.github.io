@@ -9,6 +9,7 @@ const frames = [
   {
     src: "/frames/cat-balcony.jpg",
     caption: "Paw forward, blue sky",
+    note: "A paw as big as a face.",
     title: "Stronger",
     artist: "Kanye West",
     trackId: "0j2T0R9dR9qdJYsB7ciXhf",
@@ -16,6 +17,7 @@ const frames = [
   {
     src: "/frames/cat-hallway.jpg",
     caption: "Watching the door",
+    note: "One long sock, one short.",
     title: "Runaway",
     artist: "Kanye West",
     trackId: "3DK6m7It6Pw857FcQftMds",
@@ -23,6 +25,7 @@ const frames = [
   {
     src: "/frames/coast-dusk.jpg",
     caption: "Coast road, last light",
+    note: "I spot the swimmers last.",
     title: "Nightcall",
     artist: "Kavinsky",
     trackId: "0U0ldCRmgCqhVvD6ksG63j",
@@ -30,6 +33,7 @@ const frames = [
   {
     src: "/frames/beach-dusk.jpg",
     caption: "Crescent at dusk",
+    note: "All that sky for one sliver.",
     title: "Sea of Dreams",
     artist: "Oberhofer",
     trackId: "1RxdDVp148rnofeCFRqeSG",
@@ -37,6 +41,7 @@ const frames = [
   {
     src: "/frames/cat-golden-hour.jpg",
     caption: "Golden hour, unbothered",
+    note: "I can count every whisker.",
     title: "Salvatore",
     artist: "Lana Del Rey",
     trackId: "21qg0IBZf8R12qHd9A3AA4",
@@ -44,6 +49,7 @@ const frames = [
   {
     src: "/frames/carport-light.jpg",
     caption: "One light, no reason",
+    note: "The roof cups a dot of light.",
     title: "Brain Damage",
     artist: "Pink Floyd",
     trackId: "05uGBKRCuePsf43Hfm0JwX",
@@ -58,11 +64,15 @@ export function Gallery() {
   const dialog = useRef<HTMLDialogElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
+  const playOnReadyRef = useRef(true);
   const [index, setIndex] = useState(3);
   const [viewing, setViewing] = useState(false);
   const frame = frames[index];
 
   function openViewer() {
+    // Opening a photo or song opts in for this viewing. Changing frames and
+    // retrying the player both carry forward the last play or pause.
+    playOnReadyRef.current = true;
     dialog.current?.showModal();
     setViewing(true);
   }
@@ -136,7 +146,7 @@ export function Gallery() {
         <div className="reel-head">
           <p className="eyeline">04 / Photographs</p>
           <h2 id="reel-heading">After hours.</h2>
-          <p>Six photographs I took and the songs I’d play with them.</p>
+          <p>Open one of my photos to play its song.</p>
         </div>
         <button type="button" className="still" aria-label={`Enlarge ${frame.caption} and play ${frame.title} by ${frame.artist}`}
           aria-haspopup="dialog" onClick={openViewer} {...swipe}>
@@ -150,6 +160,7 @@ export function Gallery() {
           <div aria-live="polite" aria-atomic="true">
             <span className="sr-only">Photograph {index + 1} of {frames.length}</span>
             <h3>{frame.caption}</h3>
+            <p className="frame-note">{frame.note}</p>
             <button type="button" className="needle-link" aria-haspopup="dialog" onClick={openViewer}>
               <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="currentColor">
                 <circle cx="10" cy="10" r="9" fill="none" stroke="currentColor" />
@@ -179,10 +190,13 @@ export function Gallery() {
         <div className="viewer-print" {...swipe}>{print}</div>
         <div className="viewer-controls">
           {previous}
-          <p aria-live="polite" aria-atomic="true">{frame.caption}</p>
+          <p aria-live="polite" aria-atomic="true">
+            {frame.caption}
+            <span className="frame-note">{frame.note}</span>
+          </p>
           {next}
         </div>
-        {viewing && <GalleryPlayer key={frame.trackId} track={frame} />}
+        {viewing && <GalleryPlayer key={frame.trackId} track={frame} playOnReadyRef={playOnReadyRef} />}
       </dialog>
     </section>
   );

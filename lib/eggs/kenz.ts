@@ -2,7 +2,8 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 
-export const KENZ_TOTAL = 6;
+export const glyphProjects = new Set(["qrail", "cr3m3-brul33", "sockets-tp", "drose", "tutoring-manager", "devify"]);
+export const KENZ_TOTAL = glyphProjects.size;
 const STORAGE_KEY = "kenz-found";
 const listeners = new Set<() => void>();
 
@@ -20,8 +21,9 @@ function readRaw() {
 
 function parseFound(raw: string): string[] {
   try {
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return [...new Set(parsed.filter((id): id is string => typeof id === "string" && glyphProjects.has(id)))];
   } catch {
     return [];
   }
@@ -68,7 +70,7 @@ export function useKenzProgress() {
 
   const markFound = useCallback((id: string) => {
     const current = getSnapshot();
-    if (current.includes(id)) return;
+    if (!glyphProjects.has(id) || current.includes(id)) return;
     persist([...current, id]);
   }, []);
 

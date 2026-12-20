@@ -9,6 +9,7 @@ import { Plate } from "./folios/Plate";
 import Link from "next/link";
 import { getAllProjects, type Project } from "@/lib/content";
 import { Glyph } from "@/components/eggs/Glyph";
+import { glyphProjects } from "@/lib/eggs/kenz";
 import { getStudy } from "./Studies";
 import { useProjectTake } from "@/lib/eggs/navigateWithTransition";
 
@@ -17,8 +18,6 @@ const featuredArt = {
   qrail: "A network of stations suspended above a relief map.",
   insativity: "Sunlight through the arches of a courtyard.",
 };
-
-const glyphs = new Set(["qrail", "cr3m3-brul33", "sockets-tp", "drose", "tutoring-manager", "devify"]);
 
 function pageNumber(n: number) {
   return String(n).padStart(2, "0");
@@ -57,7 +56,7 @@ export function ProjectDetail({ project }: { project: Project }) {
           </p>
           <h1 style={back.title}>
             {project.title}
-            {glyphs.has(project.id) && <Glyph id={project.id} className="ml-3 align-middle" />}
+            {glyphProjects.has(project.id) && <Glyph id={project.id} className="ml-3 align-middle" />}
           </h1>
           {(story || project.subtitle) && <p className="question">{story?.prompt ?? project.subtitle}</p>}
           {story && <p className="intro-text">{story.intro}</p>}

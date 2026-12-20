@@ -6,8 +6,9 @@ const STORAGE_KEY = "soundtrack-enabled";
 
 let audioEl: HTMLAudioElement | null = null;
 let playing = false;
-let suspension: { resume: boolean } | null = null;
+let suspension: { resume: boolean; giveBack?: () => void } | null = null;
 let sessionEnabled = false;
+let sessionOnly = false;
 const listeners = new Set<() => void>();
 
 function notify() {
@@ -21,6 +22,7 @@ function notify() {
  */
 export function isEnabled() {
   if (typeof window === "undefined") return false;
+  if (sessionOnly) return sessionEnabled;
   try {
     return window.localStorage.getItem(STORAGE_KEY) === "1";
   } catch {
@@ -31,10 +33,12 @@ export function isEnabled() {
 function setEnabled(next: boolean) {
   if (typeof window === "undefined") return;
   sessionEnabled = next;
+  if (sessionOnly) return;
   try {
     window.localStorage.setItem(STORAGE_KEY, next ? "1" : "0");
   } catch {
-    // Music should still play if this browser blocks persistence.
+    // Even if reads still work, they now return an outdated preference.
+    sessionOnly = true;
   }
 }
 
@@ -52,6 +56,8 @@ export function playMain(remember = true) {
   if (suspension) {
     // A first-interaction retry can arrive while the viewer owns the audio.
     suspension.resume = true;
+    // Only an explicit request from the header can interrupt the Kenz variation.
+    if (remember) suspension.giveBack?.();
     return;
   }
   audioEl?.play().catch(() => {
@@ -67,9 +73,9 @@ export function pauseMain() {
   audioEl?.pause();
 }
 
-/** Temporarily yield to the photo viewer without changing the listener's preference. */
-export function suspendMain() {
-  const session = { resume: suspension?.resume ?? (audioEl?.paused === false) };
+/** Yield to another player without changing the listener's preference. */
+export function suspendMain(giveBack?: () => void) {
+  const session = { resume: suspension?.resume ?? (audioEl?.paused === false), giveBack };
   suspension = session;
   audioEl?.pause();
   return () => {

@@ -1,6 +1,27 @@
+.stellar-contact h2 {
+  margin-bottom: clamp(16px, 1.65vw, 30px);
+}
+
+.contact-invitation {
+  color: var(--muted);
+  font-size: clamp(15px, 1.15vw, 19px);
+  line-height: 1.45;
+  letter-spacing: -.015em;
+  margin-bottom: clamp(10px, 1.1vw, 18px);
+  text-wrap: balance;
+}
+
 .stellar-contact .contact-links {
   width: fit-content;
   max-width: 100%;
+}
+
+.contact-links .email {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  padding-top: 4px;
 }
 
 .contact-links .email span:first-child {
@@ -18,7 +39,13 @@
 .contact-links .outbound > * {
   display: inline-flex;
   align-items: center;
+  gap: .2em;
   min-height: 44px;
+}
+
+.contact-links a:focus-visible,
+.stellar-contact .endline a:focus-visible {
+  color: var(--gold);
 }
 
 .contact-links button {
@@ -38,7 +65,41 @@
   text-underline-offset: .35em;
 }
 
+.stellar-contact .endline > a {
+  min-width: 44px;
+  padding-block: 13px;
+  margin-block: -13px;
+  white-space: nowrap;
+}
+
+.stellar-contact .sky-play {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+
 @media (max-width: 740px) {
+  /* Scale the photograph and the space above the text together on short phones. */
+  .closing {
+    --rosette-width: min(188vw, 1000px, 100svh);
+  }
+
+  .rosette-field {
+    width: var(--rosette-width);
+    top: calc(var(--rosette-width) * .255);
+  }
+
+  .closing::before {
+    background: linear-gradient(var(--background), transparent 16%,
+      transparent calc(var(--rosette-width) * .37), var(--background) calc(var(--rosette-width) * .53));
+  }
+
+  .stellar-contact > div:first-child {
+    padding-block: calc(var(--rosette-width) * .49) 0;
+  }
+
+  .contact-links .outbound { margin-top: 6px; }
+
   .stellar-contact .object-credit small {
     font-size: clamp(10px, 2.7vw, 11px);
   }
@@ -47,3 +108,75 @@
     outline-offset: 3px;
   }
 }
+
+@media (max-width: 380px) {
+  .stellar-contact .endline > a {
+    padding-inline-start: 12px;
+    margin-inline-start: -12px;
+  }
+
+  .stellar-contact .object-credit small { letter-spacing: 0; }
+}
+
+/* Keep the email beside the cluster below the docked masthead. */
+@media (orientation: landscape) and (max-height: 640px) {
+  .rosette-field {
+    width: min(108vw, 152svh);
+    left: max(74%, 50% + 145px);
+    top: 46%;
+  }
+
+  .closing::before {
+    background: linear-gradient(90deg, var(--background) 8%, #08090bdb max(38%, 235px), transparent 65%),
+      linear-gradient(var(--background), transparent 17%, transparent 69%, var(--background));
+  }
+
+  .stellar-contact { min-height: calc(100svh - 72px); }
+  .stellar-contact > div:first-child { margin-block: auto; padding-block: 4svh 0; }
+  .stellar-contact .eyeline { margin-bottom: 3svh; }
+  .stellar-contact h2 { font-size: clamp(38px, min(8vw, 15svh), 84px); margin-bottom: 3.5svh; }
+  .stellar-contact h2 br { display: none; }
+  .contact-invitation { font-size: clamp(14px, 1.8vw, 16px); margin-bottom: 2svh; }
+  .contact-links .email { font-size: clamp(16px, 2.7vw, 24px); padding-block: 4px; }
+  .contact-links .outbound { margin-top: 0; }
+  .stellar-contact .endline { padding-block: 2svh 4svh; align-items: center; }
+  .stellar-contact .object-credit strong { font-size: 18px; }
+  .stellar-contact .object-credit small { margin-top: 2px; }
+}
+
+/* Leave the footer clear of the fixed discovery and timecode indicators. */
+body:has(.kenz-indicator, .take-hud) .site-footer {
+  padding-bottom: 48px;
+}
+
+.footer-take {
+  grid-area: 1 / 2;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+}
+
+.footer-take::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.footer-take:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  color: var(--gold);
+}
+
+/* Use the byline's space for the unlocked control without moving the other links. */
+.footer-take > span,
+.footer-take:focus-visible::before { display: none; }
+
+.footer-take:focus-visible {
+  grid-column: 1 / -1;
+  justify-items: start;
+  text-align: left;
+  background: var(--background);
+}
+
+.footer-take:focus-visible > span { display: block; }

@@ -16,9 +16,9 @@ export default function ArchivePage() {
       <Nav />
       <main className="library">
         <div className="shell">
-          <Link href="/#notes">← Back to education</Link>
+          <Link href="/#notes"><span aria-hidden="true">←</span> Back to course notes</Link>
           <h1>Course archive<span>.</span></h1>
-          <p>Search my first two years at INSAT by subject or semester, then open the shared folder for that year. Materials vary by course and most are in French.</p>
+          <p>Search in French or English, then open a course or year folder on Google Drive. Most of my notes are in French. What’s available varies by course.</p>
           <Semesters />
         </div>
       </main>

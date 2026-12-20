@@ -36,8 +36,8 @@ function ContactLinks() {
         <span ref={address}>{email}</span><span aria-hidden="true">↗</span>
       </a>
       <div className="outbound">
-        <a href="https://github.com/AbdelAziz-Mseddi">GitHub ↗</a>
-        <a href="https://www.linkedin.com/in/abdelaziz-mseddi/">LinkedIn ↗</a>
+        <a href="https://github.com/AbdelAziz-Mseddi">GitHub <span aria-hidden="true">↗</span></a>
+        <a href="https://www.linkedin.com/in/abdelaziz-mseddi/">LinkedIn <span aria-hidden="true">↗</span></a>
         <button type="button" onClick={copyEmail} aria-label="Copy email">
           {status || "Copy email"}
         </button>
@@ -166,6 +166,10 @@ export function Contact() {
         <div>
           <p className="eyeline">05 / Contact</p>
           <h2 id="contact-title">Get in <br/>touch<span>.</span></h2>
+          <p className="contact-invitation">
+            Working on an ML or backend project?<br />
+            I’d love to compare notes.
+          </p>
           <ContactLinks />
         </div>
         <div className="endline">
@@ -178,8 +182,9 @@ export function Contact() {
               </svg>
             </button>}
             <a className="object-credit" href="https://commons.wikimedia.org/wiki/File:Rosette-nebula-true-colour.png" target="_blank" rel="noreferrer">
-              <strong>Rosette Nebula <span>↗</span></strong>
+              <strong>Rosette Nebula <span aria-hidden="true">↗</span></strong>
               <small>Monoceros / Photo by Alexpz23</small>
+              <span className="sr-only">Opens in a new tab</span>
             </a>
           </div>
         </div>

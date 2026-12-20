@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { onEgg } from "@/lib/eggs/eggBus";
 import { useKenzProgress } from "@/lib/eggs/kenz";
@@ -9,16 +10,8 @@ import { useSingleTakeMode, setSingleTake } from "@/lib/eggs/singleTake";
 
 type Line = { type: "input" | "output"; text: string };
 
-const COMMANDS = [
-  "fly",
-  "kenz",
-  "plan-sequence",
-  "moon",
-  "powerlevel",
-  "whoami",
-  "help",
-  "exit",
-];
+const COMMANDS = ["fly", "kenz", "moon", "powerlevel", "whoami", "help", "exit"];
+const UNLOCKED_COMMANDS = [...COMMANDS, "plan-sequence"];
 
 function isTypingTarget(el: Element | null): boolean {
   if (!el) return false;
@@ -41,83 +34,86 @@ export function Terminal() {
   const restoreFocusRef = useRef<HTMLElement | null>(null);
   const { foundCount, total, allFound } = useKenzProgress();
   const singleTake = useSingleTakeMode();
+  const commands = allFound ? UNLOCKED_COMMANDS : COMMANDS;
 
   function close() {
     setOpen(false);
-    restoreFocusRef.current?.focus();
+    restoreFocusRef.current?.focus({ preventScroll: true });
   }
 
   useEffect(() => {
-    function onKeyDown(e: KeyboardEvent) {
-      if (open || document.querySelector("dialog[open]")) return;
-      const typing = isTypingTarget(document.activeElement);
-      const isTilde = e.key === "`" || e.key === "~";
-      const isCtrlK = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k";
-      if (isCtrlK || (isTilde && !typing)) {
-        e.preventDefault();
-        restoreFocusRef.current = document.activeElement as HTMLElement;
-        setOpen(true);
-      }
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open]);
-
-  useEffect(() => {
-    return onEgg("terminal-open", () => {
+    if (open) return;
+    function show(event: Event) {
+      if (document.querySelector("dialog[open]")) return;
+      event.preventDefault();
       restoreFocusRef.current = document.activeElement as HTMLElement;
       setOpen(true);
-    });
-  }, []);
-
-  useEffect(() => {
-    if (open) inputRef.current?.focus();
+    }
+    function onKeyDown(e: KeyboardEvent) {
+      const isTilde = e.key === "`" || e.key === "~";
+      const isCtrlK = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k";
+      if (isCtrlK || (isTilde && !isTypingTarget(document.activeElement))) show(e);
+    }
+    const unsubscribe = onEgg("terminal-open", show);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      unsubscribe();
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [open]);
 
   useEffect(() => {
     if (!open) return;
+    inputRef.current?.focus();
+    let listed = false;
+
     function onKeyDown(e: KeyboardEvent) {
+      if (e.isComposing) return;
       if (e.key === "Escape") {
         e.preventDefault();
         close();
         return;
       }
-      if (e.key === "Tab") {
-        // Tab completes rather than moving focus — the input is the only
-        // focusable thing in here anyway, so there's nowhere to tab to.
-        e.preventDefault();
-        inputRef.current?.focus();
-        setValue((current) => {
-          const prefix = current.trim().toLowerCase();
-          if (!prefix) return current;
-          const matches = COMMANDS.filter((c) => c.startsWith(prefix));
-          if (matches.length === 1) return matches[0];
-          if (matches.length > 1) {
-            // Fill in as far as the matches agree, then show the options.
-            let common = matches[0];
-            for (const m of matches) {
-              while (!m.startsWith(common)) common = common.slice(0, -1);
-            }
-            setLines((prev) => [
-              ...prev,
-              { type: "output", text: matches.join("  ") },
-            ]);
-            return common;
-          }
-          return current;
-        });
+      if (e.key !== "Tab" || !panelRef.current) {
+        listed = false;
+        return;
       }
+      e.preventDefault();
+
+      // Complete a partial command. A blank or complete prompt lets Tab
+      // reach the transcript, the unlock link and the close button.
+      const input = inputRef.current;
+      if (input && document.activeElement === input && !e.shiftKey) {
+        const prefix = input.value.trim().toLowerCase();
+        if (prefix && !commands.includes(prefix)) {
+          const matches = commands.filter((cmd) => cmd.startsWith(prefix));
+          if (matches.length === 1) {
+            setValue(matches[0]);
+            return;
+          }
+          if (matches.length > 1 && !listed) {
+            print(matches.join("  "));
+            listed = true;
+            return;
+          }
+        }
+      }
+
+      listed = false;
+      const targets = Array.from(panelRef.current.querySelectorAll<HTMLElement>(
+        'a[href], button, input, [tabindex="0"]'
+      ));
+      const index = targets.indexOf(document.activeElement as HTMLElement);
+      targets[(index + (e.shiftKey ? -1 : 1) + targets.length) % targets.length]?.focus();
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open]);
+  }, [open, commands]);
 
-  // Keep the newest output in view — the log is a fixed-height scroll box,
-  // so without this it silently grows past the bottom edge.
   useEffect(() => {
     const log = logRef.current;
     if (log) log.scrollTop = log.scrollHeight;
-  }, [lines]);
+  }, [lines, open]);
 
   function print(text: string) {
     setLines((prev) => [...prev, { type: "output", text }]);
@@ -126,55 +122,53 @@ export function Terminal() {
   function run(raw: string) {
     const cmd = raw.trim().toLowerCase();
     setLines((prev) => [...prev, { type: "input", text: raw }]);
-    if (!cmd) return;
 
     switch (cmd) {
       case "fly":
         if (reducedMotion) {
           print("// grounded. reduced motion is on.");
         } else {
-          print("// look for the gold ship beside AI Engineer on the home page.");
+          print("// look for the gold ship beside my job title on the home page.");
         }
         break;
       case "kenz":
         print(
           allFound
-            ? `kenz: ${foundCount}/${total} found. single-take unlocked.`
-            : `kenz: ${foundCount}/${total} found`
+            ? `// ${foundCount}/${total} · Kenz unlocked. Type plan-sequence to ${singleTake ? "cut" : "start"} a single take.`
+            : `// Kenz · ${foundCount}/${total} glyphs found`
         );
         break;
       case "plan-sequence":
         if (!allFound) {
-          print("// still locked. six pieces, remember?");
+          print(`// locked. ${foundCount}/${total} glyphs found.`);
         } else {
           setSingleTake(!singleTake);
-          print(
-            !singleTake
-              ? "// rolling. the clock keeps running across pages."
-              : "// cut."
-          );
+          if (singleTake) print("// cut.");
+          else if (reducedMotion) print("// rolling. reduced motion keeps the viewfinder still.");
+          else print("// rolling. the clock keeps running across pages.");
         }
         break;
       case "moon": {
-        const { name } = getMoonPhase(new Date());
-        print(isRamadan(new Date()) ? `${name}. Ramadan Mubarak.` : name);
+        const now = new Date();
+        const { name } = getMoonPhase(now);
+        print(isRamadan(now) ? `${name}. Ramadan Mubarak.` : name);
         break;
       }
       case "powerlevel":
         print("// reading power level... sensor fried. try again never.");
         break;
       case "whoami":
-        print("AbdelAziz Mseddi, AI engineer at Rém Data & AI and software engineering student at INSAT.");
+        print("AbdelAziz Mseddi, part-time AI engineer at Rém Data & AI and software engineering student at INSAT.");
         print("Search, backend services, infrastructure and a soft spot for C.");
         break;
       case "help":
-        print(`available: ${COMMANDS.join(", ")}`);
+        print(commands.join("  "));
         break;
       case "exit":
         close();
         break;
       default:
-        print(`// not a command I recognize. try \`help\`.`);
+        print("// not a command I recognize. try `help`.");
     }
   }
 
@@ -189,9 +183,9 @@ export function Terminal() {
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-start justify-center bg-background/80 px-4 pt-[15vh] backdrop-blur-sm"
+      className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto overscroll-contain bg-background/80 px-4 pt-[15dvh] pb-8 backdrop-blur-sm"
       onClick={close}
-      style={reducedMotion ? undefined : { animation: "terminal-fade 120ms ease-out" }}
+      style={reducedMotion ? undefined : { animation: "story-fade 120ms ease-out" }}
     >
       <div
         ref={panelRef}
@@ -199,45 +193,63 @@ export function Terminal() {
         aria-modal="true"
         aria-label="Command terminal"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg rounded-xl border border-border-strong bg-surface p-4 font-mono text-sm shadow-2xl"
+        className="w-full max-w-lg rounded-xl border border-border-strong bg-[#0c0d0f] px-4 font-mono text-sm shadow-2xl"
       >
-        <div ref={logRef} className="max-h-64 overflow-y-auto">
-          {lines.map((l, i) => (
-            <p
-              key={i}
-              className={
-                l.type === "input"
-                  ? "text-foreground"
-                  : "text-muted-dim"
-              }
-            >
-              {l.type === "input" ? `> ${l.text}` : l.text}
+        <div className="flex flex-wrap items-center justify-between gap-x-2 border-b border-border text-xs text-muted">
+          {allFound ? (
+            <Link href="/kenz/" onNavigate={close} className="flex min-h-11 items-center text-accent hover:underline">
+              {foundCount}/{total} · Kenz unlocked ↗
+            </Link>
+          ) : (
+            <span className="tracking-wider uppercase">Terminal</span>
+          )}
+          <button type="button" aria-label="Close terminal" onClick={close}
+            className="-mr-3 grid size-11 place-items-center hover:text-accent">
+            <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" aria-hidden="true">
+              <path d="m3 3 10 10M13 3 3 13" />
+            </svg>
+          </button>
+        </div>
+        <div
+          ref={logRef}
+          role="log"
+          aria-label="Terminal output"
+          aria-live="polite"
+          aria-relevant="additions"
+          tabIndex={lines.length ? 0 : -1}
+          className="mt-3 max-h-[min(40dvh,16rem)] overflow-y-auto overscroll-contain whitespace-pre-wrap [overflow-wrap:anywhere] empty:mt-0"
+        >
+          {lines.map((line, i) => (
+            <p key={i} className={line.type === "input" ? "text-foreground" : "text-muted"}>
+              {line.type === "input" ? `> ${line.text}` : line.text}
             </p>
           ))}
         </div>
-        <form onSubmit={onSubmit} className="mt-2 flex items-center gap-2">
-          <span className="text-accent">{">"}</span>
+        <form onSubmit={onSubmit} className="flex items-center gap-2 py-2">
+          <span className="text-accent" aria-hidden="true">{">"}</span>
           <input
             ref={inputRef}
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            className="flex-1 bg-transparent text-foreground outline-none"
+            className="min-h-11 min-w-0 flex-1 bg-transparent text-base text-foreground caret-accent outline-none sm:text-sm"
             autoComplete="off"
             autoCapitalize="off"
             spellCheck={false}
             aria-label="Terminal command input"
             placeholder="Type help"
           />
+          {allFound && !value && (
+            <button type="button" className="min-h-11 text-xs text-muted hover:text-accent"
+              aria-label="Fill command plan-sequence"
+              onClick={() => {
+                setValue("plan-sequence");
+                inputRef.current?.focus();
+              }}>
+              plan-sequence <span aria-hidden="true">↖</span>
+            </button>
+          )}
         </form>
       </div>
-      {!reducedMotion && (
-        <style>{`
-          @keyframes terminal-fade {
-            from { opacity: 0; }
-            to { opacity: 1; }
-          }
-        `}</style>
-      )}
     </div>
   );
 }

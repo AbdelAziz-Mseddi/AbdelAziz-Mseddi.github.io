@@ -1,0 +1,74 @@
+.mark {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  color: var(--accent-warm);
+}
+
+.stroke { stroke-opacity: .78 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .stroke, .sweep {
+    stroke-dasharray: 1;
+    animation: trace .6s ease-out both;
+  }
+
+  .sweep { animation-delay: .4s }
+
+  .note {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: sound .95s ease-out;
+  }
+}
+
+@keyframes trace {
+  from { stroke-dashoffset: 1 }
+  to { stroke-dashoffset: 0 }
+}
+
+@keyframes sound {
+  0%, 100% { transform: scale(1) }
+  12% { transform: scale(1.85) }
+}
+
+/* Sit below the home page playback controls, even alongside the take clock. */
+.badge:global(.kenz-indicator) {
+  position: fixed;
+  bottom: 4px;
+  right: 14px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 29px;
+  padding-inline: 11px;
+  border: 1px solid var(--badge-border, var(--border-strong));
+  border-radius: 20px;
+  background: #090a0cf2;
+  font: 11px/1 var(--font-jetbrains-mono);
+  color: var(--foreground);
+}
+
+.badge .mark { width: 34px }
+.badge > span { color: var(--gold) }
+a.badge { --badge-border: #ffad7670 }
+a.badge::after { content: ""; position: absolute; inset: 0 0 -4px }
+a.badge:is(:focus-visible, :hover) > span { color: var(--foreground) }
+
+@media (max-width: 740px) {
+  .badge:global(.kenz-indicator) {
+    height: 25px;
+    right: 7px;
+    gap: 6px;
+    padding-inline: 8px;
+    font-size: 10px;
+  }
+
+  .badge .mark { width: 30px }
+  .name { display: none }
+}
+
+@media (max-width: 360px) {
+  .badge:global(.kenz-indicator) { right: 4px; gap: 4px; padding-inline: 6px }
+}

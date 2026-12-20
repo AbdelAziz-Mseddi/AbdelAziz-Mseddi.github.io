@@ -1,55 +1,76 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ARCHIVE } from "@/content/archive";
+import { ARCHIVE, type ArchiveEntry, type Course } from "@/content/archive";
 import { Diagram } from "./Books";
 
-const semesters = [
-  ["Algèbre I","Analyse I","Algorithmique et structures de données I","Anglais","Circuits électriques","Droit","Électrostatique","Français","Mécanique","Optique","Programmation I"],
-  ["Algèbre II","Analyse II","Algorithmique et structures de données II","Anglais","Économie","Électromagnétisme","Électronique","Français","Programmation II","Systèmes logiques","Thermodynamique"],
-  ["Bases de données","C++","Français","Gestion","Maths et signaux","Probabilités","Programmation orientée objet","Python","Systèmes d’exploitation","Techniques de transmission"],
-  ["Algèbre","Analyse","Applications réparties","Comptabilité","Conception","Droit","Java","Réseaux","SGBD","Unix","Web"],
-];
-const aliases:Record<string,string> = {
-  "Bases de données":"bd databases",
-  "C++":"cpp",
-  "Anglais":"english",
-  "Français":"french",
-  "Droit":"law",
-  "Maths et signaux":"signals",
-  "Systèmes d’exploitation":"os operating systems",
-  "Programmation orientée objet":"poo oop object oriented programming",
-  "Applications réparties":"distributed applications",
-  "Réseaux":"networks networking",
-  "Techniques de transmission":"tx",
-  "SGBD":"databases dbms",
-  "Conception":"uml design",
-};
+function terms(text: string) {
+  const normalized = text.trim().toLowerCase().normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\b(?:semester|semestre|sem|s)[\s.-]*(ii?|[12])\b/g,
+      (_, number: string) => number === "i" || number === "1" ? "s1" : "s2");
+  return normalized.match(/s[12]\b|[a-z]+\+*|\d+/g) ?? (normalized ? [normalized] : []);
+}
 
-const terms = (text: string) => text.toLowerCase().normalize("NFD")
-  .replace(/[\u0300-\u036f]/g, "").match(/[a-z0-9]+\+*/g) ?? (text.trim() ? [text] : []);
+const years = ARCHIVE.map(entry => ({
+  entry,
+  semesters: entry.semesters.map((courses, i) => {
+    const label = `${entry.subtitle} S${i + 1}`;
+    return {
+      label,
+      number: i + 1,
+      courses: courses.map(course => ({
+        ...course,
+        words: terms(`${course.title} ${course.aliases} ${label}`),
+      })),
+    };
+  }),
+}));
+const labels = years.flatMap(year => year.semesters.map(term => term.label));
 
-const labels = semesters.map((_, i) => `${ARCHIVE[Math.floor(i / 2)].subtitle} S${i % 2 + 1}`);
-
-function matches(course: string, label: string, query: string[]) {
-  const words = terms(`${course} ${aliases[course] ?? ""} ${label}`);
-  return query.every(term => {
+function matches(words: string[], keywords: string[]) {
+  return keywords.every(term => {
+    // Course numbers (Analyse II) are independent of semester filters (GL S2).
     const key = term === "1" ? "i" : term === "2" ? "ii" : term;
-    return words.some(word => /^(i|ii|os|bd|tx|gl)$/.test(key) ? word === key : word.startsWith(key));
+    if (/^(i|ii|os|bd|tx|gl)$/.test(key)) return words.includes(key);
+    return words.some(word => word.startsWith(key));
   });
+}
+
+function YearFolder({ entry }: { entry: ArchiveEntry }) {
+  return (
+    <a className="year-folder" href={entry.href} target="_blank" rel="noreferrer">
+      Open {entry.subtitle} year folder <span aria-hidden="true">↗</span>
+      <span className="sr-only"> in Google Drive (new tab)</span>
+    </a>
+  );
+}
+
+function CourseLink({ course, entry, label }: { course: Course; entry: ArchiveEntry; label: string }) {
+  return (
+    <a className="course-link" href={course.href ?? entry.href} target="_blank" rel="noreferrer">
+      <span lang="fr">{course.title.replace(/ (II?)$/, "\u00a0$1")}</span>
+      {!course.href && <span className="course-fallback">{entry.subtitle} year folder</span>}
+      <span aria-hidden="true">↗</span>
+      <span className="sr-only"> · {label} · Google Drive (new tab)</span>
+    </a>
+  );
 }
 
 export function Semesters() {
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [semester, setSemester] = useState("All");
-  const keywords = terms(query.replace(/\b(?:semester|semestre|s)[\s-]*([12])\b/gi, "S$1"));
-  const subjects = semesters.map((list, i) =>
-    semester !== "All" && semester !== labels[i] ? [] :
-      list.filter(course => matches(course, labels[i], keywords))
-  );
-  const count = subjects.flat().length;
-  const periods = labels.filter((_, i) => subjects[i].length);
+  const keywords = terms(query);
+  const results = years.map(({ entry, semesters }) => ({
+    entry,
+    semesters: semesters
+      .filter(term => semester === "All" || semester === term.label)
+      .map(term => ({ ...term, courses: term.courses.filter(course => matches(course.words, keywords)) }))
+      .filter(term => term.courses.length > 0),
+  }));
+  const periods = results.flatMap(year => year.semesters);
+  const count = periods.reduce((total, term) => total + term.courses.length, 0);
   const active = !!query || semester !== "All";
 
   function reset() {
@@ -58,49 +79,72 @@ export function Semesters() {
     input.current?.focus();
   }
 
-  return <>
-    <search className="course-index" onKeyDown={e => {
-      if (active && e.key === "Escape" && !e.nativeEvent.isComposing) {
-        e.preventDefault();
-        reset();
-      }
-    }}>
-      <div className="find-course">
-        <input ref={input} type="search" aria-label="Find a course" value={query}
-          onChange={e => setQuery(e.target.value)} placeholder="Find a course, e.g. réseaux" />
-        {active && <button type="button" onClick={reset} aria-label="Clear search and semester">Clear</button>}
-      </div>
-      <fieldset>
-        <legend className="sr-only">Filter by semester</legend>
-        {["All", ...labels].map(label => <label key={label}>
-          <input className="sr-only" type="radio" name="semester" checked={semester === label}
-            value={label} onChange={() => setSemester(label)} />
-          {label}
-        </label>)}
-      </fieldset>
-    </search>
-    <p className="finder-result" role="status">
-      {!count ? "No matches. Try another subject or semester." :
-        `${count} ${count === 1 ? "entry" : "entries"} · ${periods.length === 1 ? periods[0] : periods.length + " semesters"}`}
-    </p>
-    {ARCHIVE.map((entry,i)=>{
-      const lists=subjects.slice(i*2,i*2+2);
-      if(!lists.flat().length)return null;
-      return <section className="course-list" key={entry.id} data-year={entry.id}>
-        <div>
-          <Diagram second={i===1}/>
-          <div>
-            <small>{entry.tier} · {entry.year}</small>
-            <h2 lang="fr">{entry.title}</h2>
-            <p>{entry.translation}</p>
-            <a href={entry.href} target="_blank" rel="noreferrer">Open {entry.subtitle} folder <span aria-hidden="true">↗</span><span className="sr-only"> in Google Drive (new tab)</span></a>
-          </div>
+  return (
+    <>
+      <search className="course-index" aria-label="Course archive" onKeyDown={event => {
+        if (active && event.key === "Escape" && !event.nativeEvent.isComposing) {
+          event.preventDefault();
+          reset();
+        }
+      }}>
+        <div className="find-course">
+          <input
+            ref={input} type="search" aria-label="Find a course" placeholder="Find a course, e.g. réseaux"
+            value={query} onChange={event => setQuery(event.target.value)}
+            autoCapitalize="none" spellCheck={false}
+          />
+          {active && (
+            <button type="button" onClick={reset}>Clear<span className="sr-only"> search and semester</span></button>
+          )}
         </div>
-        {lists.map((list,j)=>list.length>0 && <div key={j}>
-          <h3>{entry.subtitle} · Semester {j+1}</h3>
-          <ul lang="fr">{list.map(course=><li key={course}>{course}</li>)}</ul>
-        </div>)}
-      </section>;
-    })}
-  </>;
+        <fieldset>
+          <legend className="sr-only">Filter by semester</legend>
+          {["All", ...labels].map(label => (
+            <label key={label}>
+              <input className="sr-only" type="radio" name="semester" checked={semester === label}
+                value={label} onChange={() => setSemester(label)} />
+              {label}
+            </label>
+          ))}
+        </fieldset>
+      </search>
+      <p className="finder-result" role="status" aria-atomic="true">
+        {count > 0
+          ? `${count} ${count === 1 ? "entry" : "entries"} · ${periods.length === 1 ? periods[0].label : periods.length + " semesters"}`
+          : semester === "All" ? "No matches. Try another subject." : `No matches in ${semester}. Try All or another subject.`}
+      </p>
+      {results.map(({ entry, semesters }) => {
+        if (!semesters.length) return null;
+        const heading = `year-${entry.id}`;
+        return (
+          <section key={entry.id} className="course-list" data-year={entry.id} aria-labelledby={heading}>
+            <div>
+              <Diagram second={entry.id === "gl"} />
+              <div>
+                <small>{entry.tier} · {entry.year}</small>
+                <h2 id={heading} lang="fr">{entry.title.replaceAll(" ·", "\u00a0·")}</h2>
+                <p>{entry.translation}</p>
+                <YearFolder entry={entry} />
+              </div>
+            </div>
+            {semesters.map(({ label, number, courses }) => (
+              <div key={label}>
+                <h3 id={`${entry.id}-s${number}`}>{entry.subtitle} · Semester {number}</h3>
+                <ul role="list" aria-labelledby={`${entry.id}-s${number}`}>
+                  {courses.map(course => (
+                    <li key={course.title}>
+                      <CourseLink course={course} entry={entry} label={label} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            {semesters.flatMap(term => term.courses).length > 8 && (
+              <div className="year-repeat"><YearFolder entry={entry} /></div>
+            )}
+          </section>
+        );
+      })}
+    </>
+  );
 }

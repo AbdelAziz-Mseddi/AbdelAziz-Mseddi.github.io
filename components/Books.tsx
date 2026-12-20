@@ -23,14 +23,16 @@ export function Diagram({second, cover = false}:{second:boolean; cover?:boolean}
 export function Books() {
   return (
     <div className="volumes">
-      {ARCHIVE.map((entry,i)=>(
-        <a key={entry.id} className={"volume-book "+entry.id} href={entry.href} target="_blank" rel="noreferrer"
-          aria-label={`Open ${entry.subtitle} · ${entry.translation}, ${entry.year} folder in Google Drive (new tab)`}>
+      {ARCHIVE.map((entry, i) => (
+        <a key={entry.id} className={`volume-book ${entry.id}`} href={entry.href} target="_blank" rel="noreferrer">
           <small>INSAT <span>{entry.year}</span></small>
           <strong>{entry.subtitle}<span aria-hidden="true">↗</span></strong>
           <span lang="fr">{entry.title}</span>
-          <Diagram second={i===1} cover/>
-          <small>Vol. 0{i+1}<span>FR</span></small>
+          <Diagram second={entry.id === "gl"} cover />
+          <small>
+            Vol. 0{i + 1} <span>FR</span>
+            <span className="sr-only">. {entry.translation}. Open the shared {entry.tier.toLowerCase()} folder in Google Drive (new tab).</span>
+          </small>
         </a>
       ))}
     </div>
