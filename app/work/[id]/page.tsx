@@ -17,7 +17,7 @@ export async function generateMetadata({
   const project = getProject((await params).id);
   if (!project) notFound();
 
-  const title = `${project.title} | Abdelaziz Mseddi`;
+  const title = `${project.title} | AbdelAziz Mseddi`;
   const description = project.result
     ? `${project.result}. ${project.blurb}`
     : project.blurb;

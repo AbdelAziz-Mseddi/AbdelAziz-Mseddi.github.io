@@ -3,7 +3,7 @@
     {
       "id": "ai-ml",
       "label": "AI / ML",
-      "blurb": "Agents, retrieval, models."
+      "blurb": "Graph learning, retrieval, forecasting and evaluation."
     },
     {
       "id": "backend",
@@ -33,32 +33,22 @@
       "location": "Remote",
       "arc": [
         {
-          "title": "Software Engineer Intern",
-          "start": "2026-02",
-          "end": "2026-04"
-        },
-        {
-          "title": "Software Engineer, part-time",
-          "start": "2026-05",
-          "end": "2026-06"
-        },
-        {
           "title": "AI Engineer, part-time",
           "start": "2026-07",
           "end": null
         }
       ],
       "stack": [
-        "LangChain",
-        "LangGraph",
-        "Google ADK",
-        "LiteLLM",
+        "Python",
+        "PyTorch",
+        "ONNX Runtime",
+        "Qdrant",
         "FastAPI",
-        "Odoo",
+        "Celery",
+        "PostgreSQL",
         "Docker",
-        "Grafana",
-        "Loki",
-        "Nginx"
+        "GitHub Actions",
+        "Grafana"
       ],
       "lanes": [
         "ai-ml",
@@ -87,11 +77,11 @@
         "Static analysis"
       ],
       "blurb": "A tool that helps Tunisian software teams prepare for cybersecurity audits. Audito maps repository findings to the ANCS audit standard and suggests fixes backed by source citations.",
-      "detail": "I built the held-out benchmark and documented its results for the submission. Audito matched all 31 labeled weaknesses across 14 synthetic repositories, with one false positive.",
+      "detail": "I built the held-out benchmark. Before the final run, I froze the evaluation protocol and kept the labeled examples separate. All four modes found the same set of issues, including the same false alarm.",
       "context": "Smart Auditing track, TuniHack 12.0 at ENSI, November 2026",
       "result": "Winner · TuniHack 12.0",
       "team": [
-        "Swizzy",
+        "Mohamed Amine Marzouki",
         "Mohamed Amine Kallel",
         "Louay Slimi"
       ],
@@ -117,8 +107,8 @@
         "Python",
         "XGBoost"
       ],
-      "blurb": "A dashboard for railway operators working live incidents. It ranks candidate resolutions by predicted success, using a graph attention network and Bi-LSTM over the incident graph alongside Qdrant search across 800+ past incidents.",
-      "detail": "A conflict-risk classifier improved decision accuracy by 40%. Four-way visual resolution comparison across a 50-station network, checked against 50 verified reference resolutions.",
+      "blurb": "A hackathon prototype for railway dispatchers. It uses a network of 50 stations to compare leaving an incident alone with three possible responses.",
+      "detail": "A text match can surface similar incidents from the 800+ examples in the search index. But a disruption at a junction behaves differently from one at the end of a line. We combined the incident description with network structure and the way delays spread over time.",
       "context": "Vectors in Orbit, GDG on Campus Sup'Com Tunisia + GDG on Campus FST",
       "result": "Top 11 of 85 teams",
       "team": [
@@ -134,17 +124,50 @@
         "additions": 11104,
         "deletions": 1270,
         "highlights": [
-          "Built the initial GNN + Bi-LSTM temporal model driving incident-resolution ranking",
+          "Built the initial LSTM encoder and training code for the graph and time-series models",
           "Added the conflict classifier used to flag competing resolutions",
           "Built the golden-run generator for validating predictions against historical incidents"
         ]
       }
     },
     {
+      "id": "insativity",
+      "title": "INSATivity",
+      "tier": "featured",
+      "kind": "project",
+      "year": 2026,
+      "lanes": [
+        "backend"
+      ],
+      "stack": [
+        "PHP",
+        "Symfony",
+        "Supabase",
+        "JavaScript"
+      ],
+      "blurb": "A calendar for INSAT students to discover club events. Organizers use their own club dashboard to manage submissions, and an administrator reviews them before publication.",
+      "links": {
+        "repo": "https://github.com/AbdelAziz-Mseddi/INSATivity-Symfony"
+      },
+      "evidence": {
+        "commits": 56,
+        "additions": 15764,
+        "deletions": 13118,
+        "highlights": [
+          "Scoped event editing to a moderator’s own club in the PHP application",
+          "Moved the events module to Supabase",
+          "Connected the pieces of the Symfony rewrite end to end"
+        ]
+      },
+      "subtitle": "Events and permissions for student clubs",
+      "context": "INSAT · University web development project, 2026",
+      "detail": "I added the club moderator role in the PHP application, moved event storage to Supabase and worked on the Symfony rewrite."
+    },
+    {
       "id": "logz-fraudec",
       "title": "LOGZ FRAUDEC",
       "subtitle": "Trust scoring for cyber insurance claims",
-      "tier": "featured",
+      "tier": "standard",
       "kind": "hackathon",
       "year": 2026,
       "lanes": [
@@ -181,7 +204,7 @@
       "id": "cr3m3-brul33",
       "title": "CR3M3 BRUL33",
       "subtitle": "Hardware CTF",
-      "tier": "featured",
+      "tier": "standard",
       "kind": "competition",
       "year": 2026,
       "lanes": [
@@ -204,39 +227,9 @@
       "links": {}
     },
     {
-      "id": "drose",
-      "title": "dRose",
-      "subtitle": "CLI, v1.2.0",
-      "tier": "featured",
-      "kind": "personal",
-      "year": 2025,
-      "lanes": [
-        "backend",
-        "devops"
-      ],
-      "stack": [
-        "Python",
-        "CLI"
-      ],
-      "blurb": "A Python CLI for downloading and managing YouTube Music playlists. Tagged releases, a real README, and CI that runs.",
-      "links": {
-        "repo": "https://github.com/AbdelAziz-Mseddi/dRose"
-      },
-      "evidence": {
-        "commits": 173,
-        "additions": 4083,
-        "deletions": 1737,
-        "highlights": [
-          "Made playlist downloads resilient to a single broken track instead of failing the whole batch",
-          "Added a live download spinner and song counter",
-          "Added an OS-detection guard to catch environment issues before a download starts"
-        ]
-      }
-    },
-    {
       "id": "tutoring-manager",
       "title": "Tutoring Manager API",
-      "tier": "featured",
+      "tier": "standard",
       "kind": "project",
       "year": 2026,
       "lanes": [
@@ -268,7 +261,7 @@
       "id": "lumen",
       "title": "Lumen",
       "subtitle": "Content verification",
-      "tier": "featured",
+      "tier": "standard",
       "kind": "hackathon",
       "year": 2026,
       "lanes": [
@@ -290,7 +283,7 @@
     {
       "id": "sockets-tp",
       "title": "TCP/UDP Client-Server",
-      "tier": "featured",
+      "tier": "standard",
       "kind": "coursework",
       "year": 2026,
       "lanes": [
@@ -301,7 +294,7 @@
         "BSD sockets",
         "Unix"
       ],
-      "blurb": "Client-server communication over raw BSD sockets, implemented for both TCP and UDP.",
+      "blurb": "For a networking course at INSAT, I wrote clients in C for TCP and UDP. The two protocols behave very differently when a packet goes missing.",
       "links": {
         "repo": "https://github.com/aminebarkati/networkingProject-sockets-interface"
       },
@@ -310,9 +303,8 @@
         "additions": 6632,
         "deletions": 2497,
         "highlights": [
-          "Built the TCP and UDP client implementations, with tests",
-          "Finished out the client-side implementation",
-          "Wrote the protocol documentation and test suite"
+          "Implemented both clients using BSD sockets on Unix",
+          "Documented the protocol and wrote the test suite"
         ]
       }
     },
@@ -384,32 +376,59 @@
       }
     },
     {
-      "id": "insativity",
-      "title": "INSATivity",
-      "tier": "standard",
-      "kind": "project",
-      "year": 2025,
+      "id": "devify",
+      "title": "DEVIFY",
+      "tier": "archive",
+      "kind": "design",
+      "year": 2026,
       "lanes": [
         "backend"
       ],
       "stack": [
-        "PHP",
-        "Composer",
-        "Symfony",
-        "MySQL"
+        "UML",
+        "architecture"
       ],
-      "blurb": "A campus events platform, written first in vanilla PHP and then rewritten on Symfony.",
+      "blurb": "An INSAT software design project for a collaborative pull-request review platform. The project stopped at architecture and scaffolding.",
       "links": {
-        "repo": "https://github.com/AbdelAziz-Mseddi/INSATivity-Symfony"
+        "repo": "https://github.com/AbdelAziz-Mseddi/DEVIFY"
       },
       "evidence": {
-        "commits": 56,
-        "additions": 15764,
-        "deletions": 13118,
+        "commits": 4,
+        "additions": 3309,
+        "deletions": 1610,
         "highlights": [
-          "Took the Symfony rewrite from scaffold to functional end-to-end",
-          "Migrated the events module to Supabase",
-          "Fixed the login/register flow's Supabase connection handling"
+          "Set up the MVC architecture and initial project structure",
+          "Reworked the project structure"
+        ]
+      }
+    },
+    {
+      "id": "drose",
+      "title": "dRose",
+      "subtitle": "CLI, v1.2.0",
+      "tier": "standard",
+      "kind": "personal",
+      "year": 2025,
+      "lanes": [
+        "backend",
+        "devops"
+      ],
+      "stack": [
+        "Python",
+        "CLI"
+      ],
+      "blurb": "I wanted my music offline. I built a Python CLI to manage playlists and keep a batch going when a single track fails.",
+      "links": {
+        "repo": "https://github.com/AbdelAziz-Mseddi/dRose"
+      },
+      "evidence": {
+        "commits": 173,
+        "additions": 4083,
+        "deletions": 1737,
+        "highlights": [
+          "Made playlist downloads resilient to a single broken track instead of failing the whole batch",
+          "Added a live download spinner and song counter",
+          "Added an OS-detection guard to catch environment issues before a download starts"
         ]
       }
     },
@@ -428,43 +447,7 @@
       ],
       "blurb": "A campus life app built at TRC 3.0, one of several concepts explored that round.",
       "links": {}
-    },
-    {
-      "id": "devify",
-      "title": "DEVIFY",
-      "tier": "archive",
-      "kind": "design",
-      "year": 2026,
-      "lanes": [
-        "backend"
-      ],
-      "stack": [
-        "UML",
-        "architecture"
-      ],
-      "blurb": "A gamified pull-request review platform. Designed and specified, never built.",
-      "links": {
-        "repo": "https://github.com/AbdelAziz-Mseddi/DEVIFY"
-      },
-      "evidence": {
-        "commits": 4,
-        "additions": 3309,
-        "deletions": 1610,
-        "highlights": [
-          "Set up the MVC architecture and initial project structure",
-          "Reworked the project structure"
-        ]
-      }
     }
   ],
-  "excluded": [
-    {
-      "id": "sesame-2026",
-      "reason": "Drafted but never competed. Not a credit to claim."
-    },
-    {
-      "id": "youtube_clone",
-      "reason": "Course exercise, not a project."
-    }
-  ]
+  "excluded": []
 }

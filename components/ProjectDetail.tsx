@@ -1,142 +1,75 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { Project } from "@/lib/content";
+import { getAllProjects, type Project } from "@/lib/content";
 import { Glyph } from "@/components/eggs/Glyph";
+import { getStudy, studies } from "./Studies";
 import { useSingleTakeMode } from "@/lib/eggs/singleTake";
 import { navigateWithTransition } from "@/lib/eggs/navigateWithTransition";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 
-// Six project pages carry a glyph — spread across tiers and
-// lanes rather than clustered on the obvious featured ones. (grade-pipeline,
-// docker-ci-labs, cp-cave used to hold three of these before those projects
-// were removed from the site; relocated to drose, tutoring-manager, and
-// devify to keep the hunt at exactly six findable glyphs.)
-const GLYPH_PROJECT_IDS = new Set([
-  "qrail",
-  "cr3m3-brul33",
-  "sockets-tp",
-  "drose",
-  "tutoring-manager",
-  "devify",
-]);
+const glyphs = new Set(["qrail", "cr3m3-brul33", "sockets-tp", "drose", "tutoring-manager", "devify"]);
 
-export function ProjectDetail({ project }: { project: Project }) {
-  const hasGlyph = GLYPH_PROJECT_IDS.has(project.id);
+export function ProjectDetail({project}: {project: Project}) {
   const router = useRouter();
   const singleTake = useSingleTakeMode();
-  const reducedMotion = useReducedMotion();
+  const reduced = useReducedMotion();
+  const study = getStudy(project.id);
+  const order = study ? Object.keys(studies) : getAllProjects().filter(item=>!getStudy(item.id)).map(item => item.id);
+  const position = order.indexOf(project.id);
+  const nextId = order[(position + 1) % order.length];
+  const next = getAllProjects().find(item => item.id === nextId)!;
 
-  function onBackClick(e: React.MouseEvent) {
+  function onBackClick(event: React.MouseEvent) {
     if (!singleTake) return;
-    e.preventDefault();
-    navigateWithTransition(router, "/#work", reducedMotion);
+    event.preventDefault();
+    navigateWithTransition(router, "/#work", reduced);
   }
 
   return (
-    <article className="mx-auto max-w-3xl px-6 pb-28 sm:px-10">
-      <Link
-        href="/#work"
-        onClick={onBackClick}
-        className="font-mono text-xs uppercase tracking-[0.2em] text-muted-dim transition-colors hover:text-accent-bright"
-      >
-        {"← back to work"}
-      </Link>
-
-      <div className="mt-8 flex items-start justify-between gap-4">
-        <p
-          className="section-num font-mono text-sm text-accent"
-          style={
-            singleTake
-              ? ({ viewTransitionName: `take-num-${project.id}` } as React.CSSProperties)
-              : undefined
-          }
-        >
-          Session {project.session}
-        </p>
-        {project.result && (
-          <p className="text-right text-xs text-accent-warm">{project.result}</p>
-        )}
+    <article className={"shell feature " + project.id}>
+      <div className="breadcrumb">
+        <Link href="/#work" onClick={onBackClick}>← Back to work</Link>
+        <span>{study ? "Case study" : "Project"} · {String(position + 1).padStart(2, "0")} / {String(order.length).padStart(2,"0")}</span>
       </div>
-
-      <h1
-        className="mt-3 font-display text-balance text-5xl uppercase leading-none text-foreground sm:text-6xl"
-        style={
-          singleTake
-            ? ({ viewTransitionName: `take-title-${project.id}` } as React.CSSProperties)
-            : undefined
-        }
-      >
-        {project.title}
-        {hasGlyph && <Glyph id={project.id} className="ml-3 align-middle" />}
-      </h1>
-      {project.subtitle && (
-        <p className="mt-2 text-lg text-accent-bright/80">{project.subtitle}</p>
-      )}
-
-      {project.context && (
-        <p className="mt-6 text-sm text-muted-dim">{project.context}</p>
-      )}
-
-      <p className="mt-6 text-lg leading-relaxed text-muted">{project.blurb}</p>
-      {project.detail && (
-        <p className="mt-4 text-lg leading-relaxed text-muted">{project.detail}</p>
-      )}
-
-      {project.team && project.team.length > 0 && (
-        <p className="mt-6 text-sm text-muted-dim">
-          Team: {project.team.join(", ")}
-        </p>
-      )}
-
-      {project.evidence && (
-        <div className="mt-10 border-t border-border pt-8">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-dim">
-            {"// what I shipped"}
-          </p>
-          <p className="mt-2 text-sm text-accent-warm">
-            {project.evidence.commits} commits · +{project.evidence.additions}{" "}
-            / -{project.evidence.deletions}
-          </p>
-          <ul className="mt-4 space-y-2">
-            {project.evidence.highlights.map((h) => (
-              <li
-                key={h}
-                className="flex gap-3 text-sm leading-relaxed text-muted"
-              >
-                <span aria-hidden="true" className="text-accent">
-                  ·
-                </span>
-                {h}
-              </li>
-            ))}
-          </ul>
+      <div className="spread">
+        <div className="feature-title">
+          <p className="eyeline">{study?.label ?? project.result ?? project.kind + " / " + project.year}</p>
+          <h1 style={singleTake ? {viewTransitionName:"take-title-" + project.id} : undefined}>
+            {project.title}
+            {glyphs.has(project.id) && <Glyph id={project.id} className="ml-3 align-middle" />}
+          </h1>
+          {(study || project.subtitle) && <p className="question">{study?.prompt ?? project.subtitle}</p>}
+          {study && <p className="intro-text">{study.intro}</p>}
+          {project.links.repo && <a className="external" href={project.links.repo} target="_blank" rel="noreferrer">View repository <span aria-hidden="true">↗</span></a>}
         </div>
-      )}
-
-      <ul className="mt-8 flex flex-wrap gap-2">
-        {project.stack.map((t) => (
-          <li
-            key={t}
-            className="rounded-full border border-border-strong px-3 py-1 text-xs text-muted"
-          >
-            {t}
-          </li>
-        ))}
-      </ul>
-
-      {project.links.repo && (
-        <a
-          href={project.links.repo}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-10 inline-flex items-center gap-1 text-sm text-foreground opacity-70 transition-opacity hover:opacity-100"
-        >
-          View repository
-          <span aria-hidden="true">→</span>
-        </a>
-      )}
+        {study ? <Image className="case-art" src={"/"+project.id+".webp"} width={1600} height={1280} alt="" unoptimized loading="eager"/> :
+          <div className="case-description">
+            <p>{project.blurb}</p>
+            {project.detail && <p>{project.detail}</p>}
+            {project.evidence && <><h2>My contribution</h2><ul>{project.evidence.highlights.map(item => <li key={item}>{item}</li>)}</ul></>}
+          </div>}
+      </div>
+      {study && <section className="case-notes">
+        <study.Figure/>
+        <div className="case-description">
+          <p className="eyeline">Engineering notes</p>
+          <h2>{study.question}</h2>
+          <p>{study.insight}</p>
+          <p>{study.note}</p>
+          <a className="external" href={study.href} target="_blank" rel="noreferrer">{study.evidence} <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>}
+      <dl className="credits">
+        {project.context && <div><dt>Context</dt><dd>{project.context}</dd></div>}
+        {project.team?.length && <div><dt>Teammates</dt><dd>{project.team.join(" · ")}</dd></div>}
+        <div><dt>Tools</dt><dd>{project.stack.join(" · ")}</dd></div>
+      </dl>
+      <Link className="turn-page" href={"/work/" + next.id + "/"}>
+        <span>{study ? "Next study" : "Next project"}</span><strong>{next.title} ↗</strong>
+      </Link>
     </article>
   );
 }
