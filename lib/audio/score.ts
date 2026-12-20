@@ -1,1 +1,1 @@
-export const score = { title: "Afterglow", src: "/audio/afterglow.mp3" };
+export const score = { title: "Last Light", src: "/audio/last-light.mp3" };

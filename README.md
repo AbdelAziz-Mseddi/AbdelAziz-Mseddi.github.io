@@ -51,10 +51,19 @@ and commits do not publish anything.
 
 ## Sound
 
-The header sound button starts **Afterglow**, a two-minute stereo loop
-synthesized from an original score. It is off by default. The browser remembers
-the listener’s choice when storage is available. The finished MP3 is included.
-To render it again, follow the C++17 and FFmpeg instructions in `tools/score.cpp`.
+The header sound button starts **Last Light**, an original two-minute piece
+in 6/8 named after the coast road photograph. A five-note piano phrase
+returns over a pipe organ before the piano takes the last few bars alone.
+Sound is off by default. The browser remembers the listener’s choice when
+storage is available.
+
+The site plays a local MP3. Only the optional score renderer needs Python,
+FFmpeg and the [Versilian Community Sample Library](https://github.com/sgossner/VCSL/tree/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e)
+(CC0). To render the track again, install NumPy, SciPy and SoundFile in a
+Python 3.12 environment and run `python tools/last_light.py /tmp/last-light`
+from the repository root. The first render downloads and caches individual
+Kawai, Steinway B and pipe organ notes. The renderer writes the master WAV
+to the scratch directory and replaces `public/audio/last-light.mp3`.
 
 The photograph viewer loads the [Spotify iFrame API](https://developer.spotify.com/documentation/embeds/references/iframe-api)
 only after a photograph or song is opened. If the browser blocks automatic
