@@ -35,27 +35,104 @@
   display:block; position:relative; width:100%; max-width:84svh; margin:auto;
   cursor:zoom-in; aspect-ratio:5/4; isolation:isolate;
 }
-.plate-open img, .plate-open svg { position:absolute; inset:0; width:100%; height:100% }
-.plate-open svg { fill:none; stroke:#fff6cc; stroke-width:3; stroke-linecap:round; opacity:0; pointer-events:none }
-.plate-open span {
+.plate-open > img, .plate-open > svg { position:absolute; inset:0; width:100%; height:100% }
+.plate-open > svg { fill:none; stroke:#fff6cc; stroke-width:3; stroke-linecap:round; opacity:0; pointer-events:none }
+.plate-plus {
   position:absolute; bottom:2%; right:1%; width:38px; height:38px;
   display:grid; place-items:center; font:300 24px/1 var(--font-space-grotesk);
   color:var(--ink); border:1px solid var(--border-strong); border-radius:50%;
 }
-.plate-open:is(:hover,:focus-visible) span { background:var(--ink); color:var(--background) }
+.plate-open:is(:hover,:focus-visible) .plate-plus { background:var(--ink); color:var(--background) }
+.feature:not(.folio) .plate-open { max-width:75svh }
+@media(max-width:920px) { .feature:not(.folio) .plate-open { max-width:500px } }
+@media(max-width:600px) { .feature:not(.folio) .plate-open { max-width:43.75svh } }
 .plate-view {
-  padding:0; background:var(--background); border:0; width:min(98vw, 125dvh - 84px);
-  max-width:none; max-height:100dvh;
+  padding:0 clamp(14px,3.6vw,72px);
+  background:var(--background); border:none; width:100vw; height:100dvh;
+  max-width:none; max-height:none; overflow:hidden;
+  color:var(--foreground); user-select:none;
 }
-.plate-view::backdrop { background:#08090bfa }
-.plate-view > div { display:flex; align-items:center; justify-content:space-between; padding:4px 4px 8px 16px }
-.plate-view p { color:var(--ink); font:12px var(--font-jetbrains-mono); text-transform:uppercase; letter-spacing:.08em }
-.plate-view .close-study { position:static; flex-shrink:0; width:44px; height:44px }
-.plate-zoom { display:block; width:100%; aspect-ratio:5/4; overflow:hidden; cursor:zoom-in; touch-action:manipulation }
-.plate-zoom img { width:100%; transform-origin:var(--focus,center) }
-.plate-zoom[aria-pressed=true] { cursor:zoom-out; touch-action:pinch-zoom }
-.plate-zoom[aria-pressed=true] img { scale:2.25 }
-.plate-view button:focus-visible { outline-offset:-3px }
+.plate-view[open] {
+  display:grid; grid-template-rows:auto minmax(0,1fr) auto;
+}
+.plate-view::backdrop { background:#08090b }
+.plate-head, .plate-foot, .plate-view [role=group]:not(.plate-stage) {
+  display:flex; align-items:center;
+}
+.plate-head, .plate-foot { min-height:clamp(66px,9dvh,100px); gap:clamp(14px,3vw,42px) }
+.plate-head { border-bottom:1px solid var(--border) }
+.plate-head p { margin-right:auto; line-height:1.12; font-size:clamp(20px,2.2vw,35px); letter-spacing:-.045em; text-wrap:balance }
+.plate-head [role=group] { gap:clamp(12px,2vw,28px); white-space:nowrap }
+.plate-head button, .plate-foot button {
+  display:grid; place-content:center; height:44px; min-width:44px; color:var(--muted);
+  font-size:15px; line-height:1;
+}
+.plate-head [role=group] button { position:relative; display:block }
+.plate-head [aria-pressed=true] { color:var(--ink) }
+.plate-head [aria-pressed=true]::after {
+  content:""; position:absolute; bottom:4px; left:0; right:0; height:1px; background:currentColor;
+}
+.plate-view button:hover { color:var(--foreground) }
+.plate-view button:focus-visible,.plate-stage:focus-visible { outline-offset:-3px }
+.plate-view .plate-close { color:var(--foreground); border-radius:50%; border:1px solid var(--border-strong) }
+.plate-view .plate-close:hover { color:var(--ink); border-color:currentColor }
+.plate-view button svg { width:21px; height:21px; stroke:currentColor; stroke-width:1.55; stroke-linecap:round; stroke-linejoin:round; fill:none }
+.plate-stage {
+  isolation:isolate; position:relative; display:grid; place-items:center; overflow:hidden;
+  touch-action:none; cursor:grab;
+}
+.plate-stage[data-mode=model] {
+  background:radial-gradient(closest-side at center, color-mix(in srgb,var(--ink) 9%,transparent),transparent 96%);
+}
+.plate-stage[data-dragging] { cursor:grabbing }
+.plate-stage:focus-visible { outline:1px dashed var(--border-strong) }
+.plate-stage canvas, .plate-stage img {
+  position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none;
+}
+.plate-stage img { transition:none }
+.plate-stage [role=status] { color:var(--ink) }
+.plate-dial {
+  position:absolute; width:min(72%,70dvh); aspect-ratio:1;
+  color:color-mix(in srgb,var(--ink) 30%,transparent);
+  border-radius:50%; border:1px solid color-mix(in srgb,currentColor 48%,transparent);
+}
+.plate-dial::before, .plate-dial::after {
+  content:""; position:absolute; inset:4px; border-radius:50%;
+  background:repeating-conic-gradient(currentColor 0 .18deg,transparent .2deg 2deg);
+  mask:radial-gradient(closest-side,transparent calc(100% - 6px),black calc(100% - 5px));
+}
+.plate-dial::after {
+  background:repeating-conic-gradient(currentColor 0 .3deg,transparent .33deg 30deg);
+  mask:radial-gradient(closest-side,transparent calc(100% - 16px),black calc(100% - 15px));
+}
+.plate-foot {
+  justify-content:space-between; border-top:1px solid var(--border);
+  font:13px var(--font-jetbrains-mono); color:var(--muted);
+}
+.plate-foot p > span:first-child { color:var(--ink); margin-inline:.55em }
+.plate-foot output { width:5ch; text-align:center; color:var(--ink) }
+.plate-foot button { color:var(--foreground); border-radius:50% }
+.plate-foot button:disabled { opacity:.35; cursor:default }
+.plate-foot button:not(:disabled):hover { background:var(--border); color:var(--ink) }
+.plate-foot button:nth-last-child(4),.plate-foot button:last-child { margin-left:14px }
+@media(max-width:740px) {
+  .plate-head p { font-size:clamp(15px,4.8vw,22px) }
+  .plate-head { gap:10px; padding-block:7px }
+  .plate-head button { font-size:14px }
+  .plate-head button span { display:none }
+  .plate-head [role=group] { gap:4px }
+  .plate-foot { flex-direction:column; justify-content:center; padding-block:12px max(12px,env(safe-area-inset-bottom)); gap:6px }
+  .plate-foot p { font-size:clamp(10px,2.8vw,13px); text-align:center }
+  .plate-foot button:nth-last-child(4),.plate-foot button:last-child { margin-left:6px }
+  .plate-dial { width:min(84%,62dvh) }
+}
+@media(max-height:540px) {
+  .plate-head,.plate-foot { min-height:50px; padding-block:3px }
+  .plate-head p { font-size:18px }
+  .plate-foot { flex-direction:row; justify-content:center }
+  .plate-foot p { display:none }
+  .plate-dial { width:min(76%,62dvh) }
+}
 
 /* Examples share a drawing scale, controls and live text equivalents. */
 .experiment { min-width:0; color:var(--ink); font-variant-numeric:tabular-nums }
@@ -103,7 +180,7 @@
   .folio .spread { margin-top:27px; margin-bottom:28px }
   .feature.folio h1 { font-size:clamp(36px,9.8vw,55px) }
   .folio .question { font-size:clamp(23px,6vw,32px) }
-  .plate-open span { width:32px; height:32px; font-size:21px }
+  .plate-plus { width:32px; height:32px; font-size:21px }
   .folio .case-notes { padding-top:32px; gap:30px }
   .experiment svg { margin:18px 0 14px }
   .experiment .choices { gap:0 14px; justify-content:space-between }
@@ -116,15 +193,14 @@
 @media(prefers-reduced-motion:reduce) {
   /* The global duration rule also transitions SVG attributes. Values, marks
      and labels must share one frame when a measurement changes. */
-  .experiment *, .plate-zoom img { transition-property:none }
+  .experiment * { transition-property:none }
 }
 @media(prefers-reduced-motion:no-preference) {
-  .plate-open svg { opacity:1; filter:drop-shadow(0 0 6px var(--ink)) }
-  .plate-open path { stroke-dasharray:.12 1; opacity:0; animation:work-glint 2.45s .25s ease-in-out }
-  .plate-open:is(:hover,:focus-visible) path { animation-name:retrace }
-  .plate-open span { transition:background .22s, color .22s }
+  .plate-open > svg { opacity:1; filter:drop-shadow(0 0 6px var(--ink)) }
+  .plate-open > svg path { stroke-dasharray:.12 1; opacity:0; animation:work-glint 2.45s .25s ease-in-out }
+  .plate-open:is(:hover,:focus-visible) > svg path { animation-name:retrace }
+  .plate-plus { transition:background .22s, color .22s }
   .plate-view[open] { animation:story-fade .28s ease-out }
-  .plate-zoom img { transition:scale .28s ease-out }
   @keyframes retrace {
     from { stroke-dashoffset:.12; opacity:0 }
     15%,82% { opacity:1 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { ArtViewer } from "./ArtViewer";
 import { ProjectPrint } from "./Figures";
 import { IndexPrint } from "./IndexPrint";
 import { getFolio } from "./folios";
@@ -13,6 +14,12 @@ import { useSingleTakeMode } from "@/lib/eggs/singleTake";
 import { navigateWithTransition } from "@/lib/eggs/navigateWithTransition";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 
+const featuredArt = {
+  audito: "A stack of fourteen glass plates with the seventh marked in red.",
+  qrail: "A network of stations suspended above a relief map.",
+  insativity: "Sunlight through the arches of a courtyard.",
+};
+
 const glyphs = new Set(["qrail", "cr3m3-brul33", "sockets-tp", "drose", "tutoring-manager", "devify"]);
 
 export function ProjectDetail({project}: {project: Project}) {
@@ -21,6 +28,7 @@ export function ProjectDetail({project}: {project: Project}) {
   const reduced = useReducedMotion();
   const study = getStudy(project.id);
   const folio = getFolio(project.id);
+  const featured = study ? project.id as keyof typeof featuredArt : null;
   const story = study ?? folio;
   const back = study ? "/#work" : "/#directory";
   const order = study ? Object.keys(studies) : getAllProjects().filter(item=>!getStudy(item.id)).map(item => item.id);
@@ -56,7 +64,11 @@ export function ProjectDetail({project}: {project: Project}) {
             {project.links.repo && <a className="external" href={project.links.repo} target="_blank" rel="noreferrer">View repository <span aria-hidden="true">↗</span></a>}
           </div>
         </div>
-        {study ? <ProjectPrint id={project.id} detail/> : folio ? <Plate id={folio.id} title={project.title} /> :
+        {featured ? (
+          <ArtViewer id={featured} title={project.title} src={`/${featured}.webp`} alt={featuredArt[featured]}>
+            <ProjectPrint id={featured} detail/>
+          </ArtViewer>
+        ) : folio ? <Plate id={folio.id} title={project.title} /> :
           <div className="case-description">
             <p>{project.blurb}</p>
             {project.detail && <p>{project.detail}</p>}

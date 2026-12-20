@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { ArtViewer } from "../ArtViewer";
 
 // The glints follow strokes in the matching 800 × 640 drawings in tools/folios.cjs.
 const plates = {
@@ -19,78 +19,13 @@ export type PlateId = keyof typeof plates;
 
 export function Plate({ id, title }: { id: PlateId; title: string }) {
   const [alt, trace, transform] = plates[id];
-  const dialog = useRef<HTMLDialogElement>(null);
-  const image = useRef<HTMLButtonElement>(null);
-  const focus = useRef({ x: .5, y: .5 });
-  const drag = useRef<{ x: number; y: number; startX: number; startY: number } | null>(null);
-  const dragged = useRef(false);
-  const [zoom, setZoom] = useState(false);
-  const artwork = <Image src={`/plates/${id}.webp`} alt={alt} width={1600} height={1280} unoptimized draggable={false} loading="eager" />;
-
-  function pan(x: number, y: number) {
-    const clamp = (n: number) => Math.min(1, Math.max(0, n));
-    focus.current = { x: clamp(x), y: clamp(y) };
-    image.current!.style.setProperty("--focus", `${clamp(x) * 100}% ${clamp(y) * 100}%`);
-  }
-  function aim(x: number, y: number) {
-    const bounds = image.current!.getBoundingClientRect();
-    pan((x - bounds.left) / bounds.width, (y - bounds.top) / bounds.height);
-  }
+  const src = `/plates/${id}.webp`;
   return (
-    <div className="project-plate">
-      <button type="button" className="plate-open" aria-label={`Enlarge ${title} illustration`}
-        aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
-        {artwork}
-        <svg viewBox="0 0 800 640" aria-hidden="true">
-          <path pathLength="1" d={trace} transform={transform} />
-        </svg>
-        <span aria-hidden="true">+</span>
-      </button>
-      <dialog className="plate-view" ref={dialog} closedby="any" aria-label={`${title} illustration`}
-        onClose={() => setZoom(false)}>
-        <div>
-          <p>{title}</p>
-          <button type="button" className="close-study" aria-label="Close illustration"
-            onClick={() => dialog.current?.close()}>×</button>
-        </div>
-        <button ref={image} type="button" className="plate-zoom" aria-label="Magnify illustration" aria-pressed={zoom}
-          aria-describedby="pan-help"
-          onKeyDown={event => {
-            if (!zoom || !event.key.startsWith("Arrow")) return;
-            event.preventDefault();
-            const dx = event.key === "ArrowLeft" ? -.15 : event.key === "ArrowRight" ? .15 : 0;
-            const dy = event.key === "ArrowUp" ? -.15 : event.key === "ArrowDown" ? .15 : 0;
-            pan(focus.current.x + dx, focus.current.y + dy);
-          }}
-          onPointerDown={event => {
-            dragged.current = false;
-            if (!zoom || event.pointerType === "mouse") return;
-            event.currentTarget.setPointerCapture(event.pointerId);
-            drag.current = { ...focus.current, startX: event.clientX, startY: event.clientY };
-          }}
-          onLostPointerCapture={() => { drag.current = null; }}
-          onPointerMove={event => {
-            if (!zoom) return;
-            if (event.pointerType === "mouse") return aim(event.clientX, event.clientY);
-            const start = drag.current;
-            if (!start) return;
-            const dx = event.clientX - start.startX, dy = event.clientY - start.startY;
-            if (Math.hypot(dx, dy) < 5) return;
-            dragged.current = true;
-            // At 2.25× the excess image spans 1.25 times the viewport.
-            pan(start.x - dx / (1.25 * event.currentTarget.clientWidth),
-              start.y - dy / (1.25 * event.currentTarget.clientHeight));
-          }}
-          onClick={event => {
-            if (event.detail && dragged.current) return;
-            if (event.detail) aim(event.clientX, event.clientY);
-            else pan(.5, .5);
-            setZoom(!zoom);
-          }}>
-          {artwork}
-        </button>
-        <span className="sr-only" id="pan-help">When magnified, drag or use the arrow keys to explore.</span>
-      </dialog>
-    </div>
+    <ArtViewer id={id} src={src} alt={alt} title={title}>
+      <Image src={src} alt={alt} width={1600} height={1280} unoptimized draggable={false} loading="eager" />
+      <svg viewBox="0 0 800 640" aria-hidden="true">
+        <path pathLength="1" d={trace} transform={transform} />
+      </svg>
+    </ArtViewer>
   );
 }

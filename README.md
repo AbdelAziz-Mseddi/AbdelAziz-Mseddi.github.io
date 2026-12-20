@@ -27,7 +27,7 @@ and commits do not publish anything.
   and 5.197 in **Trace a ray**, or drag the incoming ray.
 - Hover or focus a selected project to see its illustration. On phones the three illustrations appear alongside their titles. Open Audito to inspect each repository, QRail to highlight a station’s direct links or INSATivity to compare permissions by role.
 - Use the [project index](http://127.0.0.1:4178/#directory) to browse ten other projects and the three case studies. The current filter stays selected when you return from a project in the same tab.
-- Each of the ten additional projects has its own illustration and an interactive example below it. Select the illustration to enlarge it, then select a detail to magnify it. Move the pointer, drag on a touchscreen or use the arrow keys to pan. Escape returns to the page.
+- All 13 project pages open their artwork in 3D. Drag or use the arrow keys to rotate, scroll or pinch to zoom, and Shift-drag to pan. The plus and minus keys also zoom. Home resets the camera. Choose **Print** to see the original illustration and Escape to return to the project.
 - The portrait uses curved hatching and a hand-traced silhouette. The Zizou lettering is an original illustration. Hover
   to reveal a small area, or press it to switch to the photograph.
   Each of the four engineering notes gives a different example.
@@ -66,8 +66,7 @@ The private biography stays outside this folder. The website includes the comple
 
 The build uses Next.js 16.3.1 and the supplied lockfile. Run `npm ci`,
 then `npm run build` to regenerate `out`. For local development use
-`npm run dev -- --hostname 127.0.0.1`. There are no new dependencies
-or required service credentials. Start in `app/page.tsx` and
+`npm run dev -- --hostname 127.0.0.1`. The lockfile includes Three.js and its types. No service credentials are required. Start in `app/page.tsx` and
 `app/transit.css`, `components/Projects.tsx` and `components/Contact.tsx`. The cover images are included. To regenerate them run `node tools/exhibits.cjs` after installing dependencies.
 
 ### Project illustrations
@@ -77,6 +76,12 @@ its own project page. Rebuild the set with `node tools/folios.cjs` or just
 one with `node tools/folios.cjs lumen`. The generator uses a deterministic
 seed per project, independent of the drawing order. Keep the tracing paths in
 `components/folios/Plate.tsx` aligned to the 800 × 640 drawing coordinates.
+
+The 3D models in `components/models` are built from geometry at runtime.
+Opening a project’s illustration loads the WebGL renderer and builds only the
+selected scene. The viewer draws a short entrance, then redraws when the view
+changes. Reduced motion skips the entrance. A missing or lost WebGL 2 context
+leaves the original zoomable print available.
 
 ## Lens study
 
