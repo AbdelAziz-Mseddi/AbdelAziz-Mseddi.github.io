@@ -34,7 +34,7 @@ export function TakeHUD() {
   const frame = useRef<number>(0);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || reducedMotion) return;
     let cancelled = false;
     function tick() {
       if (cancelled) return;
@@ -46,7 +46,7 @@ export function TakeHUD() {
       cancelled = true;
       cancelAnimationFrame(frame.current);
     };
-  }, [enabled]);
+  }, [enabled, reducedMotion]);
 
   if (!enabled) return null;
 
@@ -58,7 +58,7 @@ export function TakeHUD() {
       // the camera readout stays legible while the terminal is open. That is
       // exactly when you most want to see it: right after typing the command
       // that started the take.
-      className="pointer-events-none fixed bottom-5 left-5 z-[70] flex items-center gap-2.5 rounded-full border border-border-strong bg-background/70 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-muted backdrop-blur-sm"
+      className="take-hud pointer-events-none fixed left-4 z-[70] flex items-center gap-2.5 rounded-full border border-border-strong bg-background/70 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-muted backdrop-blur-sm"
       aria-hidden="true"
     >
       <span
@@ -70,7 +70,7 @@ export function TakeHUD() {
         }}
       />
       <span style={{ color: "#c2452f" }}>rec</span>
-      <span className="tabular-nums text-foreground">{timecode(elapsed)}</span>
+      {!reducedMotion && <span className="tabular-nums text-foreground">{timecode(elapsed)}</span>}
       <span className="text-muted-dim">take {takeNumber}</span>
     </div>
   );

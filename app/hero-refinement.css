@@ -1,3 +1,9 @@
+.terminal-hint {display:none}
+@media(min-width:1160px) {
+  .terminal-hint {display:grid;place-items:center;width:38px;height:44px;color:#d3d2d0;margin-right:-14px}
+  .terminal-hint:hover {color:var(--gold)}
+}
+
 /* Engrave the invitation on the existing dial. Sizes are in its 600-unit viewBox. */
 .horizon .gravity {container-type:inline-size}
 .horizon .gravity .focus-ring {opacity:1}
@@ -48,4 +54,13 @@
 }
 @media (prefers-reduced-motion:no-preference) {
   .horizon .graduations {transition:opacity .4s}
+}
+
+.kenz-indicator,.take-hud { bottom:12px }
+a.kenz-indicator:is(:focus-visible,:hover) { border-color:var(--gold) }
+@media(max-width:740px) {
+  .kenz-indicator,.take-hud { bottom:6px }
+  .take-hud { left:8px; gap:5px; letter-spacing:.06em; font-size:9px; padding:3px 6px }
+  body:has(.kenz-indicator,.take-hud) .horizon { padding-bottom:82px }
+  body:has(.kenz-indicator,.take-hud) .console { bottom:30px }
 }

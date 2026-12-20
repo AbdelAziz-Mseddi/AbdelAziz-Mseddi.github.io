@@ -6,13 +6,10 @@ import { IndexPrint } from "./IndexPrint";
 import { getFolio } from "./folios";
 import { Plate } from "./folios/Plate";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { getAllProjects, type Project } from "@/lib/content";
 import { Glyph } from "@/components/eggs/Glyph";
 import { getStudy, studies } from "./Studies";
-import { useSingleTakeMode } from "@/lib/eggs/singleTake";
-import { navigateWithTransition } from "@/lib/eggs/navigateWithTransition";
-import { useReducedMotion } from "@/lib/useReducedMotion";
+import { useProjectTake } from "@/lib/eggs/navigateWithTransition";
 
 const featuredArt = {
   audito: "A stack of fourteen glass plates with the seventh marked in red.",
@@ -23,37 +20,32 @@ const featuredArt = {
 const glyphs = new Set(["qrail", "cr3m3-brul33", "sockets-tp", "drose", "tutoring-manager", "devify"]);
 
 export function ProjectDetail({project}: {project: Project}) {
-  const router = useRouter();
-  const singleTake = useSingleTakeMode();
-  const reduced = useReducedMotion();
   const study = getStudy(project.id);
   const folio = getFolio(project.id);
   const featured = study ? project.id as keyof typeof featuredArt : null;
   const story = study ?? folio;
-  const back = study ? "/#work" : "/#directory";
+  const section = study ? "work" : "directory";
+  const take = useProjectTake(section, project.id);
+  const back = take(project.id, `/#${section}`);
   const order = study ? Object.keys(studies) : getAllProjects().filter(item=>!getStudy(item.id)).map(item => item.id);
   const position = order.indexOf(project.id);
   const nextId = order[(position + 1) % order.length];
   const next = getAllProjects().find(item => item.id === nextId)!;
 
-  function onBackClick(event: React.MouseEvent) {
-    if (!singleTake) return;
-    event.preventDefault();
-    navigateWithTransition(router, back, reduced);
-  }
+  const forward = take(next.id);
 
   return (
     <article className={"shell feature " + project.id + (folio ? " folio" : "")}>
       <div className="breadcrumb">
-        <Link href={back} onClick={onBackClick}>← {study ? "Back to work" : "Project index"}</Link>
+        <Link {...back.link}>← {study ? "Back to work" : "Project index"}</Link>
         <span>{study ? "Case study" : "Project"} · {String(position + 1).padStart(2, "0")} / {String(order.length).padStart(2,"0")}</span>
       </div>
       <div className="spread">
         <div className="feature-title">
-          <p className="eyeline">
+          <p className="eyeline" style={back.label}>
             {story?.label ?? project.result ?? project.kind + " / " + project.year}
           </p>
-          <h1 style={singleTake ? {viewTransitionName:"take-title-" + project.id} : undefined}>
+          <h1 style={back.title}>
             {project.title}
             {glyphs.has(project.id) && <Glyph id={project.id} className="ml-3 align-middle" />}
           </h1>
@@ -90,9 +82,10 @@ export function ProjectDetail({project}: {project: Project}) {
         {project.team?.length && <div><dt>Teammates</dt><dd>{project.team.join(" · ")}</dd></div>}
         <div><dt>Tools</dt><dd>{project.stack.join(" · ")}</dd></div>
       </dl>
-      <Link className="turn-page" href={"/work/" + next.id + "/"}>
+      <Link className="turn-page" {...forward.link}>
         {folio && <IndexPrint id={next.id} />}
-        <span>{study ? "Next study" : "Next project"}</span><strong>{next.title} ↗</strong>
+        <span style={forward.label}>{study ? "Next study" : "Next project"}</span>
+        <strong style={forward.title}>{next.title} ↗</strong>
       </Link>
     </article>
   );

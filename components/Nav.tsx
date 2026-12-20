@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useMainPlaying, pauseMain, playMain } from "@/lib/audio/mainTrack";
+import { ChargeLink } from "./eggs/ChargeLink";
+import { TerminalHint } from "./eggs/TerminalHint";
 
 const sections = [
   ["work", "Work"], ["about", "About"], ["notes", "Course notes"], ["gallery", "Frames"],
@@ -67,9 +69,9 @@ export function Nav() {
   }, [open]);
   return (
     <header className={"mast shell"+(scrolled?" docked":"")}>
-      <SectionLink className="signature" href="/#top" aria-label="AbdelAziz Mseddi — home" onClick={() => setOpen(false)}>
+      <ChargeLink as={SectionLink} className="signature" href="/#top" aria-label="AbdelAziz Mseddi — home" onClick={() => setOpen(false)}>
         <span aria-hidden="true" />
-      </SectionLink>
+      </ChargeLink>
       <nav className={open ? "sections expanded" : "sections"} id="contents" aria-label="Sections">
         {sections.map(([anchor, label], index) => (
           <SectionLink key={anchor} href={"/#" + anchor} aria-current={current===anchor?"location":undefined}
@@ -80,6 +82,7 @@ export function Nav() {
         ))}
       </nav>
       <div className="mast-actions">
+        <TerminalHint />
         <button type="button" data-score-toggle aria-pressed={playing} aria-label={playing ? "Pause soundtrack" : "Play soundtrack"} title={score.title + " · Observatory soundtrack"} className="volume" onClick={() => playing ? pauseMain() : playMain()}>
           <span className="wave" aria-hidden="true">{[5, 11, 17, 8, 13, 6].map(height => <i key={height} style={{height, animationDelay: -height * .13 + "s"}} />)}</span>
           <span>Sound {playing ? "on" : "off"}</span>

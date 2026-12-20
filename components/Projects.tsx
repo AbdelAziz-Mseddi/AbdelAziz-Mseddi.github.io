@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ProjectPrint } from "./Figures";
 import { getProject } from "@/lib/content";
+import { useProjectTake } from "@/lib/eggs/navigateWithTransition";
 import { ProjectIndex } from "./ProjectIndex";
 
 const selection = [
@@ -23,6 +24,7 @@ const selection = [
 
 export function Projects() {
   const [current,choose] = useState(0);
+  const take = useProjectTake("work");
   return (
     <section id="work" className="shell chapter exhibition" aria-labelledby="work-title">
       <div className="work-line">
@@ -31,20 +33,23 @@ export function Projects() {
       </div>
       <h2 id="work-title">Selected work<span>.</span></h2>
       <div className="exhibits">
-        {selection.map(({id,label,text,caption},i)=>(
-          <Link key={id} href={"/work/"+id+"/"} className={"case-link "+id}
-            data-current={current===i} onMouseEnter={()=>choose(i)} onFocus={()=>choose(i)}>
-            <div className="case-lead">
-              <div className="case-tag">{label}</div>
-              <h3>{getProject(id)?.title} <span aria-hidden="true">↗</span></h3>
-              <p>{text}</p>
-            </div>
-            <div className="print" aria-hidden="true">
-              <ProjectPrint id={id}/>
-              <div className="print-key"><b>Fig. 0{i+1}</b> <span/>{caption}</div>
-            </div>
-          </Link>
-        ))}
+        {selection.map(({id,label,text,caption},i)=>{
+          const shot = take(id);
+          return (
+            <Link key={id} {...shot.link} className={"case-link "+id}
+              data-current={current===i} onMouseEnter={()=>choose(i)} onFocus={()=>choose(i)}>
+              <div className="case-lead">
+                <div className="case-tag" style={shot.label}>{label}</div>
+                <h3 style={shot.title}>{getProject(id)?.title} <span aria-hidden="true">↗</span></h3>
+                <p>{text}</p>
+              </div>
+              <div className="print" aria-hidden="true">
+                <ProjectPrint id={id}/>
+                <div className="print-key"><b>Fig. 0{i+1}</b> <span/>{caption}</div>
+              </div>
+            </Link>
+          );
+        })}
       </div>
       <ProjectIndex featured={selection.map(item => item.id)} />
     </section>
