@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { drawPass, flightDuration } from "./courier";
+import { captureTime, drawPass, flightDuration } from "./courier";
 
 const sessionKey = "observatory:courier-flown";
 let flown = false;
@@ -31,9 +31,10 @@ type Props = {
   active: boolean;
   playing: boolean;
   onActiveChange: (active: boolean) => void;
+  onCapture: () => void;
 };
 
-export function CourierPass({ active, playing, onActiveChange }: Props) {
+export function CourierPass({ active, playing, onActiveChange, onCapture }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
   const seconds = useRef(0);
 
@@ -71,9 +72,11 @@ export function CourierPass({ active, playing, onActiveChange }: Props) {
 
     function tick(now: number) {
       if (!canPlay()) return;
+      const previous = seconds.current;
       if (last) seconds.current += Math.min(.1,(now-last)/1000);
       last = now;
       draw();
+      if (previous < captureTime && seconds.current >= captureTime) onCapture();
       if (seconds.current >= flightDuration) {
         dispose();
         seconds.current = 0;
@@ -127,7 +130,7 @@ export function CourierPass({ active, playing, onActiveChange }: Props) {
     observer.observe(layer.closest(".gravity") ?? layer);
     document.addEventListener("visibilitychange",update);
     return dispose;
-  }, [active, playing, onActiveChange]);
+  }, [active, playing, onActiveChange, onCapture]);
 
   return <canvas ref={ref} className="courier-pass" aria-hidden="true" />;
 }

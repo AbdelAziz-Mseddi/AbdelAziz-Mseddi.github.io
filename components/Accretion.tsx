@@ -8,13 +8,14 @@ type Props = {
   roll: number;
   playing: boolean;
   active: boolean;
+  captures?: number;
   flare?: boolean;
   speed?: number;
   pause?: () => void;
   failed: () => void;
 };
 
-export function Accretion({angle, roll, playing, active, flare = false, speed = 1, pause, failed}: Props) {
+export function Accretion({angle, roll, playing, active, captures, flare = false, speed = 1, pause, failed}: Props) {
   const host = useRef<HTMLSpanElement>(null);
   const position = useRef<HTMLInputElement>(null);
   const degrees = useRef<HTMLOutputElement>(null);
@@ -94,6 +95,10 @@ export function Accretion({angle, roll, playing, active, flare = false, speed = 
     settings.current = {playing, active, angle, flare, speed};
     host.current!.dispatchEvent(new Event("flowchange"));
   }, [playing, active, angle, flare, speed]);
+
+  useEffect(() => {
+    if (captures) engine.current?.postMessage({capture: true});
+  }, [captures]);
 
   return (<>
     <span className={"accretion" + (flare ? " tracking-flare" : "")} ref={host} aria-hidden="true" style={{rotate: roll + "deg"}}>

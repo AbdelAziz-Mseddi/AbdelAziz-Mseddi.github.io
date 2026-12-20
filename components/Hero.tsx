@@ -62,6 +62,8 @@ function Sky() {
 export function Hero() {
   const lens = useRef<HTMLDialogElement>(null);
   const [flying, setFlying] = useState(false);
+  const [captures, setCaptures] = useState(0);
+  const onCapture = useCallback(() => setCaptures(count => count + 1), []);
   const [angle, setAngle] = useState(6);
   const [roll, setRoll] = useState(-14);
   const [exploring, setExploring] = useState(false);
@@ -100,8 +102,8 @@ export function Hero() {
         }}
         onPointerLeave={event => event.currentTarget.style.removeProperty("--shift")}>
         <span className="approach">
-          <Accretion angle={angle} roll={roll} playing={!failed && playing} active={!exploring} failed={stop} />
-          {!reduced && <CourierPass playing={playing && !exploring} active={flying} onActiveChange={setFlying} />}
+          <Accretion angle={angle} roll={roll} playing={!failed && playing} active={!exploring} failed={stop} captures={captures} />
+          {!reduced && <CourierPass playing={playing && !exploring} active={flying} onActiveChange={setFlying} onCapture={onCapture} />}
         </span>
         <svg className="focus-ring" viewBox="0 0 600 600" fill="none" aria-hidden="true">
           <g className="graduations">

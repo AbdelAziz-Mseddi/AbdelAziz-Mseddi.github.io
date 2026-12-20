@@ -5,6 +5,7 @@ const columns = 3072;
 const steps = 480;
 const period = 1024;
 const radialBins = 512;
+const radialScale = 278;
 const rays = new Float32Array(columns * steps);
 // Leave room for cooler edges and hotter cores in the same one-byte field.
 const fieldZero = 64;
@@ -140,7 +141,7 @@ function project(degrees) {
         const flux = fade * fade * velocity ** 2 * (6.5 * inverse) ** 2.7 / (1 + pass * .85);
         if (flux > best) {
           best = flux;
-          band = Math.min(radialBins - 1, Math.floor(Math.log(distance / 4.85) * 278));
+          band = Math.min(radialBins - 1, Math.floor(Math.log(distance / 4.85) * radialScale));
           longitude = Math.atan2(Math.sin(theta) * horizontal / radius, Math.cos(theta) / cosine);
         }
       }
@@ -156,6 +157,9 @@ function project(degrees) {
 
 const shifts = new Float32Array(radialBins);
 const alternate = new Float32Array(radialBins);
+const ripple = new Float32Array(radialBins);
+const rippleDuration = 1.8;
+let capturePhase = -Infinity;
 function filament(row, column) {
   const left = column | 0;
   const low = field[row * period + (left & 1023)];
@@ -165,11 +169,27 @@ function filament(row, column) {
 function paint() {
   const cycle = phase % 14;
   const blend = .5 - .5 * Math.cos(tau * cycle / 14);
+  // Travel in the same logarithmic radius as project(). The direct and
+  // lensed images then share a crest, while the shadow stays untouched.
+  const age = (phase - capturePhase) / rippleDuration;
+  const reacting = age >= 0 && age < 1 && !flare;
+  const front = reacting ? radialScale * Math.log1p(2.45 * age) : 0;
+  const strength = reacting ? (1 - Math.exp(-age * 32)) * (1 - age * age) ** 2 : 0;
   for (let row = 0; row < shifts.length; row++) {
-    const radius = row / 278;
+    const radius = row / radialScale;
     const velocity = 131 * Math.exp(-1.5 * radius);
     shifts[row] = (14 - cycle) * velocity;
     alternate[row] = (14 - ((cycle + 7) % 14)) * velocity + 377;
+    if (reacting) {
+      const distance = (row - front) / (21 + 12 * age);
+      const crest = strength * gaussian(distance);
+      const wake = strength * gaussian((distance + 1.75) / 1.45);
+      ripple[row] = 38 * crest - 19 * wake;
+      // Briefly sweep the strands forward, then let them settle back.
+      const drift = 8 * (crest - .45 * wake);
+      shifts[row] -= drift;
+      alternate[row] -= drift;
+    }
   }
   for (let index = 0; index < count; index++) {
     const row = bands[index];
@@ -182,7 +202,11 @@ function paint() {
     }
     const first = filament(row, offsets[index] + shifts[row]);
     const second = filament(row, offsets[index] + alternate[row]);
-    const value = second + (first - second) * blend;
+    let value = second + (first - second) * blend;
+    if (reacting) {
+      value += ripple[row];
+      value = value < 0 ? 0 : value > 255 ? 255 : value;
+    }
     pixels[coords[index]] = colors[weights[index] + (value | 0)];
   }
   surface.putImageData(frame, 0, 0);
@@ -207,6 +231,12 @@ function advance() {
 }
 
 self.onmessage = ({data}) => {
+  if (data.capture) {
+    // Use the disk clock so pause, visibility and the lens dialog freeze
+    // the response without restarting the worker or its frame timer.
+    capturePhase = phase;
+    return;
+  }
   clearTimeout(timer);
   if (data.canvas) {
     size = data.canvas.width;

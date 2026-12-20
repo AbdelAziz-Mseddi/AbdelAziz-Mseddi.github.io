@@ -127,10 +127,11 @@ original zoomable print available.
 
 The courier banks around the ring, then accelerates inward. The nose pulls
 ahead of the engines and the wings narrow as the ship falls into shadow.
-The mesh deformation and flight path are illustrative and independent of
-the numerical light study. The pass lasts about nine seconds and pauses
-while the study is open or the scene is out of view. Reduced motion
-disables the flight.
+When the ship disappears, a narrow crest and a dimmer wake travel outward
+through the disk for 1.8 seconds. Both images of the plasma show the same
+wave. The flight and ripple are illustrative and independent of the numerical
+light study. They pause while the study is open or the scene is out of view.
+Reduced motion disables both.
 
 The five WebPs were generated locally. Light bending and
 asymmetric illumination were studied against [NASA Goddard’s visualization](https://science.nasa.gov/svs/black-hole-accretion-disk-visualization/).

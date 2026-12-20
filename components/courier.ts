@@ -12,24 +12,24 @@ const smooth = (a: number, b: number, t: number) => {
 // Illustrative orbit in units of the projected shadow radius. Angular
 // momentum carries the ship around the rim. As it tips into the shadow,
 // limit the turn rate and let the radial fall overtake the sideways drift.
-const capture = 8.5;
-export const flightDuration = capture + .8;
+export const captureTime = 8.5;
+export const flightDuration = captureTime + .8;
 const samples = 120;
 const range = (t: number) => {
   const approach = hypot(Math.max(0,2.4-.7*t),1.54);
   const decay = .025*t + .013*Math.max(t-4,0)**2;
-  const fall = Math.max(0,(t-5.8)/(capture-5.8))**7;
+  const fall = Math.max(0,(t-5.8)/(captureTime-5.8))**7;
   return approach - decay - 1.055*fall;
 };
 const turnRate = (r: number) => 1.26 / Math.max(.91,r)**2;
-const azimuth = new Float64Array(capture*samples+2);
+const azimuth = new Float64Array(captureTime*samples+2);
 azimuth[0]=2.56;
 for (let i=1; i<azimuth.length; i++) {
   azimuth[i] = azimuth[i-1]-turnRate(range((i-.5)/samples))/samples;
 }
 
 function pose(time: number, span: number) {
-  time = Math.max(0,Math.min(time,capture));
+  time = Math.max(0,Math.min(time,captureTime));
   const f = time*samples;
   const k = Math.floor(f);
   const a = azimuth[k]+(azimuth[k+1]-azimuth[k])*(f-k);
@@ -136,7 +136,7 @@ function wake(ctx: Brush, t: number, pathAt: (time: number) => Pose) {
     const path = history.map(p=>project(p,[-40,21*side,0]));
     for (let j=count-1; j>=0; j--) {
       const age=j/count, p=history[j];
-      const light = (1-age)**1.8*(1-smooth(capture-.15,capture,t-age*lag));
+      const light = (1-age)**1.8*(1-smooth(captureTime-.15,captureTime,t-age*lag));
       if (light<.01) continue;
       ctx.beginPath();
       ctx.moveTo(path[j+1][0],path[j+1][1]);
@@ -178,10 +178,10 @@ export function drawPass(ctx: Brush, time: number, radius: number) {
   const span = Math.min(.38, .31 + 4/radius, 68/radius);
   const p = pose(t,span);
   ctx.save();
-  ctx.globalAlpha=smooth(0,radius < 120 ? .94 : .65,t)*(1-smooth(capture,flightDuration,t));
+  ctx.globalAlpha=smooth(0,radius < 120 ? .94 : .65,t)*(1-smooth(captureTime,flightDuration,t));
   echo(ctx,p,t);
   wake(ctx,t,time=>pose(time,span));
-  ctx.globalAlpha*=1-smooth(capture-.21,capture,t);
+  ctx.globalAlpha*=1-smooth(captureTime-.21,captureTime,t);
   if(ctx.globalAlpha>0) drawHull(ctx,p,t);
   ctx.restore();
 }
