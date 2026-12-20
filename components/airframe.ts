@@ -142,6 +142,17 @@ function triangle([a,b,c]: Face, depth: Float32Array, pixels: Uint8ClampedArray,
   }
 }
 
+// Work in the ship's frame, with +x pointing down the final approach.
+// The nose falls faster than the tail, and the two vanes pinch together.
+// Project the same deformed positions for the engine trails and lamps.
+export function tidalPoint(point: Point, pull: number): Point {
+  if (pull === 0) return point;
+  const [x,y,z] = point;
+  const strain = pull * (1.35 + x / 128);
+  const squeeze = 1 - pull * (.8 + x / 420);
+  return [x * (1 + strain), y * squeeze, z * squeeze];
+}
+
 // A film light follows the disk. Cool fill on the shadow side keeps the
 // glass and the metal distinct when the wings turn edge on.
 export function createAirframe(resolution = 256) {
@@ -150,16 +161,18 @@ export function createAirframe(resolution = 256) {
   const ctx=surface.getContext("2d")!;
   const image=ctx.createImageData(resolution,resolution);
   const depth=new Float32Array(resolution**2);
-  return (bank:number,pitch:number,sun:number) => {
+  return (bank:number,pitch:number,sun:number,pull:number) => {
     const cb=Math.cos(bank),sb=Math.sin(bank), cp=Math.cos(pitch),sp=Math.sin(pitch);
     const [lx,ly,lz]=unit(Math.cos(sun),Math.sin(sun),.58);
     const [hx,hy,hz]=unit(lx,ly,lz+1);
+    // Keep the elongated mesh in the same small raster buffer.
+    const length = 1 + 1.85 * pull;
     for(const v of vertices) {
-      const [x,y,z]=v.pos;
+      const [x,y,z]=tidalPoint(v.pos, pull);
       const up=z*cb-y*sb;
       v.z=up*cp-x*sp;
       const scale=(resolution/136)*270/(270-v.z);
-      v.x=resolution/2+(x*cp+up*sp)*scale;
+      v.x=resolution/2+(x*cp+up*sp)*scale/length;
       v.y=resolution/2+(y*cb+z*sb)*scale;
       const [i,j,k]=v.normal;
       const n=k*cb-j*sb, nx=i*cp+n*sp, ny=j*cb+k*sb, nz=n*cp-i*sp;
@@ -174,6 +187,6 @@ export function createAirframe(resolution = 256) {
     image.data.fill(0);
     for(const face of faces) triangle(face,depth,image.data,resolution);
     ctx.putImageData(image,0,0);
-    return surface;
+    return { surface, length };
   };
 }

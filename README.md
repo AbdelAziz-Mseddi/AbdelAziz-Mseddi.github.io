@@ -22,7 +22,8 @@ and commits do not publish anything.
 
 ## Walkthrough
 
-- Press the gold courier beside **AI Engineer** to replay its approach.
+- The courier flies once per tab. After it disappears, press the gold
+  ship beside **AI Engineer** to replay its approach.
   **Pause** holds both the ship and the disk. The small moon next to
   the Tunis clock shows the current lunar phase.
 - Press the black hole to open **Lens study**, select **Follow one flare** and drag the orbit to 180°.
@@ -53,7 +54,7 @@ and commits do not publish anything.
   The index does not guarantee that any particular document is shared.
 - Use **Copy email** to copy the address. When the browser blocks clipboard access, the site selects the address for manual copying.
 - Hold the AM mark for 1.3 seconds. Try Ctrl+K or ⌘K and type `help` for
-  the terminal commands. Use `fly` for another pass or `kenz` to see
+  the terminal commands. Use `fly` for a replay hint or `kenz` to see
   your progress through the six hidden glyphs.
 
 ## Sound
@@ -124,11 +125,12 @@ original zoomable print available.
 
 ## Lens study
 
-The courier follows an illustrative 11-second approach. It banks, recedes,
-and leaves a brief reflection across the ring. Its mesh, lighting and path
-are independent of the numerical light study. The flight waits 22 seconds
-between passes and stops while the study is open or the scene is out of view.
-Reduced motion disables the flight, including both replay controls.
+The courier banks around the ring, then accelerates inward. The nose pulls
+ahead of the engines and the wings narrow as the ship falls into shadow.
+The mesh deformation and flight path are illustrative and independent of
+the numerical light study. The pass lasts about nine seconds and pauses
+while the study is open or the scene is out of view. Reduced motion
+disables the flight.
 
 The five WebPs were generated locally. Light bending and
 asymmetric illumination were studied against [NASA Goddard’s visualization](https://science.nasa.gov/svs/black-hole-accretion-disk-visualization/).

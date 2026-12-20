@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { fireEgg, onEgg } from "@/lib/eggs/eggBus";
+import { onEgg } from "@/lib/eggs/eggBus";
 import { useKenzProgress } from "@/lib/eggs/kenz";
 import { getMoonPhase, isRamadan } from "@/lib/eggs/moon";
 import { useReducedMotion } from "@/lib/useReducedMotion";
@@ -133,8 +133,7 @@ export function Terminal() {
         if (reducedMotion) {
           print("// grounded. reduced motion is on.");
         } else {
-          close();
-          fireEgg("fly");
+          print("// look for the gold ship beside AI Engineer on the home page.");
         }
         break;
       case "kenz":

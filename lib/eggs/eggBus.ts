@@ -1,9 +1,8 @@
-// A visible scene can claim a flight before the site-wide fallback runs.
-export type EggEvent = "fly" | "terminal-open";
+export type EggEvent = "terminal-open";
 
 export function fireEgg(name: EggEvent) {
   if (typeof window === "undefined") return;
-  window.dispatchEvent(new CustomEvent(`egg:${name}`, {cancelable:true}));
+  window.dispatchEvent(new CustomEvent(`egg:${name}`));
 }
 
 export function onEgg(name: EggEvent, handler: (event: Event) => void) {

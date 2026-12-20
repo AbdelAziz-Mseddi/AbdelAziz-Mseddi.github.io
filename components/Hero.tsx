@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CourierPass } from "./CourierPass";
 import { Moon } from "./eggs/Moon";
-import { onEgg } from "@/lib/eggs/eggBus";
 import { LightPath } from "./LightPath";
 import { Accretion, Playback } from "./Accretion";
 import { useReducedMotion } from "@/lib/useReducedMotion";
@@ -62,8 +61,7 @@ function Sky() {
 
 export function Hero() {
   const lens = useRef<HTMLDialogElement>(null);
-  const gravity = useRef<HTMLButtonElement>(null);
-  const [launch,setLaunch] = useState(0);
+  const [flying, setFlying] = useState(false);
   const [angle, setAngle] = useState(6);
   const [roll, setRoll] = useState(-14);
   const [exploring, setExploring] = useState(false);
@@ -74,16 +72,15 @@ export function Hero() {
   const [tracking, setTracking] = useState(false);
   const [speed, setSpeed] = useState(1);
   const playing = motion ?? !reduced;
-  const launchCourier = useCallback(() => {
-    setLaunch(count => count+1);
+  const inFlight = flying && playing;
+  const courierLabel = reduced ? "Courier unavailable with reduced motion"
+    : inFlight ? "Courier in flight"
+    : flying ? "Resume the courier" : "Launch the courier";
+  function launchCourier() {
+    if (reduced || exploring || inFlight) return;
+    setFlying(true);
     setMotion(null);
-  }, []);
-  useEffect(() => onEgg("fly",event => {
-    const rect = gravity.current!.getBoundingClientRect();
-    if (rect.top + rect.height*.5 < 0 || reduced || exploring) return;
-    event.preventDefault();
-    launchCourier();
-  }),[exploring,launchCourier,reduced]);
+  }
   const stop = useCallback(() => {setFailed(true); setTracking(false);}, []);
   const playback = <Playback playing={playing} toggle={() => setMotion(!playing)} />;
   function begin() {
@@ -95,7 +92,7 @@ export function Hero() {
     <section className="horizon" id="top" aria-labelledby="name">
       <Sky />
       <div className="haze" />
-      <button ref={gravity} className="gravity" onClick={begin} aria-haspopup="dialog" aria-label="Open lens study — explore the black hole visualization"
+      <button className="gravity" onClick={begin} aria-haspopup="dialog" aria-label="Open lens study — explore the black hole visualization"
         onPointerMove={event => {
           if (event.pointerType !== "mouse") return;
           const area = event.currentTarget.getBoundingClientRect();
@@ -104,7 +101,7 @@ export function Hero() {
         onPointerLeave={event => event.currentTarget.style.removeProperty("--shift")}>
         <span className="approach">
           <Accretion angle={angle} roll={roll} playing={!failed && playing} active={!exploring} failed={stop} />
-          {!reduced && <CourierPass playing={playing && !exploring} launch={launch}/>}
+          {!reduced && <CourierPass playing={playing && !exploring} active={flying} onActiveChange={setFlying} />}
         </span>
         <svg className="focus-ring" viewBox="0 0 600 600" fill="none" aria-hidden="true">
           <g className="graduations">
@@ -128,8 +125,8 @@ export function Hero() {
       <div className="shell introduction">
         <div className="copy">
           <div className="technical">
-            <button type="button" className="courier-mark" disabled={reduced} aria-label="Launch the courier"
-              title={reduced ? "Courier grounded · reduced motion" : "Launch the courier"} onClick={launchCourier}>
+            <button type="button" className="courier-mark" disabled={reduced} aria-disabled={reduced || inFlight}
+              aria-label={courierLabel} title={courierLabel} onClick={launchCourier}>
               <svg viewBox="0 0 32 32" width="26" height="26" fill="currentColor" aria-hidden="true">
                 <g transform="rotate(-36 16 16)">
                   <path d="M31 16c-4-2-10-3-16-3l-9 2v2l9 2c6 0 12-1 16-3Z"/>

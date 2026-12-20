@@ -93,11 +93,11 @@ button, a {touch-action:manipulation}
 .technical {gap:13px;color:#dfdcd7}
 .courier-mark {position:relative;display:grid;place-items:center;color:var(--gold);height:23px;margin-left:-2px}
 .courier-mark::after {content:"";position:absolute;width:42px;height:42px}
-.courier-mark:disabled {cursor:default}
-.courier-mark:enabled:is(:hover,:focus-visible) {color:#ffe5c4}
+.courier-mark[aria-disabled=true] {cursor:default}
+.courier-mark[aria-disabled=false]:is(:hover,:focus-visible) {color:#ffe5c4}
 @media(prefers-reduced-motion:no-preference) {
   .courier-mark svg {transition:transform .35s ease}
-  .courier-mark:is(:hover,:focus-visible) svg {transform:translate(2px,-2px)}
+  .courier-mark[aria-disabled=false]:is(:hover,:focus-visible) svg {transform:translate(2px,-2px)}
 }
 .slash {color:#817f7f}
 .copy h1 {font-weight:500;letter-spacing:-.063em;font-size:clamp(80px,min(8.7vw,16svh),166px);margin:29px 0 30px -.055em;line-height:.92}

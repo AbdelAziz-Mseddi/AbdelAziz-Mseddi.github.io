@@ -3,90 +3,131 @@
 import { useEffect, useRef } from "react";
 import { drawPass, flightDuration } from "./courier";
 
-export function CourierPass({ playing, launch }: { playing: boolean; launch: number }) {
+const sessionKey = "observatory:courier-flown";
+let flown = false;
+
+function hasFlown() {
+  if (!flown) {
+    try {
+      flown = window.sessionStorage.getItem(sessionKey) === "1";
+    } catch {
+      // The in-memory flag still survives client-side navigation.
+    }
+  }
+  return flown;
+}
+
+function markFlown() {
+  if (flown) return;
+  flown = true;
+  try {
+    window.sessionStorage.setItem(sessionKey, "1");
+  } catch {
+    // Storage may be blocked or full.
+  }
+}
+
+type Props = {
+  active: boolean;
+  playing: boolean;
+  onActiveChange: (active: boolean) => void;
+};
+
+export function CourierPass({ active, playing, onActiveChange }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const clock = useRef({ seconds: -.55, launch });
+  const seconds = useRef(0);
+
+  // Switching to reduced motion unmounts the canvas and ends the pass.
+  useEffect(() => () => onActiveChange(false), [onActiveChange]);
 
   useEffect(() => {
+    if (!active && (!playing || hasFlown())) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (motion.matches) return;
     const layer = ref.current!;
     const ctx = layer.getContext("2d");
-    if (!ctx) return;
-    const flight = clock.current;
-    if (launch !== flight.launch) {
-      flight.launch = launch;
-      flight.seconds = 0;
+    if (!ctx) {
+      if (active) onActiveChange(false);
+      return;
     }
 
-    let visible = false, frame = 0, last = 0, timer = 0;
-    let cssRadius = 1;
+    let visible = false, disposed = false;
+    let frame = 0, timer = 0, last = 0, cssRadius = 1;
     const draw = () => {
       const {width,height} = layer;
       ctx.resetTransform();
       ctx.clearRect(0,0,width,height);
-      if (flight.seconds<0 || flight.seconds>=flightDuration) return;
+      if (motion.matches || seconds.current >= flightDuration) return;
       ctx.translate(width/2,height/2);
       // The plasma image is 7.6 shadow radii across. This canvas spans 70%.
       const radius = width / (7.6 * .7);
       ctx.scale(radius,radius);
-      drawPass(ctx,flight.seconds,cssRadius);
+      drawPass(ctx,seconds.current,cssRadius);
     };
 
+    function canPlay() {
+      return !disposed && playing && visible && !document.hidden && !motion.matches;
+    }
+
     function tick(now: number) {
-      if (last) flight.seconds += Math.min(.1,(now-last)/1000);
+      if (!canPlay()) return;
+      if (last) seconds.current += Math.min(.1,(now-last)/1000);
       last = now;
       draw();
-      if (flight.seconds >= flightDuration) {
-        flight.seconds = -22;
-        last = 0;
-        run();
-      } else {
+      if (seconds.current >= flightDuration) {
+        dispose();
+        seconds.current = 0;
+        onActiveChange(false);
+        return;
+      }
+      frame = requestAnimationFrame(tick);
+    }
+
+    function update() {
+      if (disposed) return;
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+      last = 0;
+      if (!canPlay()) return;
+      if (active) {
         frame = requestAnimationFrame(tick);
+      } else {
+        // Only the first pass has a lead-in. A logo click cancels it.
+        timer = window.setTimeout(() => {
+          if (canPlay() && !hasFlown()) onActiveChange(true);
+        }, 550);
       }
     }
 
-    function stop() {
-      if (timer) {
-        clearTimeout(timer);
-        timer = 0;
-        flight.seconds = Math.min(0,flight.seconds+(performance.now()-last)/1000);
-      }
-      cancelAnimationFrame(frame);
-      last = 0;
-    }
-    function run() {
-      stop();
-      if (!playing || !visible || document.hidden) return;
-      if (flight.seconds<0) {
-        last = performance.now();
-        timer = window.setTimeout(() => {
-          last = timer = flight.seconds = 0;
-          frame = requestAnimationFrame(tick);
-        }, -flight.seconds*1000);
-      } else {
-        frame = requestAnimationFrame(tick);
-      }
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      run();
+    const observer = new IntersectionObserver(entries => {
+      visible = entries[entries.length - 1].isIntersecting;
+      update();
     });
-    observer.observe(layer.closest(".gravity") ?? layer);
-    const resize = new ResizeObserver(()=>{
+    const resize = new ResizeObserver(() => {
+      if (disposed) return;
       const width = layer.clientWidth;
       cssRadius = width / (7.6 * .7);
       layer.width = Math.min(1920, Math.round(width*Math.max(1.5,Math.min(2,window.devicePixelRatio))));
       layer.height = Math.round(layer.width*.75);
       draw();
     });
-    resize.observe(layer);
-    document.addEventListener("visibilitychange",run);
-    return ()=>{
-      stop();
+    function dispose() {
+      disposed = true;
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
       resize.disconnect();
       observer.disconnect();
-      document.removeEventListener("visibilitychange",run);
-    };
-  },[playing,launch]);
+      document.removeEventListener("visibilitychange",update);
+    }
+
+    if (active) {
+      markFlown();
+      resize.observe(layer);
+    }
+    observer.observe(layer.closest(".gravity") ?? layer);
+    document.addEventListener("visibilitychange",update);
+    return dispose;
+  }, [active, playing, onActiveChange]);
 
   return <canvas ref={ref} className="courier-pass" aria-hidden="true" />;
 }

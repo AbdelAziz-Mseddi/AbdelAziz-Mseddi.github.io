@@ -2,10 +2,12 @@
 
 ## Current preview
 
-- The courier approaches the black hole for 11 seconds, then rests for 22.
-  The gold ship beside **AI Engineer** replays the approach. The terminal
-  command `fly` closes the terminal and launches the ship. Away from the hero
-  it sends the courier across the viewport once. Reduced motion grounds it.
+- The courier flies once when the black hole first comes into view.
+  Session storage remembers the flight across reloads in the same tab.
+  With storage blocked, a full reload resets that memory. The gold ship
+  beside **AI Engineer** is the only replay control. It resumes a paused
+  flight and ignores presses during motion. The terminal command `fly`
+  gives a hint. Reduced motion grounds the courier.
 - Hold the AM mark for 1.3 seconds with a pointer, Enter or Space to charge it.
   A short press still takes you home.
 - The moon beside the Tunis clock and the `moon` command use the same phase.

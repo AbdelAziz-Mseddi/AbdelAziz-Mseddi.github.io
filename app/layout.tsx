@@ -18,7 +18,6 @@ import { TakeHUD } from "@/components/eggs/TakeHUD";
 import { Terminal } from "@/components/eggs/Terminal";
 import { MainSoundtrack } from "@/components/MainSoundtrack";
 import { ProjectFilter } from "@/components/ProjectFilter";
-import { Flyby } from "@/components/eggs/Flyby";
 
 export const metadata: Metadata = {
   title: "AbdelAziz Mseddi — AI Engineer",
@@ -31,7 +30,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className="h-full antialiased">
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <KenzIndicator />
-        <Flyby />
         <TakeHUD />
         <Terminal />
         <MainSoundtrack />
