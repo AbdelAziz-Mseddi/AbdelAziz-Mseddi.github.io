@@ -73,15 +73,45 @@ export function pauseMain() {
   audioEl?.pause();
 }
 
+// Keep one envelope across rapid opens and closes. Use wall time so the
+// hand-off still finishes if the tab stops drawing animation frames.
+let finishFade: (() => void) | undefined;
+
+function fadeScore(el: HTMLAudioElement, direction: "out" | "in", ms: number) {
+  const volume = el.volume;
+  const start = performance.now();
+  const timer = window.setInterval(() => {
+    const fraction = Math.min(1, (performance.now() - start) / ms);
+    if (fraction === 1) finish();
+    else el.volume = volume * (direction === "in" ? fraction : 1 - fraction);
+  }, 16);
+
+  function finish() {
+    clearInterval(timer);
+    if (direction === "out") el.pause();
+    el.volume = volume;
+    finishFade = undefined;
+  }
+
+  if (direction === "in") el.volume = 0;
+  finishFade = finish;
+}
+
 /** Yield to another player without changing the listener's preference. */
-export function suspendMain(giveBack?: () => void) {
+export function suspendMain(giveBack?: () => void, fadeMs = 0) {
+  finishFade?.();
   const session = { resume: suspension?.resume ?? (audioEl?.paused === false), giveBack };
   suspension = session;
-  audioEl?.pause();
+  if (fadeMs && audioEl && !audioEl.paused) fadeScore(audioEl, "out", fadeMs);
+  else audioEl?.pause();
   return () => {
     if (suspension !== session) return;
+    finishFade?.();
     suspension = null;
-    if (session.resume && isEnabled()) playMain(false);
+    if (session.resume && isEnabled()) {
+      if (fadeMs && audioEl) fadeScore(audioEl, "in", fadeMs * 2);
+      playMain(false);
+    }
   };
 }
 

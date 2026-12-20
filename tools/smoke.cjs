@@ -10,6 +10,94 @@ const root = path.resolve(__dirname, "../out");
 const site = "https://portfolio.test";
 const errors = [];
 
+// A deterministic Spotify controller covers blocked loading and autoplay,
+// playback intent across photographs, replay and the main score hand-off.
+async function checkGallery(page) {
+  let rejectScript = true;
+  await page.route("https://open.spotify.com/embed/iframe-api/v1", route => {
+    if (rejectScript) {
+      rejectScript = false;
+      return route.abort();
+    }
+    return route.fulfill({ contentType: "application/javascript", body: `
+      let blockFirstPlay = true;
+      window.onSpotifyIframeApiReady({ createController(slot, options, callback) {
+        const events = {};
+        const frame = document.createElement("iframe");
+        frame.dataset.uri = options.uri;
+        slot.replaceWith(frame);
+        function update(position, isPaused) {
+          events.playback_update({ data: { isPaused, isBuffering: false, position, duration: 30000 } });
+        }
+        function start() {
+          if (blockFirstPlay) {
+            blockFirstPlay = false;
+            return Promise.reject(new Error("Autoplay denied"));
+          }
+          events.playback_started();
+          update(7500, false);
+        }
+        window.finishPreview = () => update(30000, false);
+        callback({
+          play: start, resume: start, restart: start,
+          pause() { update(7500, true) },
+          destroy() { frame.remove() },
+          addListener(name, fn) { events[name] = fn; if (name === "ready") requestAnimationFrame(fn) }
+        });
+      }});
+    ` });
+  });
+
+  await page.goto(site + "/#gallery");
+  const viewer = page.locator(".viewer[open]");
+  const status = value => viewer.locator(`[data-status="${value}"]`).waitFor();
+  const toggle = () => viewer.locator(".vinyl-toggle").click();
+  const mainPlaying = () => page.waitForFunction(() => {
+    const audio = document.querySelector("audio");
+    return !audio.paused && audio.volume === 1;
+  });
+  await page.locator("[data-score-toggle]").first().click();
+  await mainPlaying();
+  await page.locator(".still").tap();
+  await status("unavailable");
+  await toggle();
+  await status("blocked");
+  await toggle();
+  await status("playing");
+  await page.waitForFunction(() => document.querySelector("audio").paused);
+  assert.equal(await viewer.locator("progress").evaluate(p => p.position), .25);
+  await toggle();
+  await status("paused");
+  await page.keyboard.press("ArrowRight");
+  await status("paused");
+  await toggle();
+
+  const tracks = new Set();
+  for (let i = 0; i < 6; i++) {
+    await status("playing");
+    const player = viewer.locator(".spotify-embed iframe");
+    const uri = await player.getAttribute("data-uri");
+    tracks.add(uri);
+    assert((await viewer.locator(".record-link").getAttribute("href")).endsWith(uri.split(":").pop()));
+    assert.equal(await player.evaluate(f => f.parentElement.inert), true);
+    if (i < 5) await viewer.getByRole("button", { name: "Next frame" }).click();
+  }
+  assert.equal(tracks.size, 6);
+  await page.evaluate(() => window.finishPreview());
+  await status("ended");
+  await toggle();
+  await status("playing");
+  await page.keyboard.press("Escape");
+  await page.locator(".viewer-audio").waitFor({ state: "detached" });
+  await mainPlaying();
+  await page.locator("[data-score-toggle]").first().click();
+  await page.locator(".needle-link").click();
+  await status("playing");
+  await viewer.locator(".close-study").click();
+  await page.locator(".viewer-audio").waitFor({ state: "detached" });
+  assert(await page.locator("audio").evaluate(audio => audio.paused));
+}
+
 async function check(page) {
   page.on("pageerror", error => errors.push(error.message));
   page.setDefaultTimeout(8000);
@@ -152,6 +240,7 @@ async function check(page) {
   await button("Other rider first").click();
   assert.match(await example(), /timer keeps running/);
 
+  await checkGallery(page);
   await page.goto(site + "/archive/");
   const input = page.getByRole("searchbox");
   for (const [term, count] of [["algebra", 3], ["analysis", 3], ["programming", 3], ["réseaux", 1], ["", 43]]) {
@@ -166,7 +255,7 @@ async function check(page) {
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce", hasTouch: true });
     await check(page);
-    console.log("Mobile navigation, all 13 project demonstrations and bilingual course search passed.");
+    console.log("Mobile navigation, all 13 project demonstrations, photo playback and bilingual course search passed.");
   } finally {
     await browser.close();
   }

@@ -48,7 +48,10 @@ If the domain changes, update `lib/metadata.ts` and `tools/check-export.mjs` tog
 - The book covers link to the two original year folders. The filmstrip
   changes the photograph and song. Use the arrows, swipe the picture or
   choose a thumbnail. Open a photograph or press its song title to hear the
-  associated track. In the viewer, switching photographs changes the player.
+  associated track. The label on the record comes from the current photograph.
+  Its rotation follows playback unless reduced motion is enabled. The tonearm
+  and the amber progress strip follow the position Spotify reports. The bar
+  heights are illustrative. Switching photos changes the song.
   Pause a song to keep subsequent photographs silent. Playing a song again
   restores automatic playback for that viewing session. Closing the viewer
   restores the main score if it was playing.
@@ -82,10 +85,13 @@ Kawai, Steinway B and pipe organ notes. The renderer writes the master WAV
 to the scratch directory and replaces `public/audio/last-light.mp3`.
 
 The photograph viewer loads the [Spotify iFrame API](https://developer.spotify.com/documentation/embeds/references/iframe-api)
-only after a photograph or song is opened. If the browser blocks automatic
-playback, use the embedded play button. Spotify controls preview availability.
-The script and player have a shared six-second loading deadline. If the
-player cannot start, a retry button and a direct track link remain available.
+only after a photograph or song is opened. The hidden embed supplies audio
+and the viewer supplies the controls. Opening requests playback as soon as
+the controller is ready. If autoplay is blocked, press the play button beside
+the track. Spotify controls preview availability. After twelve seconds without
+a ready event the viewer offers a retry. Each photograph also links to the
+track on Spotify. The main score fades out on open and returns on close if
+the listener had it enabled.
 
 ## Evidence and limits
 

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useLayoutEffect, useRef, useState } from "react";
 import { suspendMain } from "@/lib/audio/mainTrack";
-import { GalleryPlayer } from "./GalleryPlayer";
+import { GalleryPlayer, Vinyl } from "./GalleryPlayer";
 
 const frames = [
   {
@@ -81,7 +81,7 @@ export function Gallery() {
   useLayoutEffect(() => {
     if (!viewing) return;
     const viewer = dialog.current;
-    const restore = suspendMain();
+    const restore = suspendMain(undefined, 220);
     return () => {
       if (viewer?.open) {
         viewer.close();
@@ -162,10 +162,7 @@ export function Gallery() {
             <h3>{frame.caption}</h3>
             <p className="frame-note">{frame.note}</p>
             <button type="button" className="needle-link" aria-haspopup="dialog" onClick={openViewer}>
-              <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="currentColor">
-                <circle cx="10" cy="10" r="9" fill="none" stroke="currentColor" />
-                <path d="M8 6.5v7l5.5-3.5z" />
-              </svg>
+              <Vinyl photo={frame.src}/>
               <span><span className="sr-only">Listen to </span>{frame.title} · {frame.artist}</span>
             </button>
           </div>
